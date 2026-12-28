@@ -75,23 +75,75 @@ export default function FeedbackBergerPage() {
   return (
     <div className="fb-page">
       <style>{`
-        .fb-page { width: 100%; max-width: 640px; margin: 0 auto; }
-        .fb-hero { padding: 36px 24px 72px; text-align: center; color: var(--eph-surface);
+        .fb-page { width: 100%; }
+        .fb-hero {
+          padding: 36px 28px 76px;
+          text-align: center;
+          color: var(--eph-surface);
           background: linear-gradient(135deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
-          border-bottom: 4px solid var(--eph-or-doux); border-radius: var(--eph-radius-lg); }
-        .fb-carte { position: relative; margin: -44px 16px 0; padding: 64px 24px 24px; background: var(--eph-surface);
-          border: 1px solid var(--eph-border); border-radius: var(--eph-radius-lg); box-shadow: var(--eph-shadow-md); }
-        .fb-medaillon { position: absolute; top: -46px; left: calc(50% - 46px); width: 92px; height: 92px;
-          display: grid; place-items: center; border-radius: 50%; background: var(--eph-bleu-nuit);
-          border: 4px solid var(--eph-or-doux); color: var(--eph-or-doux); }
-        .fb-etoiles { display: flex; justify-content: center; gap: 2px; }
-        .fb-etoiles button { padding: 4px; background: none; border: 0; color: var(--eph-or-doux);
-          line-height: 1; cursor: pointer; transition: transform .15s; }
-        .fb-etoiles button:hover { transform: scale(1.18); }
+          border-bottom: 4px solid var(--eph-or-doux);
+          border-radius: var(--eph-radius-lg);
+          box-shadow: var(--eph-shadow-md);
+        }
+        .fb-carte {
+          position: relative;
+          margin: -46px 0 0;
+          padding: 66px 28px 28px;
+          background: var(--eph-surface);
+          border: 1px solid var(--eph-border);
+          border-radius: var(--eph-radius-lg);
+          box-shadow: var(--eph-shadow-md);
+        }
+        .fb-medaillon {
+          position: absolute;
+          top: -46px;
+          left: calc(50% - 46px);
+          width: 92px;
+          height: 92px;
+          display: grid;
+          place-items: center;
+          border-radius: 50%;
+          background: var(--eph-bleu-nuit);
+          border: 4px solid var(--eph-or-doux);
+          color: var(--eph-or-doux);
+          box-shadow: var(--eph-shadow-md);
+        }
+        .fb-etoiles { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+        .fb-etoiles button {
+          padding: 6px;
+          background: none;
+          border: 0;
+          color: var(--eph-or-doux);
+          line-height: 1;
+          cursor: pointer;
+          transition: transform .15s ease, filter .15s ease;
+        }
+        .fb-etoiles button:hover { transform: scale(1.18); filter: drop-shadow(0 4px 10px rgba(212, 168, 83, 0.35)); }
         .fb-etoiles button:focus-visible { outline: 3px solid var(--eph-violet-royal); border-radius: 50%; }
-        .fb-mention { display: inline-block; padding: 4px 16px; border-radius: 999px; font-weight: 700;
-          background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
-        .fb-zone { background: var(--eph-surface-subtle); resize: vertical; }
+        .fb-mention {
+          display: inline-block;
+          padding: 5px 18px;
+          border-radius: 999px;
+          font-weight: 700;
+          font-size: .92rem;
+          background: var(--eph-violet-royal-soft);
+          color: var(--eph-violet-royal);
+        }
+        .fb-zone {
+          background: var(--eph-surface-subtle);
+          border: 1px solid var(--eph-border);
+          border-radius: var(--eph-radius-sm);
+          resize: vertical;
+        }
+        .fb-zone:focus {
+          background: var(--eph-surface);
+          border-color: var(--eph-violet-royal);
+          box-shadow: 0 0 0 3px var(--eph-violet-royal-soft);
+        }
+        @media (max-width: 576px) {
+          .fb-hero { padding: 28px 18px 68px; }
+          .fb-carte { padding: 62px 18px 20px; }
+        }
         @media (prefers-reduced-motion: reduce) {
           .fb-etoiles button { transition: none; }
           .fb-page [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -100,7 +152,9 @@ export default function FeedbackBergerPage() {
 
       <div className="fb-hero" data-aos="fade-down">
         <h1 className="fs-2 fw-bold mb-2">Comment trouvez-vous l’application ?</h1>
-        <p className="mb-0">Votre avis nous aide à mieux servir les bergers de notre église.</p>
+        <p className="mb-0" style={{ opacity: 0.92 }}>
+          Votre avis nous aide à mieux servir les bergers de notre église.
+        </p>
       </div>
 
       {chargement ? (
@@ -114,10 +168,13 @@ export default function FeedbackBergerPage() {
               <div className="fb-etoiles mb-2" onMouseLeave={() => setSurvol(0)}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <span key={n} data-aos="zoom-in" data-aos-delay={n * 100}>
-                    <button type="button" aria-pressed={note === n}
-                            aria-label={`${n} sur 5 : ${RATING_LABELS[n]}`}
-                            onMouseEnter={() => setSurvol(n)}
-                            onClick={() => { setNote(n); setMessage(null); }}>
+                    <button
+                      type="button"
+                      aria-pressed={note === n}
+                      aria-label={`${n} sur 5 : ${RATING_LABELS[n]}`}
+                      onMouseEnter={() => setSurvol(n)}
+                      onClick={() => { setNote(n); setMessage(null); }}
+                    >
                       {n <= affichee ? <MdStar size={48} /> : <MdStarBorder size={48} />}
                     </button>
                   </span>
@@ -129,12 +186,24 @@ export default function FeedbackBergerPage() {
             <label htmlFor="commentaire" className="form-label fw-bold" style={{ color: 'var(--eph-bleu-nuit)' }}>
               Un mot à nous dire ? (facultatif)
             </label>
-            <textarea id="commentaire" className="form-control fb-zone" rows={5} maxLength={1000}
-                      placeholder="Ce qui vous aide, ce qui vous gêne, ce que vous aimeriez voir"
-                      value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
-            <div className="small text-end mb-3" style={{ color: 'var(--eph-text-muted)' }}>{commentaire.length} / 1000</div>
+            <textarea
+              id="commentaire"
+              className="form-control fb-zone"
+              rows={5}
+              maxLength={1000}
+              placeholder="Ce qui vous aide, ce qui vous gêne, ce que vous aimeriez voir"
+              value={commentaire}
+              onChange={(e) => setCommentaire(e.target.value)}
+            />
+            <div className="small text-end mt-1 mb-3" style={{ color: 'var(--eph-text-muted)' }}>
+              {commentaire.length} / 1000
+            </div>
 
-            {message && <div role="alert" className={`alert alert-${message.type} text-center`}>{message.text}</div>}
+            {message && (
+              <div role="alert" className={`alert alert-${message.type} text-center`}>
+                {message.text}
+              </div>
+            )}
 
             <button type="submit" className="eph-btn-primary w-100 justify-content-center py-2" disabled={envoi}>
               {envoi ? <span className="spinner-border spinner-border-sm" /> : <><MdSend /> Envoyer</>}

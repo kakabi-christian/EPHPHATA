@@ -22,6 +22,15 @@ export interface UpdateUtilisateurPayload {
   status: 'actif' | 'inactif';
 }
 
+export type ExportFormat = 'excel' | 'pdf';
+
+// Filtres facultatifs de l'export
+export interface ExportUtilisateursFilters {
+  search?: string;
+  role?: UserRole;
+  status?: 'actif' | 'inactif';
+}
+
 export const utilisateurService = {
   // Liste paginée : GET /api/utilisateurs
   async getAll(page = 1, perPage = 10): Promise<PaginatedResponse<Utilisateur>> {
@@ -47,5 +56,22 @@ export const utilisateurService = {
   async remove(id: number) {
     const response = await api.delete<{ message: string }>(`/utilisateurs/${id}`);
     return response.data;
+  },
+
+  // Export (admin) : GET /api/utilisateurs/export/{excel|pdf}
+  async exporter(format: ExportFormat, filters: ExportUtilisateursFilters = {}): Promise<void> {
+    const response = await api.get<Blob>(`/utilisateurs/export/${format}`, {
+      params: filters,
+      responseType: 'blob', // indispensable pour recevoir un fichier
+    });
+
+    const url = URL.createObjectURL(response.data);
+    const lien = document.createElement('a');
+    lien.href = url;
+    lien.download = `utilisateurs_${new Date().toLocaleDateString('fr-CA')}.${format === 'pdf' ? 'pdf' : 'xlsx'}`;
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+    URL.revokeObjectURL(url);
   },
 };

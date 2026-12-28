@@ -7,12 +7,24 @@ use App\Http\Requests\AuthRequest;
 use App\Models\Notification;
 use App\Models\Utilisateur;
 use App\Services\MailService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\DefaultValueBinder;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
@@ -59,6 +71,9 @@ class AuthController extends Controller
         ]);
 
         $token = $utilisateur->createToken('ephphata-api')->plainTextToken;
+
+        // Rappelle les objectifs proches de leur date (ne bloque jamais la connexion)
+        rescue(fn () => app(GoalController::class)->envoyerRappels($utilisateur));
 
         Log::info('[AuthController@login] Connexion réussie', [
             'utilisateur_id' => $utilisateur->id,
@@ -265,6 +280,39 @@ class AuthController extends Controller
     }
 
     /**
+     * L'admin exporte la liste des utilisateurs. GET /api/utilisateurs/export/{excel|pdf}
+     * Filtres facultatifs : ?search=&role=admin|berger&status=actif|inactif
+     */
+    public function exporter(Request $request, string $format): Response
+    {
+        abort_unless($request->user()?->isAdmin(), 403, 'Accès réservé à l\'administrateur.');
+
+        $filtres = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', 'in:admin,berger'],
+            'status' => ['nullable', 'in:actif,inactif'],
+        ]);
+
+        $lignes = $this->lignesUtilisateurs($filtres);
+
+        Log::info('[AuthController@exporter] Export des utilisateurs', [
+            'admin_id' => $request->user()->id,
+            'format' => $format,
+            'nombre' => $lignes->count(),
+        ]);
+
+        $nom = 'utilisateurs_' . now()->format('Y-m-d');
+
+        if ($format === 'pdf') {
+            return Pdf::loadView('exports.utilisateurs', ['lignes' => $lignes])
+                ->setPaper('a4', 'landscape')
+                ->download("{$nom}.pdf");
+        }
+
+        return Excel::download($this->feuilleExcel($lignes), "{$nom}.xlsx");
+    }
+
+    /**
      * Revérifie le code puis enregistre le nouveau mot de passe.
      */
     public function resetPassword(Request $request): JsonResponse
@@ -297,6 +345,70 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Mot de passe modifié. Connectez-vous.',
         ]);
+    }
+
+    /**
+     * Lignes de l'export, filtrées. Le mot de passe n'est jamais lu.
+     */
+    private function lignesUtilisateurs(array $filtres): Collection
+    {
+        // Chaque mot doit être trouvé : "Jean Dupont" fonctionne aussi
+        $mots = preg_split('/\s+/', trim((string) ($filtres['search'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
+
+        return Utilisateur::query()
+            ->select(['id', 'nom', 'prenom', 'email', 'numero', 'role', 'status', 'last_login_at', 'created_at'])
+            ->when($filtres['role'] ?? null, fn ($q, $role) => $q->where('role', $role))
+            ->when($filtres['status'] ?? null, fn ($q, $status) => $q->where('status', $status === 'actif' ? '=' : '!=', 'actif'))
+            ->tap(function ($q) use ($mots) {
+                foreach ($mots as $mot) {
+                    $q->where(fn ($s) => $s->where('nom', 'like', "%{$mot}%")
+                        ->orWhere('prenom', 'like', "%{$mot}%")
+                        ->orWhere('email', 'like', "%{$mot}%")
+                        ->orWhere('numero', 'like', "%{$mot}%"));
+                }
+            })
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Utilisateur $u) => [
+                $u->nom,
+                $u->prenom,
+                $u->email,
+                $u->numero ?? '',
+                ucfirst((string) $u->role),
+                ucfirst((string) $u->status),
+                $u->last_login_at ? Carbon::parse($u->last_login_at)->format('d/m/Y H:i') : 'Jamais',
+                $u->created_at?->format('d/m/Y') ?? '',
+            ]);
+    }
+
+    /**
+     * Feuille Excel : tout est écrit en texte (garde le 0 des numéros, bloque les formules).
+     */
+    private function feuilleExcel(Collection $lignes): object
+    {
+        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, WithHeadings, ShouldAutoSize, WithCustomValueBinder
+        {
+            public function __construct(private array $lignes) {}
+
+            public function array(): array
+            {
+                return $this->lignes;
+            }
+
+            public function headings(): array
+            {
+                return ['Nom', 'Prénom', 'E-mail', 'Numéro', 'Rôle', 'Statut', 'Dernière connexion', 'Inscrit le'];
+            }
+
+            public function bindValue(Cell $cell, $value)
+            {
+                $cell->setValueExplicit((string) $value, DataType::TYPE_STRING);
+
+                return true;
+            }
+        };
     }
 
     /**

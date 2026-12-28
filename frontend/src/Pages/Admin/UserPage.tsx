@@ -7,7 +7,7 @@ import 'aos/dist/aos.css';
 import {
   MdPersonAdd, MdEdit, MdDelete, MdVisibility, MdClose,
   MdCheckCircleOutline, MdErrorOutline, MdWarningAmber,
-  MdChevronLeft, MdChevronRight, MdSearch, MdRestartAlt,
+  MdChevronLeft, MdChevronRight, MdSearch, MdRestartAlt, MdPictureAsPdf, MdTableView,
 } from 'react-icons/md';
 import { authService } from '../../Services/AuthService';
 import { utilisateurService } from '../../Services/UtilisateurService';
@@ -68,6 +68,7 @@ export default function UserPage() {
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const [erreurFenetre, setErreurFenetre] = useState('');
+  const [exportEnCours, setExportEnCours] = useState<'excel' | 'pdf' | null>(null);
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
@@ -122,6 +123,23 @@ export default function UserPage() {
   const reinitialiser = () => {
     setFiltres(FILTRES_VIDES);
     setPage(1);
+  };
+
+  /* Export Excel / PDF, avec les filtres affichés */
+  const exporter = async (format: 'excel' | 'pdf') => {
+    setExportEnCours(format);
+    setMessage(null);
+    try {
+      await utilisateurService.exporter(format, {
+        search: filtres.recherche.trim() || undefined,
+        role: filtres.role || undefined,
+        status: filtres.status || undefined,
+      });
+    } catch {
+      setMessage({ type: 'danger', text: "L'export a échoué." });
+    } finally {
+      setExportEnCours(null);
+    }
   };
 
   /* Ouverture et fermeture des fenêtres */
@@ -255,9 +273,26 @@ export default function UserPage() {
               : `${users.length} compte(s) enregistré(s)`}
           </p>
         </div>
-        <button type="button" className="eph-btn-primary" onClick={() => ouvrir({ type: 'creer' })}>
-          <MdPersonAdd size={20} /> Nouvel utilisateur
-        </button>
+        <div className="d-flex flex-wrap gap-2">
+          {([
+            ['excel', 'Excel', MdTableView],
+            ['pdf', 'PDF', MdPictureAsPdf],
+          ] as const).map(([format, libelle, Icone]) => (
+            <button
+              key={format} type="button" className="eph-btn-secondary"
+              title={`Exporter la liste en ${libelle}`}
+              disabled={chargement || exportEnCours !== null || resultats.length === 0}
+              onClick={() => exporter(format)}
+            >
+              {exportEnCours === format
+                ? <span className="spinner-border spinner-border-sm" />
+                : <Icone size={20} />} {libelle}
+            </button>
+          ))}
+          <button type="button" className="eph-btn-primary" onClick={() => ouvrir({ type: 'creer' })}>
+            <MdPersonAdd size={20} /> Nouvel utilisateur
+          </button>
+        </div>
       </div>
 
       {message && (

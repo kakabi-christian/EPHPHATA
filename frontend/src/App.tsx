@@ -4,15 +4,16 @@ import ForgotPasswordPage from './Pages/Auth/ForgotPasswordPage';
 import Dashboard from './Components/Admin/Dashboard';
 import UserPage from './Pages/Admin/UserPage';
 import ProfilePage from './Pages/Admin/ProfilePage';
-import SheePage from './Pages/Berger/SheePage';
+import SheePage from './Pages/SharePage/SheePage';
 import DashboardBerger from './Components/Berger/Dashboard';
 import { authService } from './Services/AuthService';
-import GoalBergerPage from './Pages/Berger/GoalBergerPage';
+import GoalBergerPage from './Pages/SharePage/GoalBergerPage';
 import SundaysPage from './Pages/Admin/SundaysPage';
-import AvailabilitiesBergerPage from './Pages/Berger/AvailabilitiesBergerPage';
+import AvailabilitiesBergerPage from './Pages/SharePage/AvailabilitiesBergerPage';
 import FeedbackBergerPage from './Pages/Berger/FeedbackBergerPage';
 import NotificationAdminPage from './Pages/Admin/NotificationAdminPage';
 import NotificationBergerPage from './Pages/Berger/NotificationBergerPage';
+import StatBergerPage from './Pages/SharePage/StatBergerPage';
 function Protege({ role, children }: { role: 'admin' | 'berger'; children: React.ReactElement }) {
   const user = authService.getStoredUser();
   if (!authService.isAuthenticated() || !user) return <Navigate to="/" replace />;
@@ -37,6 +38,10 @@ function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="sundays" element={<SundaysPage />} />
             <Route path="notifications" element={<NotificationAdminPage />} />
+            <Route path="stats" element={<StatBergerPage />} />
+            <Route path="brebis" element={<SheePage />} />
+            <Route path="availabilities" element={<AvailabilitiesBergerPage />} />
+            <Route path="goals" element={<GoalBergerPage />} />
           </Route>
 
           {/* Routes Berger */}
@@ -48,6 +53,7 @@ function App() {
             <Route path="goals" element={<GoalBergerPage />} />
             <Route path="feedback" element={<FeedbackBergerPage />} />
             <Route path="notifications" element={<NotificationBergerPage />} />
+            <Route path="stats" element={<StatBergerPage />} />
           </Route>
         </Routes>
       </main>

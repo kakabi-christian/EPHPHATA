@@ -16,6 +16,8 @@ class Sunday_Service_Controller extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $this->marquerCultesPassesTermines();
+
         $filtres = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(['scheduled', 'cancelled', 'completed'])],
@@ -82,6 +84,10 @@ class Sunday_Service_Controller extends Controller
      */
     public function show(Sunday_service $sunday_service): JsonResponse
     {
+        if ($sunday_service->status === 'scheduled' && $sunday_service->service_date?->lt(today())) {
+            $sunday_service->update(['status' => 'completed']);
+        }
+
         return response()->json(['data' => $sunday_service]);
     }
 
@@ -91,10 +97,11 @@ class Sunday_Service_Controller extends Controller
     public function update(Sunday_Service_Request $request, Sunday_service $sunday_service): JsonResponse
     {
         $sunday_service->update($this->donnees($request));
+        $this->marquerCultesPassesTermines();
 
         return response()->json([
             'message' => 'Culte mis à jour avec succès.',
-            'data' => $sunday_service,
+            'data' => $sunday_service->refresh(),
         ]);
     }
 
@@ -108,6 +115,17 @@ class Sunday_Service_Controller extends Controller
         $sunday_service->delete();
 
         return response()->json(['message' => 'Culte supprimé avec succès.']);
+    }
+
+    /**
+     * Passe automatiquement en "completed" les cultes "scheduled" dont la date est passée.
+     */
+    private function marquerCultesPassesTermines(): void
+    {
+        Sunday_service::query()
+            ->where('status', 'scheduled')
+            ->whereDate('service_date', '<', today())
+            ->update(['status' => 'completed']);
     }
 
     /**

@@ -13,14 +13,14 @@ class NotificationContoller extends Controller
 {
     /**
      * Liste paginée. Par défaut : mes notifications.
-     * L'admin peut demander toutes les notifications avec ?box=all
+     * L'admin peut demander ses envois (?box=sent) ou toutes les notifications (?box=all)
      */
     public function index(Request $request)
     {
         $user = $request->user();
 
         $filters = $request->validate([
-            'box'      => ['nullable', 'in:inbox,all'],
+            'box'      => ['nullable', 'in:inbox,all,sent'],
             'type'     => ['nullable', 'string', 'max:30'],
             'is_read'  => ['nullable', 'boolean'],
             'search'   => ['nullable', 'string', 'max:100'],
@@ -28,12 +28,21 @@ class NotificationContoller extends Controller
         ]);
 
         $all = $user->isAdmin() && ($filters['box'] ?? null) === 'all';
+        $sent = $user->isAdmin() && ($filters['box'] ?? null) === 'sent';
 
         $notifications = Notification::query()
             ->with(['expediteur:id,nom,prenom', 'utilisateur:id,nom,prenom'])
-            ->when(! $all, fn ($q) => $q->where('utilisateur_id', $user->id))
+            ->when(! $all && ! $sent, fn ($q) => $q->where('utilisateur_id', $user->id))
+            // Mes envois : une seule ligne par envoi, même s'il y a plusieurs destinataires
+            ->when($sent, fn ($q) => $q
+                ->where('created_by', $user->id)
+                // Les messages de bienvenue sont automatiques, pas envoyés à la main
+                ->whereNot(fn ($w) => $w->where('type', 'system')->where('title', 'Bienvenue sur EPHPHATA'))
+                ->selectRaw('MIN(id) as id, MIN(utilisateur_id) as utilisateur_id, created_by, type, title, message, is_broadcast, created_at')
+                ->selectRaw('COUNT(*) as destinataires, SUM(CASE WHEN is_read THEN 1 ELSE 0 END) as lues')
+                ->groupBy('created_by', 'type', 'title', 'message', 'is_broadcast', 'created_at'))
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
-            ->when(isset($filters['is_read']),
+            ->when(! $sent && isset($filters['is_read']),
                 fn ($q) => $q->where('is_read', $request->boolean('is_read')))
             ->when($filters['search'] ?? null, function ($q, $search) {
                 $like = '%' . addcslashes($search, '%_\\') . '%';
@@ -51,7 +60,7 @@ class NotificationContoller extends Controller
     }
 
     /**
-     * Envoi à tout le monde (is_broadcast) ou aux utilisateurs choisis.
+     * Envoi à tout le monde (is_broadcast), sauf à l'expéditeur, ou aux utilisateurs choisis.
      */
     public function store(NotificationRequest $request)
     {
@@ -59,8 +68,12 @@ class NotificationContoller extends Controller
         $broadcast = $request->boolean('is_broadcast');
 
         $ids = $broadcast
-            ? Utilisateur::pluck('id')
+            ? Utilisateur::whereKeyNot($request->user()->id)->pluck('id') // pas à soi-même
             : collect($data['utilisateur_ids']);
+
+        if ($ids->isEmpty()) {
+            return response()->json(['message' => 'Aucun destinataire.'], 422);
+        }
 
         $now = now();
 
@@ -101,7 +114,16 @@ class NotificationContoller extends Controller
     // Réservé à l'admin par NotificationRequest
     public function update(NotificationRequest $request, Notification $notification)
     {
-        $notification->update($request->validated());
+        $data = $request->validated();
+
+        // ?envoi=1 : on corrige le message chez tous les destinataires
+        if ($this->tousLesExemplaires($request, $notification)) {
+            DB::transaction(fn () => $this->memeEnvoi($notification)->get()->each->update($data));
+
+            return response()->json($notification->refresh());
+        }
+
+        $notification->update($data);
 
         return response()->json($notification);
     }
@@ -109,7 +131,13 @@ class NotificationContoller extends Controller
     public function destroy(Request $request, Notification $notification)
     {
         $this->checkAccess($request, $notification);
-        $notification->delete();
+
+        // ?envoi=1 : on retire le message chez tous les destinataires
+        if ($this->tousLesExemplaires($request, $notification)) {
+            $this->memeEnvoi($notification)->delete();
+        } else {
+            $notification->delete();
+        }
 
         return response()->noContent();
     }
@@ -159,6 +187,26 @@ class NotificationContoller extends Controller
             'read'           => $total - $unread,
             'unread_by_type' => (object) $byType->all(),
         ]);
+    }
+
+    // Seul l'admin qui a envoyé le message peut agir sur tout l'envoi
+    private function tousLesExemplaires(Request $request, Notification $notification): bool
+    {
+        return $request->boolean('envoi')
+            && $request->user()->isAdmin()
+            && (int) $notification->created_by === (int) $request->user()->id;
+    }
+
+    // Toutes les copies créées par le même envoi
+    private function memeEnvoi(Notification $notification)
+    {
+        return Notification::query()
+            ->where('created_by', $notification->created_by)
+            ->where('type', $notification->type)
+            ->where('title', $notification->title)
+            ->where('message', $notification->message)
+            ->where('is_broadcast', $notification->is_broadcast)
+            ->where('created_at', $notification->created_at);
     }
 
     private function isRecipient(Request $request, Notification $notification): bool

@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GoalRequest;
 use App\Models\Goal;
+use App\Models\Notification;
+use App\Models\Utilisateur;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class GoalController extends Controller
@@ -30,6 +33,9 @@ class GoalController extends Controller
             'direction'      => ['nullable', Rule::in(['asc', 'desc'])],
             'per_page'       => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
+
+        // Envoie les rappels des objectifs proches de leur date
+        $this->envoyerRappels($user);
 
         $goals = Goal::query()
             ->with('utilisateur:id,nom,prenom')
@@ -73,7 +79,15 @@ class GoalController extends Controller
             'initial_count' => $user->brebis()->count(),
         ]);
 
-        return response()->json($this->withProgress($goal->refresh()), 201);
+        $goal->refresh();
+
+        $this->notifier(
+            $user->id,
+            'Nouvel objectif enregistré',
+            "{$goal->title} : atteindre {$goal->target_count} brebis avant le {$goal->end_date->format('d/m/Y')}."
+        );
+
+        return response()->json($this->withProgress($goal), 201);
     }
 
     public function show(Request $request, Goal $goal)
@@ -122,6 +136,67 @@ class GoalController extends Controller
         $goal->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Rappelle au berger ses objectifs qui finissent dans 3 jours ou moins.
+     * Un seul rappel par jour et par objectif.
+     */
+    public function envoyerRappels(Utilisateur $utilisateur): void
+    {
+        $goals = $utilisateur->goals()
+            ->where('status', 'in_progress')
+            ->whereDate('end_date', '>=', today())
+            ->whereDate('end_date', '<=', today()->addDays(3))
+            ->get();
+
+        foreach ($goals as $goal) {
+            $nombre = $this->countBrebis($goal);
+
+            if ($nombre >= $goal->target_count) {
+                continue; // déjà atteint : rien à rappeler
+            }
+
+            $jours = (int) today()->diffInDays($goal->end_date->copy()->startOfDay(), false);
+            $quand = match ($jours) {
+                0 => "C'est aujourd'hui le dernier jour",
+                1 => 'Il vous reste 1 jour',
+                default => "Il vous reste {$jours} jours",
+            };
+            $manque = $goal->target_count - $nombre;
+            $message = "{$quand} pour « {$goal->title} » : il manque {$manque} brebis.";
+
+            $dejaEnvoye = Notification::where('utilisateur_id', $utilisateur->id)
+                ->where('type', 'goal')
+                ->where('message', $message)
+                ->whereDate('created_at', today())
+                ->exists();
+
+            if (! $dejaEnvoye) {
+                $this->notifier($utilisateur->id, 'Rappel de votre objectif', $message);
+            }
+        }
+    }
+
+    // Même principe que la notification de bienvenue dans AuthController
+    private function notifier(int $utilisateurId, string $titre, string $message): void
+    {
+        try {
+            Notification::create([
+                'utilisateur_id' => $utilisateurId,
+                'created_by' => null, // automatique
+                'type' => 'goal',
+                'title' => $titre,
+                'message' => $message,
+                'is_broadcast' => false,
+                'is_read' => false,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('[GoalController] Échec création notification', [
+                'utilisateur_id' => $utilisateurId,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     // Propriétaire ou admin uniquement

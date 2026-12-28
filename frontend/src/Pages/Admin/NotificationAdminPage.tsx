@@ -15,7 +15,23 @@ import { Notification, NotificationType, NOTIFICATION_TYPE_LABELS } from '../../
 import '../../App.css';
 
 type Personne = { id: number; nom: string; prenom: string };
-type Fenetre = { type: 'modifier' | 'supprimer'; notif: Notification } | null;
+type Envoi = Notification & { destinataires?: number; lues?: number | string };
+type Fenetre = { type: 'modifier' | 'supprimer'; notif: Envoi } | null;
+
+const PAR_PAGE = 2;
+
+const lireNotifications = async (params: Record<string, string | number | undefined>) => {
+  const { data } = await api.get('/notifications', { params });
+  return data as { data: Envoi[]; last_page: number; total: number };
+};
+
+/* « À tout le monde », « À Prénom Nom » ou « À 3 personnes » */
+const destinataire = (n: Envoi) => {
+  const nombre = Number(n.destinataires ?? 1);
+  if (n.is_broadcast) return `À tout le monde (${nombre} personne${nombre > 1 ? 's' : ''})`;
+  if (nombre > 1) return `À ${nombre} personnes`;
+  return n.utilisateur ? `À ${n.utilisateur.prenom} ${n.utilisateur.nom}` : 'À une personne';
+};
 
 const FORM_VIDE = { type: 'announcement' as NotificationType, title: '', message: '' };
 const FILTRES_VIDES = { search: '', type: '', is_read: '' };
@@ -33,18 +49,19 @@ export default function NotificationAdminPage() {
   const [choisis, setChoisis] = useState<number[]>([]);
   const [chercher, setChercher] = useState('');
 
-  const [box, setBox] = useState<'all' | 'inbox'>('all');
+  const [box, setBox] = useState<'sent' | 'inbox'>('sent');
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
   const [page, setPage] = useState(1);
-  const [liste, setListe] = useState<Notification[]>([]);
+  const [liste, setListe] = useState<Envoi[]>([]);
   const [lastPage, setLastPage] = useState(1);
-  const [stats, setStats] = useState({ total: 0, unread: 0 });
+  const [stats, setStats] = useState({ envois: 0, recues: 0, unread: 0 });
 
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState<{ type: string; text: string } | null>(null);
   const [fenetre, setFenetre] = useState<Fenetre>(null);
   const [edition, setEdition] = useState(FORM_VIDE);
+  const [ouvertes, setOuvertes] = useState<number[]>([]); // messages dépliés
   const requete = useRef(0);
 
   const erreur = (error: any, secours: string) =>
@@ -79,15 +96,16 @@ export default function NotificationAdminPage() {
     const numero = ++requete.current;
     setChargement(true);
     try {
-      const [res, total, nonLues] = await Promise.all([
-        notificationService.getAll({
-          box, page, per_page: 8,
+      const [res, envois, recues, nonLues] = await Promise.all([
+        lireNotifications({
+          box, page, per_page: PAR_PAGE,
           search: filtres.search || undefined,
-          type: (filtres.type || undefined) as NotificationType | undefined,
-          is_read: filtres.is_read === '' ? undefined : (Number(filtres.is_read) as 0 | 1),
+          type: filtres.type || undefined,
+          is_read: box === 'inbox' && filtres.is_read !== '' ? Number(filtres.is_read) : undefined,
         }),
-        notificationService.getAll({ box, per_page: 1 }),
-        notificationService.getAll({ box, per_page: 1, is_read: 0 }),
+        lireNotifications({ box: 'sent', per_page: 1 }),
+        lireNotifications({ box: 'inbox', per_page: 1 }),
+        lireNotifications({ box: 'inbox', per_page: 1, is_read: 0 }),
       ]);
       if (numero !== requete.current) return; // une recherche plus récente est partie
       if (page > res.last_page) {
@@ -96,7 +114,7 @@ export default function NotificationAdminPage() {
       }
       setListe(res.data);
       setLastPage(res.last_page);
-      setStats({ total: total.total, unread: nonLues.total });
+      setStats({ envois: envois.total, recues: recues.total, unread: nonLues.total });
     } catch (e) {
       erreur(e, 'Impossible de charger les notifications.');
     } finally {
@@ -180,7 +198,14 @@ export default function NotificationAdminPage() {
         .nt-choix.actif { background: var(--eph-bleu-nuit); color: var(--eph-surface); border-color: var(--eph-or-doux); }
         .nt-personnes { max-height: 180px; overflow-y: auto; padding: 8px; background: var(--eph-surface-subtle);
           border-radius: var(--eph-radius-sm); }
-        .nt-carte { padding: 16px; background: var(--eph-surface); border: 1px solid var(--eph-border);
+        .nt-grille { display: grid; gap: 12px;
+          /* 2 colonnes au maximum, 1 seule si la place manque */
+          grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 260px), calc(50% - 6px)), 1fr)); }
+        .nt-texte { white-space: pre-line; }
+        .nt-texte.replie { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+        .nt-voir { padding: 0; margin-bottom: 8px; border: 0; background: none; align-self: flex-start;
+          color: var(--eph-violet-royal); font-weight: 600; font-size: .85rem; }
+        .nt-carte { display: flex; flex-direction: column; min-width: 0; padding: 16px; background: var(--eph-surface); border: 1px solid var(--eph-border);
           border-left: 5px solid var(--eph-border); border-radius: var(--eph-radius-lg); }
         .nt-carte.nonlue { border-left-color: var(--eph-or-doux); }
         .nt-action { display: inline-flex; padding: 7px; border: 0; border-radius: var(--eph-radius-sm);
@@ -198,16 +223,16 @@ export default function NotificationAdminPage() {
           <p className="mb-0">Annoncez, rappelez et encouragez les bergers de l’église.</p>
         </div>
         <div className="d-flex gap-3">
-          <div className="nt-stat"><strong>{stats.total}</strong>Total</div>
+          <div className="nt-stat"><strong>{stats.envois}</strong>Envoyées</div>
+          <div className="nt-stat"><strong>{stats.recues}</strong>Reçues</div>
           <div className="nt-stat"><strong>{stats.unread}</strong>Non lues</div>
-          <div className="nt-stat"><strong>{Math.max(stats.total - stats.unread, 0)}</strong>Lues</div>
         </div>
       </div>
 
       {message && <div role="alert" className={`alert alert-${message.type}`}>{message.text}</div>}
 
       <div className="row g-3">
-        <div className="col-12 col-lg-5" data-aos="fade-right">
+        <div className="col-12 col-xl-4" data-aos="fade-right">
           <form className="eph-card eph-card--gold-accent" onSubmit={envoyer}>
             <h2 className="fs-5 fw-bold mb-3" style={{ color: 'var(--eph-bleu-nuit)' }}>Nouveau message</h2>
             <div className="d-flex gap-2 mb-2">
@@ -241,12 +266,12 @@ export default function NotificationAdminPage() {
           </form>
         </div>
 
-        <div className="col-12 col-lg-7" data-aos="fade-left">
+        <div className="col-12 col-xl-8" data-aos="fade-left">
           <div className="d-flex gap-2 mb-2">
-            {(['all', 'inbox'] as const).map((v) => (
+            {(['sent', 'inbox'] as const).map((v) => (
               <button key={v} type="button" aria-pressed={box === v} className={`nt-choix ${box === v ? 'actif' : ''}`}
                       onClick={() => { setBox(v); setPage(1); }}>
-                {v === 'all' ? 'Toutes les notifications' : 'Ma boîte'}
+                {v === 'sent' ? 'Mes envois' : 'Ma boîte'}
               </button>
             ))}
           </div>
@@ -262,12 +287,14 @@ export default function NotificationAdminPage() {
               <option value="">Tous les types</option>
               {Object.entries(NOTIFICATION_TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
-            <select className="form-select w-auto flex-grow-1" aria-label="Filtrer par lecture" value={filtres.is_read}
-                    onChange={(e) => filtrer('is_read', e.target.value)}>
-              <option value="">Lues et non lues</option>
-              <option value="0">Non lues</option>
-              <option value="1">Lues</option>
-            </select>
+            {box === 'inbox' && (
+              <select className="form-select w-auto flex-grow-1" aria-label="Filtrer par lecture" value={filtres.is_read}
+                      onChange={(e) => filtrer('is_read', e.target.value)}>
+                <option value="">Lues et non lues</option>
+                <option value="0">Non lues</option>
+                <option value="1">Lues</option>
+              </select>
+            )}
             <button type="button" className="eph-btn-secondary" onClick={() => { setFiltres(FILTRES_VIDES); setPage(1); }}>
               <MdRestartAlt /> Réinitialiser
             </button>
@@ -290,19 +317,26 @@ export default function NotificationAdminPage() {
               <p className="mt-2 mb-0">Aucune notification pour ces critères.</p>
             </div>
           ) : (
-            <div className="d-flex flex-column gap-2">
+            <div className="nt-grille">
               {liste.map((n) => (
                 <article key={n.id} className={`nt-carte ${n.is_read ? '' : 'nonlue'}`}>
                   <div className="d-flex justify-content-between gap-2">
                     <h3 className="fs-6 fw-bold mb-1 text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{n.title}</h3>
                     <span className="eph-badge-gold align-self-start text-nowrap">{NOTIFICATION_TYPE_LABELS[n.type]}</span>
                   </div>
-                  <p className="small mb-2 text-break">{n.message}</p>
-                  <div className="d-flex flex-wrap align-items-center gap-2">
+                  <p className={`nt-texte small mb-2 text-break ${ouvertes.includes(n.id) ? '' : 'replie'}`}>{n.message}</p>
+                  {n.message.length > 120 && (
+                    <button type="button" className="nt-voir" aria-expanded={ouvertes.includes(n.id)}
+                            onClick={() => setOuvertes((prev) =>
+                              prev.includes(n.id) ? prev.filter((id) => id !== n.id) : [...prev, n.id])}>
+                      {ouvertes.includes(n.id) ? 'Voir moins' : 'Voir plus'}
+                    </button>
+                  )}
+                  <div className="d-flex flex-wrap align-items-center gap-2 mt-auto">
                     <span className="small me-auto" style={{ color: 'var(--eph-text-muted)' }}>
-                      {box === 'all' && n.utilisateur && `Pour ${n.utilisateur.prenom} ${n.utilisateur.nom}, `}
+                      {box === 'sent' && <strong className="d-block">{destinataire(n)}</strong>}
                       le {new Date(n.created_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}
-                      {n.is_broadcast && ' (envoi à tous)'}
+                      {box === 'sent' && `, lue par ${Number(n.lues ?? 0)} sur ${Number(n.destinataires ?? 1)}`}
                     </span>
                     {box === 'inbox' && !n.is_read && (
                       <button type="button" className="nt-action" title="Marquer comme lue" aria-label="Marquer comme lue"
@@ -342,9 +376,10 @@ export default function NotificationAdminPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   const { notif, type } = fenetre;
+                  const params = box === 'sent' ? { envoi: 1 } : undefined;
                   executer(async () => {
-                    if (type === 'modifier') await notificationService.update(notif.id, edition);
-                    else await notificationService.remove(notif.id);
+                    if (type === 'modifier') await api.put(`/notifications/${notif.id}`, edition, { params });
+                    else await api.delete(`/notifications/${notif.id}`, { params });
                     return type === 'modifier' ? 'Notification modifiée.' : 'Notification supprimée.';
                   });
                 }}>
@@ -355,7 +390,11 @@ export default function NotificationAdminPage() {
               </button>
             </div>
             {fenetre.type === 'modifier' && champs(edition, setEdition)}
-            <p className="small">Seul l’exemplaire de ce destinataire est concerné.</p>
+            <p className="small">
+              {box === 'sent'
+                ? 'Le changement s’applique à tous les destinataires de cet envoi.'
+                : 'Seul votre exemplaire est concerné.'}
+            </p>
             <button type="submit" className="eph-btn-primary w-100 justify-content-center" disabled={envoi}
                     style={fenetre.type === 'supprimer' ? { background: '#B91C1C' } : undefined}>
               {fenetre.type === 'modifier' ? 'Enregistrer' : 'Supprimer'}

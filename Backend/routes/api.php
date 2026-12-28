@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BrebisController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\NotificationContoller;
+use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\Sunday_Service_Controller;
 use App\Http\Controllers\Api\UtilisateurController;
 use Illuminate\Http\Request;
@@ -39,6 +40,11 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    // Export Excel / PDF des utilisateurs (admin) : avant apiResource
+    Route::get('/utilisateurs/export/{format}', [AuthController::class, 'exporter'])
+        ->whereIn('format', ['excel', 'pdf'])
+        ->name('utilisateurs.export');
+
     // Gestion des utilisateurs : liste, détail, modification, suppression
     Route::apiResource('utilisateurs', UtilisateurController::class)
         ->except('store') // la création passe par /auth/register
@@ -108,4 +114,8 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('notifications.read');
 
     Route::apiResource('notifications', NotificationContoller::class);
+
+    // Statistiques personnelles du berger connecté (lecture seule)
+    Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
+    Route::get('/stats/brebis', [StatsController::class, 'brebis'])->name('stats.brebis');
 });
