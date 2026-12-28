@@ -1,6 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AvailibilitiesController;
+use App\Http\Controllers\Api\BrebisController;
+use App\Http\Controllers\Api\FeedbackController;
+use App\Http\Controllers\Api\GoalController;
+use App\Http\Controllers\Api\NotificationContoller;
+use App\Http\Controllers\Api\Sunday_Service_Controller;
+use App\Http\Controllers\Api\UtilisateurController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -10,11 +17,95 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
-    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
+
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
+        ->middleware('throttle:3,1,forgot')
+        ->name('auth.forgot-password');
+
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1,verify')
+        ->name('auth.verify-otp');
+
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->middleware('throttle:10,1,reset')
+        ->name('auth.reset-password');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
         Route::post('/change-password', [AuthController::class, 'changePassword'])->name('auth.change-password');
+        Route::get('/profile', [AuthController::class, 'profile']);
     });
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Gestion des utilisateurs : liste, détail, modification, suppression
+    Route::apiResource('utilisateurs', UtilisateurController::class)
+        ->except('store') // la création passe par /auth/register
+        ->parameters(['utilisateurs' => 'utilisateur']);
+
+    // Brebis du berger connecté (son tableau de bord)
+    Route::get('/mes-brebis', [BrebisController::class, 'mesBrebis'])->name('brebis.mes');
+
+    // Exports Excel / PDF : avant apiResource, sinon "export" serait pris pour un id
+    Route::get('/mes-brebis/export/{format}', [BrebisController::class, 'exporterMesBrebis'])
+        ->whereIn('format', ['excel', 'pdf'])
+        ->name('brebis.mes.export');
+
+    Route::get('/brebis/export/{format}', [BrebisController::class, 'exporter'])
+        ->whereIn('format', ['excel', 'pdf'])
+        ->name('brebis.export');
+
+    // Gestion des brebis (la liste complète est réservée à l'admin)
+    Route::apiResource('brebis', BrebisController::class)
+        ->parameters(['brebis' => 'brebis']); // sinon Laravel peut écrire {brebi}
+
+    Route::post('/brebis/{brebis}/whatsapp', [BrebisController::class, 'whatsapp'])
+        ->name('brebis.whatsapp');
+
+    // Gestion des cultes du dimanche
+    Route::apiResource('sunday-services', Sunday_Service_Controller::class)
+        ->parameters(['sunday-services' => 'sunday_service']);
+
+    // Disponibilités des brebis du berger connecté
+    Route::get('/mes-availabilities', [AvailibilitiesController::class, 'mesDisponibilites'])
+        ->name('availabilities.mine');
+
+    // Exports Excel / PDF des disponibilités : avant apiResource
+    Route::get('/mes-availabilities/export/{format}', [AvailibilitiesController::class, 'exporterMesDisponibilites'])
+        ->whereIn('format', ['excel', 'pdf'])
+        ->name('availabilities.mine.export');
+
+    Route::get('/availabilities/export/{format}', [AvailibilitiesController::class, 'exporter'])
+        ->whereIn('format', ['excel', 'pdf'])
+        ->name('availabilities.export');
+
+    // Gestion des disponibilités (présences par culte)
+    Route::apiResource('availabilities', AvailibilitiesController::class)
+        ->parameters(['availabilities' => 'availabilitie']); // même nom que dans le contrôleur
+
+    // Gestion des objectifs des bergers
+    Route::patch('/goals/{goal}/verify', [GoalController::class, 'verify'])
+        ->name('goals.verify');
+
+    Route::apiResource('goals', GoalController::class);
+
+    // Avis sur l'application (un seul par utilisateur)
+    Route::apiResource('feedbacks', FeedbackController::class)
+        ->parameters(['feedbacks' => 'feedback']);
+
+    // Notifications : les routes fixes avant apiResource
+    Route::get('/notifications/unread-count', [NotificationContoller::class, 'countUnread'])
+        ->name('notifications.unread-count');
+
+    Route::get('/notifications/counts', [NotificationContoller::class, 'counts'])
+        ->name('notifications.counts');
+
+    Route::patch('/notifications/read-all', [NotificationContoller::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
+
+    Route::patch('/notifications/{notification}/read', [NotificationContoller::class, 'markAsRead'])
+        ->name('notifications.read');
+
+    Route::apiResource('notifications', NotificationContoller::class);
 });

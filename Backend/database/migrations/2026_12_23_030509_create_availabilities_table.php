@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('sunday_service_id')
                 ->constrained('sunday_services')
                 ->cascadeOnDelete();
-            $table->string('status', 20)->default('pending'); // present, absent, uncertain, pending
+            $table->enum('status', ['pending', 'present', 'absent', 'uncertain'])->default('pending');
             $table->string('absence_reason', 255)->nullable();
             $table->foreignId('updated_by')
                 ->nullable()

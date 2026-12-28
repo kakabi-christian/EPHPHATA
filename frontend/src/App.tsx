@@ -1,0 +1,58 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import LoginPage from './Pages/Auth/LoginPage';
+import ForgotPasswordPage from './Pages/Auth/ForgotPasswordPage';
+import Dashboard from './Components/Admin/Dashboard';
+import UserPage from './Pages/Admin/UserPage';
+import ProfilePage from './Pages/Admin/ProfilePage';
+import SheePage from './Pages/Berger/SheePage';
+import DashboardBerger from './Components/Berger/Dashboard';
+import { authService } from './Services/AuthService';
+import GoalBergerPage from './Pages/Berger/GoalBergerPage';
+import SundaysPage from './Pages/Admin/SundaysPage';
+import AvailabilitiesBergerPage from './Pages/Berger/AvailabilitiesBergerPage';
+import FeedbackBergerPage from './Pages/Berger/FeedbackBergerPage';
+import NotificationAdminPage from './Pages/Admin/NotificationAdminPage';
+import NotificationBergerPage from './Pages/Berger/NotificationBergerPage';
+function Protege({ role, children }: { role: 'admin' | 'berger'; children: React.ReactElement }) {
+  const user = authService.getStoredUser();
+  if (!authService.isAuthenticated() || !user) return <Navigate to="/" replace />;
+  if (user.role !== role) return <Navigate to={`/${user.role}/profile`} replace />;
+  return children;
+}
+
+function App() {
+  return (
+    <Router>
+      <main>
+        <Routes>
+          {/* Routes publiques */}
+          <Route path="/" element={<LoginPage />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
+          {/* Routes Admin */}
+          <Route path="/admin" element={<Protege role="admin"><Dashboard /></Protege>}>
+            <Route index element={<Navigate to="users" replace />} />
+            <Route path="users" element={<UserPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="sundays" element={<SundaysPage />} />
+            <Route path="notifications" element={<NotificationAdminPage />} />
+          </Route>
+
+          {/* Routes Berger */}
+          <Route path="/berger" element={<Protege role="berger"><DashboardBerger /></Protege>}>
+            <Route index element={<Navigate to="brebis" replace />} />
+            <Route path="brebis" element={<SheePage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="availabilities" element={<AvailabilitiesBergerPage />} />
+            <Route path="goals" element={<GoalBergerPage />} />
+            <Route path="feedback" element={<FeedbackBergerPage />} />
+            <Route path="notifications" element={<NotificationBergerPage />} />
+          </Route>
+        </Routes>
+      </main>
+    </Router>
+  );
+}
+
+export default App;
