@@ -1,7 +1,5 @@
 // src/Models/Utilisateur.ts
 
-// src/Models/Utilisateur.ts
-
 export type UserRole = 'admin' | 'berger';
 export type UserStatus = 'actif' | 'inactif' | string;
 
@@ -11,6 +9,8 @@ export interface Utilisateur {
   prenom: string;
   email: string;
   numero?: string | null;
+  photo?: string | null;     // chemin enregistré : photos/xxxx.jpg
+  photo_url?: string | null; // adresse complète envoyée par Laravel
   status: UserStatus;
   role: UserRole;
   last_login_at?: string | null;

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('email', 190)->unique();
             $table->string('password');
             $table->string('numero', 30)->unique();
+            $table->string('photo')->nullable(); // chemin de la photo de profil
             $table->enum('status', ['actif', 'inactif', 'suspendu'])->default('actif'); // actif, inactif, suspendu
             $table->enum('role', ['admin', 'berger'])->default('berger'); // admin, berger
             $table->timestamp('last_login_at')->nullable();

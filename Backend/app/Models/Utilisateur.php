@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 class Utilisateur extends Authenticatable
@@ -21,6 +23,7 @@ class Utilisateur extends Authenticatable
         'email',
         'password',
         'numero',
+        'photo',
         'status',
         'role',
         'last_login_at',
@@ -31,12 +34,30 @@ class Utilisateur extends Authenticatable
         'remember_token',
     ];
 
+    // Ajoute photo_url dans les réponses JSON
+    protected $appends = ['photo_url'];
+
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    // Adresse complète de la photo, ou null s'il n'y en a pas
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->photo) {
+                return null;
+            }
+
+            /** @var \Illuminate\Filesystem\FilesystemAdapter $disque */
+            $disque = Storage::disk('public');
+
+            return $disque->url($this->photo);
+        });
     }
 
     // Relations

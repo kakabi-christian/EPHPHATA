@@ -8,6 +8,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class UtilisateurController extends Controller
@@ -83,6 +84,53 @@ class UtilisateurController extends Controller
     }
 
     /**
+     * Ajout ou remplacement de la photo : POST /api/utilisateurs/{utilisateur}/photo
+     * Autorisé à l'admin et à la personne elle-même.
+     */
+    public function uploadPhoto(Request $request, Utilisateur $utilisateur): JsonResponse
+    {
+        abort_unless(
+            $request->user()->isAdmin() || $utilisateur->is($request->user()),
+            403,
+            'Vous ne pouvez pas modifier cette photo.'
+        );
+
+        $request->validate([
+            'photo' => ['bail', 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // 2 Mo
+        ], [
+            'photo.required' => 'Choisissez une photo.',
+            'photo.uploaded' => 'Photo trop lourde : 2 Mo maximum.',
+            'photo.image' => 'Le fichier choisi n\'est pas une image.',
+            'photo.mimes' => 'Format non accepté. Utilisez JPG, PNG ou WEBP.',
+            'photo.max' => 'Photo trop lourde : 2 Mo maximum.',
+        ]);
+
+        $ancienne = $utilisateur->photo;
+        $chemin = $request->file('photo')->store('photos', 'public');
+
+        if (! $chemin) {
+            return response()->json(['message' => 'Impossible d\'enregistrer la photo.'], 500);
+        }
+
+        $utilisateur->update(['photo' => $chemin]);
+
+        // L'ancienne image ne sert plus
+        if ($ancienne) {
+            Storage::disk('public')->delete($ancienne);
+        }
+
+        Log::info('[UtilisateurController@uploadPhoto] Photo mise à jour', [
+            'auteur_id' => $request->user()->id,
+            'utilisateur_id' => $utilisateur->id,
+        ]);
+
+        return response()->json([
+            'message' => 'Photo de profil mise à jour.',
+            'data' => $utilisateur,
+        ]);
+    }
+
+    /**
      * Suppression : DELETE /api/utilisateurs/{utilisateur}
      */
     public function destroy(Request $request, Utilisateur $utilisateur): JsonResponse
@@ -109,6 +157,10 @@ class UtilisateurController extends Controller
         }
 
         $utilisateur->tokens()->delete();
+
+        if ($utilisateur->photo) {
+            Storage::disk('public')->delete($utilisateur->photo);
+        }
 
         Log::info('[UtilisateurController@destroy] Utilisateur supprimé', [
             'admin_id' => $request->user()->id,

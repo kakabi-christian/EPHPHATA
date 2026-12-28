@@ -60,7 +60,7 @@ class NotificationContoller extends Controller
     }
 
     /**
-     * Envoi à tout le monde (is_broadcast), sauf à l'expéditeur, ou aux utilisateurs choisis.
+     * Envoi à tout le monde (is_broadcast) ou aux utilisateurs choisis, jamais à l'expéditeur.
      */
     public function store(NotificationRequest $request)
     {
@@ -69,7 +69,10 @@ class NotificationContoller extends Controller
 
         $ids = $broadcast
             ? Utilisateur::whereKeyNot($request->user()->id)->pluck('id') // pas à soi-même
-            : collect($data['utilisateur_ids']);
+            : collect($data['utilisateur_ids'])
+                ->reject(fn ($id) => (int) $id === (int) $request->user()->id) // pas à soi-même
+                ->unique()
+                ->values();
 
         if ($ids->isEmpty()) {
             return response()->json(['message' => 'Aucun destinataire.'], 422);

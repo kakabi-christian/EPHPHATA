@@ -3,7 +3,7 @@ import LoginPage from './Pages/Auth/LoginPage';
 import ForgotPasswordPage from './Pages/Auth/ForgotPasswordPage';
 import Dashboard from './Components/Admin/Dashboard';
 import UserPage from './Pages/Admin/UserPage';
-import ProfilePage from './Pages/Admin/ProfilePage';
+import ProfilePage from './Pages/SharePage/ProfilePage';
 import SheePage from './Pages/SharePage/SheePage';
 import DashboardBerger from './Components/Berger/Dashboard';
 import { authService } from './Services/AuthService';
@@ -14,6 +14,9 @@ import FeedbackBergerPage from './Pages/Berger/FeedbackBergerPage';
 import NotificationAdminPage from './Pages/Admin/NotificationAdminPage';
 import NotificationBergerPage from './Pages/Berger/NotificationBergerPage';
 import StatBergerPage from './Pages/SharePage/StatBergerPage';
+import Service_Attendance_Admin_Page from './Pages/Admin/Service_Attendance_Admin_Page';
+import Goal_Sunday_Service_Admin_Page from './Pages/Admin/Goal_Sunday_Service_Admin_Page';
+import SheepGlobalAdminPage from './Pages/Admin/SheepGlobalAdminPage';
 function Protege({ role, children }: { role: 'admin' | 'berger'; children: React.ReactElement }) {
   const user = authService.getStoredUser();
   if (!authService.isAuthenticated() || !user) return <Navigate to="/" replace />;
@@ -42,6 +45,9 @@ function App() {
             <Route path="brebis" element={<SheePage />} />
             <Route path="availabilities" element={<AvailabilitiesBergerPage />} />
             <Route path="goals" element={<GoalBergerPage />} />
+            <Route path="service-attendance" element={<Service_Attendance_Admin_Page />} />
+            <Route path="sheep-global" element={<SheepGlobalAdminPage />} />
+            <Route path="goal-sunday" element={<Goal_Sunday_Service_Admin_Page />} />
           </Route>
 
           {/* Routes Berger */}

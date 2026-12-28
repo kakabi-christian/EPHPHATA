@@ -11,7 +11,7 @@ import {
 import { authService } from '../../Services/AuthService';
 import type { Utilisateur } from '../../Models/Utilisateur';
 import '../../App.css';
-
+import { photoSrc } from '../../Services/UtilisateurService';
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface TopBarAdminProps {
@@ -25,11 +25,16 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [isDarkMode, setIsDarkMode] = useState(false);
     const [user, setUser] = useState<Utilisateur | null>(null);
+    const [photoEnErreur, setPhotoEnErreur] = useState('');
     const profileRef = useRef<HTMLDivElement>(null);
 
     // 👤 Récupération dynamique de l'utilisateur
     useEffect(() => {
-        setUser(authService.getStoredUser());
+        const lire = () => setUser(authService.getStoredUser());
+        lire();
+        // Mise à jour immédiate quand la photo change sur la page Profil
+        window.addEventListener('eph:user-updated', lire);
+        return () => window.removeEventListener('eph:user-updated', lire);
     }, []);
 
     // 🖱️ Fermer le menu si clic extérieur
@@ -49,13 +54,16 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
             navigate("/login");
         } catch {
             localStorage.removeItem('access_token');
-            localStorage.removeItem('user');
+            localStorage.removeItem('eph_user');
             navigate("/login");
         }
     };
 
     const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ');
     const userInitial = (fullName || user?.email || 'A').charAt(0).toUpperCase();
+
+    // Photo si elle existe et se charge, sinon l'initiale
+    const photo = photoSrc(user?.photo);
 
     return (
         <header className="topbar-admin">
@@ -98,7 +106,11 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                         aria-expanded={showProfileMenu}
                         aria-label="Menu du profil"
                     >
-                        <span className="avatar">{userInitial}</span>
+                        {photo && photo !== photoEnErreur ? (
+                            <img src={photo} alt="" className="avatar" onError={() => setPhotoEnErreur(photo)} />
+                        ) : (
+                            <span className="avatar">{userInitial}</span>
+                        )}
                         <MdKeyboardArrowDown
                             className={`arrow-icon ${showProfileMenu ? 'rotated' : ''}`}
                         />
@@ -215,6 +227,7 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     justify-content: center;
                     flex-shrink: 0;
                     border-radius: 50%;
+                    object-fit: cover;
                     border: 2px solid var(--eph-or-doux);
                     background: linear-gradient(135deg, var(--eph-violet-royal), var(--eph-bleu-nuit));
                     color: var(--eph-surface);

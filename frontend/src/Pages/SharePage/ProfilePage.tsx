@@ -2,13 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 //@ts-ignore
 import AOS from 'aos';
+//@ts-ignore
 import 'aos/dist/aos.css';
 import {
   MdVisibility, MdVisibilityOff, MdPerson, MdBadge, MdEmail, MdPhone, MdLock,
-  MdVerifiedUser, MdSchedule, MdAdminPanelSettings,
+  MdVerifiedUser, MdSchedule, MdAdminPanelSettings, MdPhotoCamera,
 } from 'react-icons/md';
 import { authService } from '../../Services/AuthService';
+import { utilisateurService, photoSrc, PHOTO_TYPES } from '../../Services/UtilisateurService';
 import type { Utilisateur } from '../../Models/Utilisateur';
+//@ts-ignore
 import '../../App.css';
 
 const MOTS_DE_PASSE_VIDES = {
@@ -25,6 +28,12 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
+/* Enregistre l'utilisateur et prévient la barre du haut */
+const synchroniser = (u: Utilisateur) => {
+  localStorage.setItem('eph_user', JSON.stringify(u));
+  window.dispatchEvent(new Event('eph:user-updated'));
+};
+
 export default function ProfilePage() {
   const navigate = useNavigate();
 
@@ -34,6 +43,8 @@ export default function ProfilePage() {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
   const [succes, setSucces] = useState('');
+  const [envoiPhoto, setEnvoiPhoto] = useState(false);
+  const [photoEnErreur, setPhotoEnErreur] = useState(''); // adresse qui n'a pas pu être chargée
 
   useEffect(() => {
     AOS.init({ duration: 700, once: true });
@@ -43,7 +54,10 @@ export default function ProfilePage() {
   useEffect(() => {
     authService
       .getProfile()
-      .then(setUser)
+      .then((u) => {
+        setUser(u);
+        synchroniser(u);
+      })
       .catch((error) => setErreur(texteErreur(error, 'Impossible de charger le profil.')));
   }, []);
 
@@ -76,6 +90,33 @@ export default function ProfilePage() {
       setEnvoi(false);
     }
   };
+
+  /* Ajout ou remplacement de la photo de profil */
+  const changerPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const fichier = input.files?.[0];
+    input.value = ''; // permet de rechoisir le même fichier
+    if (!fichier || !user) return;
+
+    setErreur('');
+    setSucces('');
+    setEnvoiPhoto(true);
+    try {
+      const res = await utilisateurService.uploadPhoto(user.id, fichier);
+      setUser(res.data);
+      setPhotoEnErreur('');
+      synchroniser(res.data);
+      setSucces(res.message);
+    } catch (error: any) {
+      setErreur(error?.message || "L'envoi de la photo a échoué.");
+    } finally {
+      setEnvoiPhoto(false);
+    }
+  };
+
+  const photo = photoSrc(user?.photo);
+  const photoIllisible = photo !== null && photo === photoEnErreur;
+  const initiales = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase();
 
   const nomComplet = [user?.prenom, user?.nom].filter(Boolean).join(' ');
 
@@ -135,6 +176,13 @@ export default function ProfilePage() {
         }
         .profil-titre svg { color: var(--eph-violet-royal); }
         .eph-card.profil-carte { border: 0; box-shadow: var(--eph-shadow-md); border-radius: var(--eph-radius-lg); padding: 24px; }
+        .profil-avatar {
+          width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          border: 3px solid var(--eph-or-doux); background: var(--eph-violet-royal-soft);
+          color: var(--eph-violet-royal); font-size: 1.8rem; font-weight: 700;
+        }
+        .profil-bouton-photo:focus-within { outline: 3px solid var(--eph-violet-royal-soft); }
         .eph-card.profil-note { border-left: 4px solid var(--eph-or-doux); }
       `}</style>
 
@@ -160,6 +208,37 @@ export default function ProfilePage() {
         <div className="col-12 col-lg-7" data-aos="fade-right">
           <div className="eph-card profil-carte h-100">
             <h2 className="profil-titre"><MdPerson size={22} /> Informations personnelles</h2>
+
+            {/* Photo de profil */}
+            <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+              {photo && !photoIllisible ? (
+                <img src={photo} alt="Photo de profil" className="profil-avatar"
+                     onError={() => setPhotoEnErreur(photo)} />
+              ) : (
+                <div className="profil-avatar" aria-hidden="true">{initiales || <MdPerson />}</div>
+              )}
+              <div>
+                <div className="fw-bold mb-2" style={{ color: 'var(--eph-bleu-nuit)' }}>{nomComplet}</div>
+                <label className={`eph-btn-secondary profil-bouton-photo ${envoiPhoto ? 'disabled' : ''}`}
+                       style={{ cursor: 'pointer' }}>
+                  {envoiPhoto
+                    ? <span className="spinner-border spinner-border-sm" />
+                    : <MdPhotoCamera size={18} />}
+                  {user?.photo ? ' Changer la photo' : ' Ajouter une photo'}
+                  <input type="file" className="visually-hidden" accept={PHOTO_TYPES.join(',')}
+                         onChange={changerPhoto} disabled={envoiPhoto || !user} />
+                </label>
+                <div className="small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
+                  JPG, PNG ou WEBP, 2 Mo maximum
+                </div>
+                {photoIllisible && (
+                  <div className="small mt-1 text-danger text-break">
+                    Image introuvable : <a href={photo!} target="_blank" rel="noreferrer">{photo}</a>
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div className="row g-3">
               {informations.map(({ titre, valeur, Icone }) => (
                 <div className="col-12 col-md-6" key={titre}>

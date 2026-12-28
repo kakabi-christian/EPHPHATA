@@ -5,7 +5,9 @@ use App\Http\Controllers\Api\AvailibilitiesController;
 use App\Http\Controllers\Api\BrebisController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
+use App\Http\Controllers\Api\Goals_sunday_Service_Controller;
 use App\Http\Controllers\Api\NotificationContoller;
+use App\Http\Controllers\Api\Service_attendance_Controller;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\Sunday_Service_Controller;
 use App\Http\Controllers\Api\UtilisateurController;
@@ -50,6 +52,10 @@ Route::middleware('auth:sanctum')->group(function () {
         ->except('store') // la création passe par /auth/register
         ->parameters(['utilisateurs' => 'utilisateur']);
 
+    // Photo de profil (POST : PHP ne lit pas les fichiers envoyés en PUT)
+    Route::post('/utilisateurs/{utilisateur}/photo', [UtilisateurController::class, 'uploadPhoto'])
+        ->name('utilisateurs.photo');
+
     // Brebis du berger connecté (son tableau de bord)
     Route::get('/mes-brebis', [BrebisController::class, 'mesBrebis'])->name('brebis.mes');
 
@@ -72,6 +78,24 @@ Route::middleware('auth:sanctum')->group(function () {
     // Gestion des cultes du dimanche
     Route::apiResource('sunday-services', Sunday_Service_Controller::class)
         ->parameters(['sunday-services' => 'sunday_service']);
+
+    // Objectifs de présence par culte (admin)
+    Route::prefix('sunday-goals/{goal_sunday_service}')->group(function () {
+        // Présents par berger : GET /api/sunday-goals/{id}/details
+        Route::get('/details', [Goals_sunday_Service_Controller::class, 'details'])
+            ->name('sunday-goals.details');
+
+        // PDF des présents : GET /api/sunday-goals/{id}/export/pdf
+        Route::get('/export/pdf', [Goals_sunday_Service_Controller::class, 'exporterPresents'])
+            ->name('sunday-goals.export');
+    });
+
+    Route::apiResource('sunday-goals', Goals_sunday_Service_Controller::class)
+        ->parameters(['sunday-goals' => 'goal_sunday_service']); // même nom que dans le contrôleur
+
+    // Effectif des cultes, compté à différentes heures (admin)
+    Route::apiResource('service-attendances', Service_attendance_Controller::class)
+        ->parameters(['service-attendances' => 'service_attendance']); // même nom que dans le contrôleur
 
     // Disponibilités des brebis du berger connecté
     Route::get('/mes-availabilities', [AvailibilitiesController::class, 'mesDisponibilites'])

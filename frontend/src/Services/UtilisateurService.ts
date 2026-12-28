@@ -2,6 +2,15 @@
 import api from './api';
 import type { Utilisateur, UserRole } from '../Models/Utilisateur';
 
+// Si la variable du .env n'est pas lue, on utilise l'adresse locale de Laravel
+const STORAGE_URL = String(
+  import.meta.env.VITE_STORAGE_URL || 'http://127.0.0.1:8000/storage'
+).replace(/\/$/, '');
+
+/** Adresse complète de la photo, ou null s'il n'y en a pas */
+export const photoSrc = (photo?: string | null): string | null =>
+  photo ? `${STORAGE_URL}/${photo.replace(/^\//, '')}` : null;
+
 // Format renvoyé par paginate() de Laravel
 export interface PaginatedResponse<T> {
   data: T[];
@@ -31,6 +40,17 @@ export interface ExportUtilisateursFilters {
   status?: 'actif' | 'inactif';
 }
 
+// Mêmes règles que le backend
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const PHOTO_TAILLE_MAX = 2 * 1024 * 1024; // 2 Mo
+
+/** Retourne le message d'erreur, ou null si la photo est acceptée */
+export const verifierPhoto = (fichier: File): string | null => {
+  if (!PHOTO_TYPES.includes(fichier.type)) return 'Format non accepté. Utilisez JPG, PNG ou WEBP.';
+  if (fichier.size > PHOTO_TAILLE_MAX) return 'Photo trop lourde : 2 Mo maximum.';
+  return null;
+};
+
 export const utilisateurService = {
   // Liste paginée : GET /api/utilisateurs
   async getAll(page = 1, perPage = 10): Promise<PaginatedResponse<Utilisateur>> {
@@ -50,6 +70,32 @@ export const utilisateurService = {
   async update(id: number, payload: UpdateUtilisateurPayload) {
     const response = await api.put<{ message: string; data: Utilisateur }>(`/utilisateurs/${id}`, payload);
     return response.data;
+  },
+
+  // Photo de profil : POST /api/utilisateurs/{id}/photo
+  async uploadPhoto(id: number, fichier: File) {
+    const erreur = verifierPhoto(fichier);
+    if (erreur) throw new Error(erreur);
+
+    const formData = new FormData();
+    formData.append('photo', fichier);
+
+    try {
+      const response = await api.post<{ message: string; data: Utilisateur }>(
+        `/utilisateurs/${id}/photo`,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      );
+      return response.data;
+    } catch (e: any) {
+      const message =
+        e?.response?.status === 413
+          ? 'Photo trop lourde : 2 Mo maximum.'
+          : e?.response?.data?.errors?.photo?.[0] ??
+            e?.response?.data?.message ??
+            "L'envoi de la photo a échoué.";
+      throw new Error(message);
+    }
   },
 
   // Suppression : DELETE /api/utilisateurs/{id}

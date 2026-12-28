@@ -10,6 +10,7 @@ import {
 } from 'react-icons/md';
 import api from '../../Services/api';
 import notificationService from '../../Services/Notification';
+import { authService } from '../../Services/AuthService';
 import { Notification, NotificationType, NOTIFICATION_TYPE_LABELS } from '../../Models/Notification';
 //@ts-ignore
 import '../../App.css';
@@ -87,7 +88,8 @@ export default function NotificationAdminPage() {
         dernier = data.last_page ?? data.meta?.last_page ?? 1;
         p++;
       } while (p <= dernier);
-      setPersonnes(tous);
+      const moi = authService.getStoredUser()?.id;
+      setPersonnes(tous.filter((p) => p.id !== moi)); // je ne m'envoie rien à moi-même
     };
     lire().catch((e) => erreur(e, 'Impossible de charger les utilisateurs.'));
   }, []);

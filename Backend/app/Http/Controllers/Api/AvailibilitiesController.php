@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AvailabilitiesRequest;
 use App\Models\Availabilitie;
 use App\Models\Brebis;
+use App\Models\Goal_sunday_service;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -77,6 +78,8 @@ class AvailibilitiesController extends Controller
 
         $availabilitie = Availabilitie::create($data + ['updated_by' => $request->user()->id]);
 
+        $this->actualiserObjectifs($availabilitie->sunday_service_id);
+
         return response()->json([
             'message' => 'Disponibilité enregistrée avec succès.',
             'data' => $availabilitie->refresh()->load(self::RELATIONS),
@@ -100,7 +103,11 @@ class AvailibilitiesController extends Controller
     {
         $this->verifierAcces($request, $availabilitie->brebis);
 
+        $ancienCulte = $availabilitie->sunday_service_id;
+
         $availabilitie->update($request->validated() + ['updated_by' => $request->user()->id]);
+
+        $this->actualiserObjectifs($ancienCulte, $availabilitie->sunday_service_id);
 
         return response()->json([
             'message' => 'Disponibilité mise à jour avec succès.',
@@ -115,9 +122,24 @@ class AvailibilitiesController extends Controller
     {
         $this->verifierAcces($request, $availabilitie->brebis);
 
+        $culte = $availabilitie->sunday_service_id;
+
         $availabilitie->delete();
 
+        $this->actualiserObjectifs($culte);
+
         return response()->json(['message' => 'Disponibilité supprimée avec succès.']);
+    }
+
+    /**
+     * Recompte les présents de l'objectif des cultes concernés (s'il y en a un).
+     */
+    private function actualiserObjectifs(int|string ...$cultes): void
+    {
+        Goal_sunday_service::with('sundayService')
+            ->whereIn('sunday_service_id', $cultes)
+            ->get()
+            ->each->actualiserStatut();
     }
 
     /**
