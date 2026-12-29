@@ -10,6 +10,7 @@ import {
 } from 'react-icons/md';
 import { authService } from '../../Services/AuthService';
 import type { Utilisateur } from '../../Models/Utilisateur';
+//@ts-ignore
 import '../../App.css';
 import { photoSrc } from '../../Services/UtilisateurService';
 // ─── Props ────────────────────────────────────────────────────────────────────

@@ -77,7 +77,7 @@ jobs:
     name: "🌐 Build Frontend (React)"
     needs: laravel-tests
     runs-on: ubuntu-latest
-    steps:  
+    steps:
       - name: "📦 Récupération du code"
         uses: actions/checkout@v4
 
@@ -85,14 +85,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
-          cache-dependency-path: ./Frontend/package-lock.json
+
+      - name: "⚡ Cache npm"
+        id: cache-npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-frontend-${{ hashFiles('Frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-frontend-
+
+      - name: "📋 Log Cache npm"
+        run: |
+          echo "⚡ Cache hit : ${{ steps.cache-npm.outputs.cache-hit }}"
+          ls -la Frontend/package-lock.json 2>/dev/null || echo "⚠️ Pas de Frontend/package-lock.json"
 
       - name: "🏗️ Build Vite"
         working-directory: ./Frontend
         run: |
           echo "📦 Installation des modules npm..."
-          npm install
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
           echo "🛠️ Lancement du Build de production..."
           npm run build
           echo "📂 Structure du dossier dist :"
@@ -131,12 +147,12 @@ jobs:
   # --- PARTIE 4 : DÉPLOIEMENT O2SWITCH (FTP PORT 21) ---
   deploy-o2switch:
     name: "🚀 Déploiement o2switch (FTP)"
-    needs: [frontend-build] 
+    needs: [frontend-build]
     if: |
-      github.event_name == 'push' && 
+      github.event_name == 'push' &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: "📦 Récupération du code source"
         uses: actions/checkout@v4
@@ -153,7 +169,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          # On déploie directement dans les sous-dossiers du compte projetExchaPay
+          # On déploie directement dans les sous-dossiers du compte o2switch
           local-dir: ./Backend/
           server-dir: Backend_Code/
           exclude: |
@@ -173,9 +189,8 @@ jobs:
       - name: "✨ Logs de fin"
         run: |
           echo "✅ Déploiement FTP terminé avec succès !!!!!"
-          echo "🔗 URL :https://ephphata.limoges.cdwfs.net/"
+          echo "🔗 URL : https://ephphata.limoges.cdwfs.net/"
           echo "🕒 Heure : $(date)"
           echo "🆔 Commit : ${{ github.sha }}"
-
-
-#
+          echo "🌿 Branche : ${{ github.ref_name }}"
+          echo "👤 Auteur : ${{ github.actor }}"

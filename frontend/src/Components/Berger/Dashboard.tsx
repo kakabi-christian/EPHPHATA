@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
+//@ts-ignore
 import '../../App.css';
 import Sidebar from '../Berger/Sidebar';
 import TopBarAdmin from '../Admin/TopBarAdmin';
