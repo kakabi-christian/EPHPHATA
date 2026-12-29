@@ -51,7 +51,7 @@ services:
   # 3. Frontend React (Vite)
   frontend:
     build:
-      context: ./Frontend
+      context: ./frontend
       dockerfile: Dockerfile
     container_name: ephphata-ui
     restart: unless-stopped
@@ -63,7 +63,7 @@ services:
       VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
       CHOKIDAR_USEPOLLING: "true"
     volumes:
-      - ./Frontend:/app
+      - ./frontend:/app
       - /app/node_modules
     command: npm run dev -- --host 0.0.0.0 --port 5173
     networks:

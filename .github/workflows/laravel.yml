@@ -101,7 +101,7 @@ jobs:
           ls -la Frontend/package-lock.json 2>/dev/null || echo "⚠️ Pas de Frontend/package-lock.json"
 
       - name: "🏗️ Build Vite"
-        working-directory: ./Frontend
+        working-directory: ./frontend
         run: |
           echo "📦 Installation des modules npm..."
           if [ -f package-lock.json ]; then
@@ -118,7 +118,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: Frontend/dist/
+          path: frontend/dist/
 
   # --- PARTIE 3 : DOCKER HUB (Optionnel pour o2switch) ---
   docker-hub:
