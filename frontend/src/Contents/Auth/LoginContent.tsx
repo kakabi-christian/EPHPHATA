@@ -441,7 +441,7 @@ export default function LoginContent() {
         password: formData.password,
       });
       setMessage({ type: "success", text: response.message || "Connexion réussie." });
-      const destination = response.user?.role === "admin" ? "/admin/users" : "/berger/brebis";
+      const destination = response.user?.role === "admin" ? "/admin/home" : "/berger/home";
       navigate(destination, { replace: true });
     } catch (error: any) {
       const validationErrors = error?.response?.data?.errors;

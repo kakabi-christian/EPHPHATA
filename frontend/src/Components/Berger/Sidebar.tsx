@@ -8,6 +8,7 @@ import {
   MdAccountCircle,
   MdMenu,
   MdDashboard,
+  MdHome,
   MdPeople,
   MdEvent,
   MdFlag,
@@ -30,6 +31,7 @@ const OR = "#D4A853";
 const iconStyle: React.CSSProperties = {
   color: OR,
   flexShrink: 0,
+  display: "block",
 };
 
 interface SidebarProps {
@@ -102,7 +104,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
     isActive
       ? "nav-link active fw-bold shadow-sm"
-      : "nav-link text-white fw-bold opacity-75 hover-opacity-100";
+      : "nav-link text-white fw-bold opacity-75";
 
   const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
     borderRadius: "10px",
@@ -112,9 +114,11 @@ const Sidebar: React.FC<SidebarProps> = ({
     boxShadow: isActive ? `inset 3px 0 0 ${OR}` : "none",
     display: "flex",
     alignItems: "center",
-    justifyContent: isCollapsed ? "center" : "space-between",
-    padding: isCollapsed ? "10px 0" : "10px 15px",
+    justifyContent: isCollapsed ? "center" : "flex-start",
+    width: "100%",
+    padding: isCollapsed ? "11px 0" : "11px 15px",
     position: "relative" as const,
+    boxSizing: "border-box" as const,
   });
 
   /* ============================================================
@@ -127,20 +131,18 @@ const Sidebar: React.FC<SidebarProps> = ({
     Icon: React.ElementType,
     badge?: number
   ) => (
-    <li className="nav-item mb-2" key={to}>
+    <li className="nav-item mb-1 sidebar-nav-item" key={to}>
       <NavLink
         to={to}
+        end
         className={navLinkClasses}
         style={navLinkStyle}
         data-label={label}
+        title={isCollapsed ? label : undefined}
       >
-        <div className="d-flex align-items-center">
-          <span className="position-relative d-inline-flex">
-            <Icon
-              size={22}
-              style={iconStyle}
-              className={isCollapsed ? "" : "me-2"}
-            />
+        <div className="sidebar-link-content">
+          <span className="sidebar-icon-wrapper">
+            <Icon size={22} style={iconStyle} />
 
             {badge !== undefined && badge > 0 && (
               <span
@@ -152,7 +154,9 @@ const Sidebar: React.FC<SidebarProps> = ({
             )}
           </span>
 
-          {!isCollapsed && <span>{label}</span>}
+          {!isCollapsed && (
+            <span className="sidebar-link-label">{label}</span>
+          )}
         </div>
       </NavLink>
     </li>
@@ -164,66 +168,185 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const renderSection = (label: string) =>
     !isCollapsed && (
-      <div
-        className="px-3 mt-3 mb-2 text-uppercase fw-bold"
-        style={{
-          color: OR,
-          fontSize: "0.68rem",
-          letterSpacing: "1px",
-        }}
-      >
+      <li className="sidebar-section-title">
         {label}
-      </div>
+      </li>
     );
 
   return (
     <>
-      <style>
-        {`
-          .sidebar-container.collapsed .nav-item .nav-link::after {
-            content: attr(data-label);
-            position: absolute;
-            left: 100%;
-            margin-left: 15px;
-            padding: 5px 10px;
-            background: ${OR};
-            color: ${BLEU_NUIT};
-            font-weight: 600;
-            border-radius: 5px;
-            white-space: nowrap;
-            opacity: 0;
-            visibility: hidden;
-            transition: 0.2s ease;
-            z-index: 2000;
-            font-size: 0.8rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-          }
+      <style>{`
+        /* =========================================
+           SIDEBAR GENERALE
+        ========================================= */
 
-          .sidebar-container.collapsed .nav-item .nav-link:hover::after {
-            opacity: 1;
-            visibility: visible;
-          }
+        .sidebar-container {
+          box-sizing: border-box;
+          overflow-x: hidden;
+        }
 
-          .sidebar-badge {
-            position: absolute;
-            top: -8px;
-            right: -10px;
-            min-width: 19px;
-            height: 19px;
-            padding: 0 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 999px;
-            background: ${OR};
-            color: ${BLEU_NUIT};
-            font-size: 0.7rem;
-            font-weight: 800;
-            line-height: 1;
-            border: 2px solid ${BLEU_NUIT};
-          }
-        `}
-      </style>
+        .sidebar-container .sidebar-nav-item {
+          width: 100%;
+        }
+
+        .sidebar-container .sidebar-link-content {
+          display: flex;
+          align-items: center;
+          min-height: 22px;
+          width: 100%;
+        }
+
+        .sidebar-container .sidebar-icon-wrapper {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .sidebar-container .sidebar-link-label {
+          white-space: nowrap;
+        }
+
+        /* =========================================
+           SIDEBAR REDUITE : CENTRAGE DES ICONES
+        ========================================= */
+
+        .sidebar-container.collapsed .sidebar-nav-item {
+          width: 100%;
+          display: flex;
+          justify-content: center;
+        }
+
+        .sidebar-container.collapsed .nav-item .nav-link {
+          width: 100%;
+          min-height: 48px;
+          padding: 11px 0 !important;
+          margin: 0 auto;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          text-align: center;
+        }
+
+        .sidebar-container.collapsed .sidebar-link-content {
+          width: 100%;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          margin: 0;
+          padding: 0;
+        }
+
+        .sidebar-container.collapsed .sidebar-icon-wrapper {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          margin: 0 !important;
+        }
+
+        .sidebar-container.collapsed .sidebar-link-content svg {
+          margin: 0 !important;
+          display: block;
+          flex-shrink: 0;
+        }
+
+        /* =========================================
+           TOOLTIP AU SURVOL
+        ========================================= */
+
+        .sidebar-container.collapsed .nav-item .nav-link::after {
+          content: attr(data-label);
+          position: absolute;
+          left: calc(100% + 12px);
+          top: 50%;
+          transform: translateY(-50%);
+          padding: 7px 12px;
+          background: ${OR};
+          color: ${BLEU_NUIT};
+          font-weight: 600;
+          border-radius: 6px;
+          white-space: nowrap;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.2s ease, visibility 0.2s ease;
+          z-index: 2000;
+          font-size: 0.8rem;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+          pointer-events: none;
+        }
+
+        .sidebar-container.collapsed .nav-item .nav-link:hover::after {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* =========================================
+           BADGE NOTIFICATIONS
+        ========================================= */
+
+        .sidebar-badge {
+          position: absolute;
+          top: -8px;
+          right: -10px;
+          min-width: 19px;
+          height: 19px;
+          padding: 0 5px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 999px;
+          background: ${OR};
+          color: ${BLEU_NUIT};
+          font-size: 0.7rem;
+          font-weight: 800;
+          line-height: 1;
+          border: 2px solid ${BLEU_NUIT};
+        }
+
+        /* =========================================
+           EFFET HOVER
+        ========================================= */
+
+        .sidebar-container .nav-link:hover {
+          background-color: rgba(212, 168, 83, 0.12) !important;
+        }
+
+        .sidebar-container .nav-link.active:hover {
+          background-color: ${ACCENT} !important;
+        }
+
+        .sidebar-container button:hover {
+          filter: brightness(1.15);
+        }
+
+        /* =========================================
+           TITRES DES SECTIONS
+        ========================================= */
+
+        .sidebar-section-title {
+          list-style: none;
+          color: ${OR};
+          font-size: 0.72rem;
+          font-weight: 700;
+          letter-spacing: 1.2px;
+          text-transform: uppercase;
+          padding: 15px 12px 7px;
+        }
+
+        /* =========================================
+           DECONNEXION EN MODE REDUIT
+        ========================================= */
+
+        .sidebar-container.collapsed .sidebar-logout {
+          justify-content: center !important;
+          padding: 12px 0 !important;
+        }
+
+        .sidebar-container.collapsed .sidebar-logout svg {
+          margin: 0 !important;
+        }
+      `}</style>
 
       <div
         className={`d-flex flex-column flex-shrink-0 p-3 shadow sidebar-container ${
@@ -240,55 +363,59 @@ const Sidebar: React.FC<SidebarProps> = ({
           left: 0,
           top: 0,
           zIndex: 1000,
+          overflowY: "auto",
+          overflowX: "hidden",
         }}
       >
-        {/* EN-TETE */}
+        {/* EN-TETE BERGER */}
 
         <div
-          className={`d-flex align-items-center mb-4 mt-2 ${
+          className={`d-flex align-items-center mb-3 mt-2 ${
             isCollapsed
               ? "justify-content-center"
               : "justify-content-between"
           }`}
         >
           {!isCollapsed && (
-            <div className="d-flex align-items-center text-decoration-none">
+            <div className="d-flex align-items-center">
               <MdDashboard
-                style={{ color: OR }}
-                className="me-2"
                 size={32}
+                style={iconStyle}
+                className="me-2"
               />
 
-              <span
-                className="fs-4 fw-bold text-white"
-                style={{ lineHeight: "1.2" }}
-              >
+              <span className="fs-4 fw-bold text-white">
                 Berger
               </span>
             </div>
           )}
 
           <button
-            className="btn text-white p-0 border-0"
+            className="btn p-0 border-0"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            style={{ fontSize: "28px" }}
+            style={{
+              fontSize: "28px",
+              background: "transparent",
+            }}
             aria-label="Réduire ou agrandir le menu"
           >
-            <MdMenu style={{ color: OR }} />
+            <MdMenu style={iconStyle} />
           </button>
         </div>
 
-        <hr
-          style={{
-            backgroundColor: OR,
-            height: "1px",
-            border: "none",
-          }}
-        />
+        <hr style={{ borderColor: `${OR}99` }} />
 
         {/* NAVIGATION */}
 
         <ul className="nav nav-pills flex-column mb-auto">
+
+          {/* ACCUEIL */}
+
+          {renderLink(
+            "/berger/home",
+            "Accueil",
+            MdHome
+          )}
 
           {/* GESTION DES BREBIS */}
 
@@ -348,23 +475,16 @@ const Sidebar: React.FC<SidebarProps> = ({
             "Mon profil",
             MdAccountCircle
           )}
-
         </ul>
 
-        <hr
-          style={{
-            backgroundColor: OR,
-            height: "1px",
-            border: "none",
-          }}
-        />
+        <hr style={{ borderColor: `${OR}99` }} />
 
         {/* DECONNEXION */}
 
         <div className="mt-auto">
           <button
             onClick={() => setShowLogoutModal(true)}
-            className={`btn w-100 d-flex align-items-center gap-2 p-3 ${
+            className={`sidebar-logout btn w-100 d-flex align-items-center gap-2 p-3 ${
               isCollapsed
                 ? "justify-content-center"
                 : "justify-content-start"
@@ -377,7 +497,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               transition: "all 0.2s",
             }}
           >
-            <MdLogout size={22} />
+            <MdLogout size={22} style={iconStyle} />
 
             {!isCollapsed && (
               <span className="fw-bold">Déconnexion</span>

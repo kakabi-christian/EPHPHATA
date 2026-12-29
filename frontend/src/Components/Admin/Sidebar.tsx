@@ -3,9 +3,20 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  MdLogout, MdAccountCircle, MdMenu, MdDashboard, MdPeople, MdChurch,
-  MdNotifications, MdBarChart, MdEventAvailable, MdFlag, MdHowToReg, MdExpandMore,
-  MdPublic, MdTrackChanges
+  MdLogout,
+  MdAccountCircle,
+  MdMenu,
+  MdDashboard,
+  MdPeople,
+  MdChurch,
+  MdNotifications,
+  MdBarChart,
+  MdEventAvailable,
+  MdFlag,
+  MdHowToReg,
+  MdExpandMore,
+  MdPublic,
+  MdTrackChanges,
 } from "react-icons/md";
 import { GiSheep } from "react-icons/gi";
 import { authService } from "../../Services/AuthService";
@@ -14,31 +25,74 @@ const BLEU_NUIT = "#172554";
 const ACCENT = "#6D28D9";
 const OR = "#D4A853";
 
-const iconStyle: React.CSSProperties = { color: OR, flexShrink: 0, display: "block" };
+const iconStyle: React.CSSProperties = {
+  color: OR,
+  flexShrink: 0,
+  display: "block",
+};
 
-/* Les menus et leurs sous-menus */
+/* Menus et sous-menus */
 const MENUS = [
-  { titre: "Gestion des personnes", icone: MdPeople, liens: [
-    { to: "/admin/users", label: "Utilisateurs", icone: MdPeople },
-    { to: "/admin/brebis", label: "Brebis", icone: GiSheep },
-    { to: "/admin/sheep-global", label: "Brebis globales", icone: MdPublic }
-  ] },
-  { titre: "Gestion des cultes", icone: MdChurch, liens: [
-    { to: "/admin/sundays", label: "Culte du dimanche", icone: MdChurch },
-    { to: "/admin/availabilities", label: "Disponibilités", icone: MdEventAvailable },
-    { to: "/admin/service-attendance", label: "Présence aux services", icone: MdHowToReg },
-    { to: "/admin/goals", label: "Objectifs", icone: MdFlag },
-    { to: "/admin/goal-sunday", label: "Objectifs du dimanche", icone: MdTrackChanges }
-  ] },
-  { titre: "Suivi et statistiques", icone: MdBarChart, liens: [
-    { to: "/admin/stats", label: "Statistiques", icone: MdBarChart }
-  ] },
-  { titre: "Communication", icone: MdNotifications, liens: [
-    { to: "/admin/notifications", label: "Notifications", icone: MdNotifications }
-  ] },
-  { titre: "Mon compte", icone: MdAccountCircle, liens: [
-    { to: "/admin/profile", label: "Mon profil", icone: MdAccountCircle }
-  ] }
+  {
+    titre: "Gestion des personnes",
+    icone: MdPeople,
+    liens: [
+      { to: "/admin/users", label: "Utilisateurs", icone: MdPeople },
+      { to: "/admin/brebis", label: "Brebis", icone: GiSheep },
+      { to: "/admin/sheep-global", label: "Brebis globales", icone: MdPublic },
+      {
+        to: "/admin/ranking-berger",
+        label: "Classement des bergers",
+        icone: MdBarChart,
+      },
+    ],
+  },
+  {
+    titre: "Gestion des cultes",
+    icone: MdChurch,
+    liens: [
+      { to: "/admin/sundays", label: "Culte du dimanche", icone: MdChurch },
+      {
+        to: "/admin/availabilities",
+        label: "Disponibilités",
+        icone: MdEventAvailable,
+      },
+      {
+        to: "/admin/service-attendance",
+        label: "Présence aux services",
+        icone: MdHowToReg,
+      },
+      { to: "/admin/goals", label: "Objectifs", icone: MdFlag },
+      {
+        to: "/admin/goal-sunday",
+        label: "Objectifs du dimanche",
+        icone: MdTrackChanges,
+      },
+    ],
+  },
+  {
+    titre: "Suivi et statistiques",
+    icone: MdBarChart,
+    liens: [{ to: "/admin/stats", label: "Statistiques", icone: MdBarChart }],
+  },
+  {
+    titre: "Communication",
+    icone: MdNotifications,
+    liens: [
+      {
+        to: "/admin/notifications",
+        label: "Notifications",
+        icone: MdNotifications,
+      },
+    ],
+  },
+  {
+    titre: "Mon compte",
+    icone: MdAccountCircle,
+    liens: [
+      { to: "/admin/profile", label: "Mon profil", icone: MdAccountCircle },
+    ],
+  },
 ];
 
 interface SidebarProps {
@@ -49,13 +103,20 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
 
-  // ouvre le menu qui contient la page affichée
+  // Ouvre automatiquement le sous-menu correspondant à la page active
   useEffect(() => {
     const actif = MENUS.find((m) => m.liens.some((l) => l.to === pathname));
-    if (actif) setOuverts((o) => ({ ...o, [actif.titre]: true }));
+
+    if (actif) {
+      setOuverts((o) => ({
+        ...o,
+        [actif.titre]: true,
+      }));
+    }
   }, [pathname]);
 
   const confirmLogout = async () => {
@@ -64,11 +125,20 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
     } catch (error) {
       console.error("Erreur lors de la déconnexion", error);
     }
+
     setShowLogoutModal(false);
     navigate("/");
   };
 
-  const renderLink = ({ to, label, icone: Icone }: { to: string; label: string; icone: React.ElementType }) => (
+  const renderLink = ({
+    to,
+    label,
+    icone: Icone,
+  }: {
+    to: string;
+    label: string;
+    icone: React.ElementType;
+  }) => (
     <li key={to} className="mb-1">
       <NavLink
         to={to}
@@ -78,6 +148,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
         aria-label={label}
       >
         <Icone size={isCollapsed ? 22 : 19} style={iconStyle} />
+
         {!isCollapsed && <span>{label}</span>}
       </NavLink>
     </li>
@@ -86,9 +157,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
   return (
     <>
       <style>{`
-        .sidebar-container, .sidebar-container * { box-sizing: border-box; }
+        .sidebar-container,
+        .sidebar-container * {
+          box-sizing: border-box;
+        }
 
-        /* zone qui défile entre l'en-tête et la déconnexion */
+        /* Zone défilante */
         .zone-defilante {
           flex: 1;
           min-height: 0;
@@ -100,9 +174,17 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           scrollbar-width: thin;
           scrollbar-color: ${OR} rgba(255,255,255,0.08);
         }
-        .sidebar-container.collapsed .zone-defilante { scrollbar-width: none; padding: 0; }
-        .sidebar-container.collapsed .zone-defilante::-webkit-scrollbar { display: none; }
 
+        .sidebar-container.collapsed .zone-defilante {
+          scrollbar-width: none;
+          padding: 0;
+        }
+
+        .sidebar-container.collapsed .zone-defilante::-webkit-scrollbar {
+          display: none;
+        }
+
+        /* Liens principaux */
         .titre-menu {
           display: flex;
           align-items: center;
@@ -116,18 +198,33 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           font-weight: 700;
           font-size: 0.9rem;
           text-align: left;
+          cursor: pointer;
         }
-        .titre-menu .fleche { margin-left: auto; transition: transform 0.3s ease; }
-        .titre-menu[aria-expanded="true"] .fleche { transform: rotate(180deg); }
 
-        /* ouverture en douceur du sous-menu */
+        .titre-menu .fleche {
+          margin-left: auto;
+          transition: transform 0.3s ease;
+        }
+
+        .titre-menu[aria-expanded="true"] .fleche {
+          transform: rotate(180deg);
+        }
+
+        /* Sous-menus animés */
         .sous-menu {
           display: grid;
           grid-template-rows: 0fr;
           visibility: hidden;
-          transition: grid-template-rows 0.3s ease, visibility 0.3s;
+          transition:
+            grid-template-rows 0.3s ease,
+            visibility 0.3s;
         }
-        .sous-menu.ouvert { grid-template-rows: 1fr; visibility: visible; }
+
+        .sous-menu.ouvert {
+          grid-template-rows: 1fr;
+          visibility: visible;
+        }
+
         .sous-menu > ul {
           overflow: hidden;
           min-height: 0;
@@ -137,6 +234,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           border-left: 1px solid ${OR}66;
         }
 
+        /* Liens */
         .lien-menu {
           display: flex;
           align-items: center;
@@ -147,14 +245,31 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           font-weight: 600;
           font-size: 0.88rem;
           text-decoration: none;
+          transition: background 0.2s ease;
         }
-        .sidebar-container.collapsed .lien-menu { justify-content: center; padding: 12px 0; }
-        .lien-menu:hover, .titre-menu:hover { background: rgba(212,168,83,0.12); color: #fff; }
-        .lien-menu.actif, .lien-menu.actif:hover { background: ${ACCENT}; box-shadow: inset 3px 0 0 ${OR}; }
+
+        .sidebar-container.collapsed .lien-menu {
+          justify-content: center;
+          padding: 12px 0;
+        }
+
+        .lien-menu:hover,
+        .titre-menu:hover {
+          background: rgba(212,168,83,0.12);
+          color: #fff;
+        }
+
+        .lien-menu.actif,
+        .lien-menu.actif:hover {
+          background: ${ACCENT};
+          box-shadow: inset 3px 0 0 ${OR};
+        }
       `}</style>
 
       <div
-        className={`d-flex flex-column p-3 shadow sidebar-container ${isCollapsed ? "collapsed" : ""}`}
+        className={`d-flex flex-column p-3 shadow sidebar-container ${
+          isCollapsed ? "collapsed" : ""
+        }`}
         style={{
           width: isCollapsed ? "80px" : "270px",
           height: "100dvh",
@@ -166,22 +281,30 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           left: 0,
           top: 0,
           zIndex: 1000,
-          overflow: "hidden"
+          overflow: "hidden",
         }}
       >
-        {/* EN-TETE */}
-        <div className={`d-flex align-items-center mt-2 ${isCollapsed ? "justify-content-center" : "justify-content-between"}`}>
+        {/* EN-TÊTE */}
+        <div
+          className={`d-flex align-items-center mt-2 ${
+            isCollapsed ? "justify-content-center" : "justify-content-between"
+          }`}
+        >
           {!isCollapsed && (
             <div className="d-flex align-items-center">
               <MdDashboard size={32} style={iconStyle} className="me-2" />
               <span className="fs-4 fw-bold text-white">Admin</span>
             </div>
           )}
+
           <button
             type="button"
             className="btn p-0 border-0"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            style={{ fontSize: "28px", background: "transparent" }}
+            style={{
+              fontSize: "28px",
+              background: "transparent",
+            }}
             aria-label="Réduire ou agrandir le menu"
           >
             <MdMenu style={iconStyle} />
@@ -192,6 +315,16 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
 
         {/* NAVIGATION */}
         <ul className="zone-defilante">
+          {/* ACCUEIL : LIEN PRINCIPAL INDÉPENDANT */}
+          <li className="mb-2">
+            {renderLink({
+              to: "/admin/home",
+              label: "Accueil",
+              icone: MdDashboard,
+            })}
+          </li>
+
+          {/* AUTRES MENUS */}
           {isCollapsed
             ? MENUS.flatMap((m) => m.liens).map(renderLink)
             : MENUS.map(({ titre, icone: Icone, liens }) => (
@@ -200,13 +333,23 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
                     type="button"
                     className="titre-menu"
                     aria-expanded={!!ouverts[titre]}
-                    onClick={() => setOuverts((o) => ({ ...o, [titre]: !o[titre] }))}
+                    onClick={() =>
+                      setOuverts((o) => ({
+                        ...o,
+                        [titre]: !o[titre],
+                      }))
+                    }
                   >
                     <Icone size={21} style={iconStyle} />
+
                     <span>{titre}</span>
+
                     <MdExpandMore size={20} className="fleche" color={OR} />
                   </button>
-                  <div className={`sous-menu ${ouverts[titre] ? "ouvert" : ""}`}>
+
+                  <div
+                    className={`sous-menu ${ouverts[titre] ? "ouvert" : ""}`}
+                  >
                     <ul>{liens.map(renderLink)}</ul>
                   </div>
                 </li>
@@ -215,47 +358,84 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
 
         <hr style={{ borderColor: `${OR}99` }} />
 
-        {/* DECONNEXION */}
+        {/* DÉCONNEXION */}
         <button
           type="button"
           onClick={() => setShowLogoutModal(true)}
-          className={`btn w-100 d-flex align-items-center gap-2 p-3 ${isCollapsed ? "justify-content-center" : "justify-content-start"}`}
-          style={{ borderRadius: "12px", backgroundColor: "rgba(212, 168, 83, 0.14)", border: "none", color: OR }}
+          className={`btn w-100 d-flex align-items-center gap-2 p-3 ${
+            isCollapsed ? "justify-content-center" : "justify-content-start"
+          }`}
+          style={{
+            borderRadius: "12px",
+            backgroundColor: "rgba(212, 168, 83, 0.14)",
+            border: "none",
+            color: OR,
+          }}
           aria-label="Déconnexion"
         >
           <MdLogout size={22} style={iconStyle} />
+
           {!isCollapsed && <span className="fw-bold">Déconnexion</span>}
         </button>
       </div>
 
-      {/* MODAL DE DECONNEXION */}
+      {/* MODAL DE DÉCONNEXION */}
       {showLogoutModal && (
         <div
           className="modal fade show d-block"
           tabIndex={-1}
-          style={{ backgroundColor: "rgba(23, 37, 84, 0.7)", backdropFilter: "blur(4px)", zIndex: 1050 }}
+          style={{
+            backgroundColor: "rgba(23, 37, 84, 0.7)",
+            backdropFilter: "blur(4px)",
+            zIndex: 1050,
+          }}
         >
-          <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: "400px" }}>
-            <div className="modal-content shadow-lg" style={{ borderRadius: "20px", backgroundColor: "#ffffff", border: `2px solid ${OR}` }}>
+          <div
+            className="modal-dialog modal-dialog-centered"
+            style={{ maxWidth: "400px" }}
+          >
+            <div
+              className="modal-content shadow-lg"
+              style={{
+                borderRadius: "20px",
+                backgroundColor: "#ffffff",
+                border: `2px solid ${OR}`,
+              }}
+            >
               <div className="modal-body p-4 text-center">
                 <div className="mb-3 d-flex justify-content-center">
                   <MdLogout size={50} style={iconStyle} />
                 </div>
-                <h5 className="fw-bold mb-3" style={{ color: BLEU_NUIT }}>Déconnexion</h5>
-                <p style={{ color: "#475569" }}>Êtes-vous sûr de vouloir quitter votre session ?</p>
+
+                <h5 className="fw-bold mb-3" style={{ color: BLEU_NUIT }}>
+                  Déconnexion
+                </h5>
+
+                <p style={{ color: "#475569" }}>
+                  Êtes-vous sûr de vouloir quitter votre session ?
+                </p>
+
                 <div className="d-flex gap-2 mt-4">
                   <button
                     type="button"
                     className="btn fw-bold w-50 py-2"
-                    style={{ color: BLEU_NUIT, border: `1px solid ${BLEU_NUIT}`, borderRadius: "10px" }}
+                    style={{
+                      color: BLEU_NUIT,
+                      border: `1px solid ${BLEU_NUIT}`,
+                      borderRadius: "10px",
+                    }}
                     onClick={() => setShowLogoutModal(false)}
                   >
                     Annuler
                   </button>
+
                   <button
                     type="button"
                     className="btn fw-bold w-50 py-2 shadow-sm text-white"
-                    style={{ backgroundColor: ACCENT, borderRadius: "10px" }}
+                    style={{
+                      backgroundColor: ACCENT,
+                      borderRadius: "10px",
+                    }}
                     onClick={confirmLogout}
                   >
                     Oui, quitter

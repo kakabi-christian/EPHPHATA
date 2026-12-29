@@ -65,6 +65,52 @@ class Goals_sunday_Service_Controller extends Controller
     }
 
     /**
+     * Objectifs vus par le berger connecté : sa part et SES brebis présentes.
+     * GET /api/sunday-goals/mine
+     */
+    public function mine(Request $request): JsonResponse
+    {
+        // Objectifs maintenus, sur des cultes non annulés
+        $objectifs = Goal_sunday_service::with('sundayService')
+            ->where('status', '!=', 'cancelled')
+            ->whereHas('sundayService', fn ($q) => $q->where('status', '!=', 'cancelled'))
+            ->get();
+
+        // Mes brebis pointées « Présent », comptées par culte
+        $presents = Availabilitie::query()
+            ->where('status', Availabilitie::STATUS_PRESENT)
+            ->whereIn('sunday_service_id', $objectifs->pluck('sunday_service_id'))
+            ->whereHas('brebis', fn ($q) => $q->where('utilisateur_id', $request->user()->id))
+            ->selectRaw('sunday_service_id, COUNT(*) as total')
+            ->groupBy('sunday_service_id')
+            ->pluck('total', 'sunday_service_id');
+
+        $date = fn (Goal_sunday_service $o) => Carbon::parse($o->sundayService->service_date)->toDateString();
+        $aujourdhui = today()->toDateString();
+
+        // Tous les cultes à venir et les 3 derniers passés
+        [$aVenir, $passes] = $objectifs->partition(fn ($o) => $date($o) >= $aujourdhui);
+
+        $data = $aVenir->sortBy($date)
+            ->concat($passes->sortByDesc($date)->take(3))
+            ->map(fn (Goal_sunday_service $o) => [
+                'id'               => $o->id,
+                'target_count'     => (int) $o->target_count,
+                'count_per_berger' => (int) $o->count_per_berger,
+                'present_count'    => (int) ($presents[$o->sunday_service_id] ?? 0),
+                'sunday_service'   => [
+                    'id'           => $o->sundayService->id,
+                    'service_date' => $date($o),
+                    'start_time'   => $o->sundayService->start_time,
+                    'location'     => $o->sundayService->location,
+                ],
+            ])
+            ->values();
+
+        return response()->json(['data' => $data]);
+    }
+
+    /**
      * Création. POST /api/sunday-goals
      */
     public function store(Goals_sunday_service_request $request): JsonResponse

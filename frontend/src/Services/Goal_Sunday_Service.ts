@@ -10,7 +10,19 @@ import type {
   GoalSundayDetails,
 } from '../Models/Goal_Sunday_Service';
 
-
+// Objectif vu par le berger connecté
+export interface MonObjectif {
+  id: number;
+  target_count: number;      // objectif de toute l'église
+  count_per_berger: number;  // ma part
+  present_count: number;     // mes brebis pointées « Présent »
+  sunday_service: {
+    id: number;
+    service_date: string;
+    start_time: string | null;
+    location: string;
+  };
+}
 
 export const goalSundayService = {
   // Liste filtrée et paginée : GET /api/sunday-goals
@@ -60,13 +72,13 @@ export const goalSundayService = {
     return cultes.sort((a, b) => b.service_date.localeCompare(a.service_date));
   },
 
-    // Présents par berger : GET /api/sunday-goals/{id}/details
+  // Présents par berger : GET /api/sunday-goals/{id}/details
   async getDetails(id: number): Promise<GoalSundayDetails> {
     const response = await api.get<GoalSundayDetails>(`/sunday-goals/${id}/details`);
     return response.data;
   },
 
-    // PDF des présents : GET /api/sunday-goals/{id}/export/pdf
+  // PDF des présents : GET /api/sunday-goals/{id}/export/pdf
   async exportPresents(id: number, date: string): Promise<void> {
     const response = await api.get<Blob>(`/sunday-goals/${id}/export/pdf`, { responseType: 'blob' });
     const url = window.URL.createObjectURL(response.data);
@@ -75,5 +87,11 @@ export const goalSundayService = {
     link.download = `presents_${date.slice(0, 10)}.pdf`;
     link.click();
     window.URL.revokeObjectURL(url);
+  },
+
+  // Mes objectifs (berger connecté) : GET /api/sunday-goals/mine
+  async getMine(): Promise<MonObjectif[]> {
+    const response = await api.get<{ data: MonObjectif[] }>('/sunday-goals/mine');
+    return response.data.data;
   },
 };

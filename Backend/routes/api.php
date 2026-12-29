@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\Goals_sunday_Service_Controller;
 use App\Http\Controllers\Api\NotificationContoller;
+use App\Http\Controllers\Api\RankingController;
 use App\Http\Controllers\Api\Service_attendance_Controller;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\Sunday_Service_Controller;
@@ -78,7 +79,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Gestion des cultes du dimanche
     Route::apiResource('sunday-services', Sunday_Service_Controller::class)
         ->parameters(['sunday-services' => 'sunday_service']);
-
+    
+    Route::get('sunday-goals/mine', [Goals_sunday_Service_Controller::class, 'mine']);
     // Objectifs de présence par culte (admin)
     Route::prefix('sunday-goals/{goal_sunday_service}')->group(function () {
         // Présents par berger : GET /api/sunday-goals/{id}/details
@@ -138,6 +140,18 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('notifications.read');
 
     Route::apiResource('notifications', NotificationContoller::class);
+
+    // Classement des bergers (admin) : routes fixes avant apiResource
+    Route::post('/rankings/notify', [RankingController::class, 'notifier'])
+        ->name('rankings.notify');
+
+    Route::post('/rankings/{ranking}/feliciter', [RankingController::class, 'feliciter'])
+        ->name('rankings.feliciter');
+
+    Route::post('/rankings/{ranking}/encourager', [RankingController::class, 'encourager'])
+        ->name('rankings.encourager');
+
+    Route::apiResource('rankings', RankingController::class);
 
     // Statistiques personnelles du berger connecté (lecture seule)
     Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
