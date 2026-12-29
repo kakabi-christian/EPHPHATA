@@ -67,6 +67,12 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
+/* Vérifie si le numéro commence par un indicatif international valide (ex. +33, +237) */
+const aPrefixeInternational = (numero: string): boolean => {
+  const propre = numero.replace(/[\s().-]/g, '');
+  return /^\+[1-9]\d{6,14}$/.test(propre);
+};
+
 export default function SheePage() {
   const [liste, setListe] = useState<Brebis[]>([]);
   const [page, setPage] = useState(1);
@@ -187,6 +193,9 @@ export default function SheePage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const numeroSaisi = form.numero.trim();
+  const alertePrefixe = numeroSaisi.length > 0 && !aPrefixeInternational(numeroSaisi);
+
   const enregistrer = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnvoi(true);
@@ -253,8 +262,18 @@ export default function SheePage() {
       <label htmlFor={name} className="form-label small fw-bold">{label}</label>
       <input
         id={name} name={name} type={type} required={required}
-        className="form-control" value={form[name]} onChange={handleChange}
+        className={`form-control ${name === 'numero' && alertePrefixe ? 'is-invalid' : ''}`}
+        value={form[name]} onChange={handleChange}
       />
+      {name === 'numero' && alertePrefixe && (
+        <div className="invalid-feedback d-flex align-items-center gap-1 fw-semibold">
+          <MdErrorOutline size={16} />
+          <span>
+            Ajoutez l’indicatif pays devant le numéro (ex. <strong>+33</strong> pour la France,{' '}
+            <strong>+237</strong> pour le Cameroun) afin de faciliter WhatsApp.
+          </span>
+        </div>
+      )}
     </div>
   );
 
@@ -494,7 +513,7 @@ export default function SheePage() {
               {(fenetre.type === 'creer' || fenetre.type === 'modifier') && (
                 <form onSubmit={enregistrer}>
                   {champ('nom', 'Nom')}
-                  {champ('numero', 'Numéro (ex. 0612345678 ou +237...)', 'tel')}
+                  {champ('numero', 'Numéro avec indicatif (ex. +33612345678 ou +237...)', 'tel')}
                   {champ('adresse', 'Adresse (facultatif)', 'text', false)}
                   <div className="d-flex gap-2 justify-content-end">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>

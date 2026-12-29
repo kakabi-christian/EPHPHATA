@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Goals_sunday_Service_Controller;
 use App\Http\Controllers\Api\NotificationContoller;
 use App\Http\Controllers\Api\RankingController;
 use App\Http\Controllers\Api\Service_attendance_Controller;
+use App\Http\Controllers\Api\Stats_Global_Controller;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\Sunday_Service_Controller;
 use App\Http\Controllers\Api\UtilisateurController;
@@ -179,4 +180,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Statistiques personnelles du berger connecté (lecture seule)
     Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
     Route::get('/stats/brebis', [StatsController::class, 'brebis'])->name('stats.brebis');
+
+    // Statistiques globales de la plateforme (admin)
+    Route::get('/stats-global', [Stats_Global_Controller::class, 'index'])->name('stats-global.index');
+    Route::get('/stats-global/export/pdf', [Stats_Global_Controller::class, 'exporter'])->name('stats-global.export');
 });

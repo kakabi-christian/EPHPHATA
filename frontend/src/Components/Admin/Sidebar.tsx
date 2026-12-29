@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -7,9 +6,13 @@ import {
   MdMenu,
   MdDashboard,
   MdPeople,
+  MdGroupAdd,
   MdChurch,
   MdNotifications,
   MdBarChart,
+  MdInsights,
+  MdQueryStats,
+  MdLeaderboard,
   MdEventAvailable,
   MdFlag,
   MdHowToReg,
@@ -21,6 +24,7 @@ import {
 } from "react-icons/md";
 import { GiSheep } from "react-icons/gi";
 import { authService } from "../../Services/AuthService";
+import notificationService from "../../Services/Notification";
 
 const BLEU_NUIT = "#172554";
 const ACCENT = "#6D28D9";
@@ -32,8 +36,22 @@ const iconStyle: React.CSSProperties = {
   display: "block",
 };
 
+interface LienMenu {
+  to: string;
+  label: string;
+  icone: React.ElementType;
+  badgeKey?: "notifications";
+}
+
+interface GroupeMenu {
+  titre: string;
+  icone: React.ElementType;
+  badgeKey?: "notifications";
+  liens: LienMenu[];
+}
+
 /* MENUS ET SOUS-MENUS */
-const MENUS = [
+const MENUS: GroupeMenu[] = [
   {
     titre: "Gestion des personnes",
     icone: MdPeople,
@@ -44,7 +62,7 @@ const MENUS = [
       {
         to: "/admin/ranking-berger",
         label: "Classement des bergers",
-        icone: MdBarChart,
+        icone: MdLeaderboard,
       },
     ],
   },
@@ -60,7 +78,7 @@ const MENUS = [
       {
         to: "/admin/departments-members",
         label: "Membres des départements",
-        icone: MdPeople,
+        icone: MdGroupAdd,
       },
     ],
   },
@@ -91,17 +109,24 @@ const MENUS = [
     titre: "Suivi et statistiques",
     icone: MdBarChart,
     liens: [
-      { to: "/admin/stats", label: "Statistiques", icone: MdBarChart },
+      { to: "/admin/stats", label: "Statistiques", icone: MdInsights },
+      {
+        to: "/admin/stats-global",
+        label: "Statistiques globales",
+        icone: MdQueryStats,
+      },
     ],
   },
   {
     titre: "Communication",
     icone: MdNotifications,
+    badgeKey: "notifications",
     liens: [
       {
         to: "/admin/notifications",
         label: "Notifications",
         icone: MdNotifications,
+        badgeKey: "notifications",
       },
       {
         to: "/admin/feedbacks",
@@ -133,6 +158,30 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
+  const [nonLues, setNonLues] = useState(0);
+
+  /* ============================================================
+     NOTIFICATIONS NON LUES
+     ============================================================ */
+
+  useEffect(() => {
+    const majNotifications = () => {
+      notificationService
+        .getUnreadCount()
+        .then(setNonLues)
+        .catch(() => {});
+    };
+
+    majNotifications();
+
+    const minuteur = window.setInterval(majNotifications, 60000);
+    window.addEventListener("notifications:read", majNotifications);
+
+    return () => {
+      window.clearInterval(minuteur);
+      window.removeEventListener("notifications:read", majNotifications);
+    };
+  }, [pathname]);
 
   // Ouvre automatiquement le sous-menu correspondant à la page active
   useEffect(() => {
@@ -159,34 +208,50 @@ const Sidebar: React.FC<SidebarProps> = ({
     navigate("/");
   };
 
+  const renderBadge = (count: number) => {
+    if (count <= 0) return null;
+    return (
+      <span
+        className="sidebar-badge"
+        aria-label={`${count} notifications non lues`}
+      >
+        {count > 99 ? "99+" : count}
+      </span>
+    );
+  };
+
   const renderLink = ({
     to,
     label,
     icone: Icone,
-  }: {
-    to: string;
-    label: string;
-    icone: React.ElementType;
-  }) => (
-    <li key={to} className="mb-1">
-      <NavLink
-        to={to}
-        end
-        className={({ isActive }) =>
-          `lien-menu ${isActive ? "actif" : ""}`
-        }
-        title={isCollapsed ? label : undefined}
-        aria-label={label}
-      >
-        <Icone
-          size={isCollapsed ? 22 : 19}
-          style={iconStyle}
-        />
+    badgeKey,
+  }: LienMenu) => {
+    const badge = badgeKey === "notifications" ? nonLues : 0;
 
-        {!isCollapsed && <span>{label}</span>}
-      </NavLink>
-    </li>
-  );
+    return (
+      <li key={to} className="mb-1">
+        <NavLink
+          to={to}
+          end
+          className={({ isActive }) =>
+            `lien-menu ${isActive ? "actif" : ""}`
+          }
+          title={isCollapsed ? label : undefined}
+          aria-label={label}
+        >
+          <span className="sidebar-icon-wrapper">
+            <Icone
+              size={isCollapsed ? 22 : 19}
+              style={iconStyle}
+            />
+            {renderBadge(badge)}
+          </span>
+
+          {!isCollapsed && <span>{label}</span>}
+        </NavLink>
+      </li>
+    );
+  };
 
   return (
     <>
@@ -315,6 +380,34 @@ const Sidebar: React.FC<SidebarProps> = ({
           background: ${ACCENT};
           box-shadow: inset 3px 0 0 ${OR};
         }
+
+        /* WRAPPER ICONE + BADGE */
+        .sidebar-icon-wrapper {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .sidebar-badge {
+          position: absolute;
+          top: -8px;
+          right: -10px;
+          min-width: 19px;
+          height: 19px;
+          padding: 0 5px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 999px;
+          background: ${OR};
+          color: ${BLEU_NUIT};
+          font-size: 0.7rem;
+          font-weight: 800;
+          line-height: 1;
+          border: 2px solid ${BLEU_NUIT};
+        }
       `}</style>
 
       <div
@@ -385,39 +478,48 @@ const Sidebar: React.FC<SidebarProps> = ({
           {/* AUTRES MENUS */}
           {isCollapsed
             ? MENUS.flatMap((m) => m.liens).map(renderLink)
-            : MENUS.map(({ titre, icone: Icone, liens }) => (
-                <li key={titre} className="mb-1">
-                  <button
-                    type="button"
-                    className="titre-menu"
-                    aria-expanded={!!ouverts[titre]}
-                    onClick={() =>
-                      setOuverts((o) => ({
-                        ...o,
-                        [titre]: !o[titre],
-                      }))
-                    }
-                  >
-                    <Icone size={21} style={iconStyle} />
+            : MENUS.map(({ titre, icone: Icone, badgeKey, liens }) => {
+                const estOuvert = !!ouverts[titre];
+                const badgeGroupe =
+                  !estOuvert && badgeKey === "notifications" ? nonLues : 0;
 
-                    <span>{titre}</span>
+                return (
+                  <li key={titre} className="mb-1">
+                    <button
+                      type="button"
+                      className="titre-menu"
+                      aria-expanded={estOuvert}
+                      onClick={() =>
+                        setOuverts((o) => ({
+                          ...o,
+                          [titre]: !o[titre],
+                        }))
+                      }
+                    >
+                      <span className="sidebar-icon-wrapper">
+                        <Icone size={21} style={iconStyle} />
+                        {renderBadge(badgeGroupe)}
+                      </span>
 
-                    <MdExpandMore
-                      size={20}
-                      className="fleche"
-                      color={OR}
-                    />
-                  </button>
+                      <span>{titre}</span>
 
-                  <div
-                    className={`sous-menu ${
-                      ouverts[titre] ? "ouvert" : ""
-                    }`}
-                  >
-                    <ul>{liens.map(renderLink)}</ul>
-                  </div>
-                </li>
-              ))}
+                      <MdExpandMore
+                        size={20}
+                        className="fleche"
+                        color={OR}
+                      />
+                    </button>
+
+                    <div
+                      className={`sous-menu ${
+                        estOuvert ? "ouvert" : ""
+                      }`}
+                    >
+                      <ul>{liens.map(renderLink)}</ul>
+                    </div>
+                  </li>
+                );
+              })}
         </ul>
 
         <hr style={{ borderColor: `${OR}99` }} />

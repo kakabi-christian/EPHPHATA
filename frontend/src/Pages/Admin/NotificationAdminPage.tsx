@@ -117,6 +117,21 @@ export default function NotificationAdminPage() {
       setListe(res.data);
       setLastPage(res.last_page);
       setStats({ envois: envois.total, recues: recues.total, unread: nonLues.total });
+
+      if (box === 'inbox') {
+        const nouveaux = res.data.filter((n) => !n.is_read);
+        if (nouveaux.length) {
+          Promise.all(nouveaux.map((n) => notificationService.markAsRead(n.id)))
+            .then(async () => {
+              if (numero !== requete.current) return;
+              window.dispatchEvent(new Event('notifications:read'));
+              const majNonLues = await lireNotifications({ box: 'inbox', per_page: 1, is_read: 0 });
+              if (numero !== requete.current) return;
+              setStats((prev) => ({ ...prev, unread: majNonLues.total }));
+            })
+            .catch(() => {});
+        }
+      }
     } catch (e) {
       erreur(e, 'Impossible de charger les notifications.');
     } finally {
@@ -142,6 +157,7 @@ export default function NotificationAdminPage() {
       const text = await action();
       setFenetre(null);
       setMessage({ type: 'success', text });
+      window.dispatchEvent(new Event('notifications:read'));
       await charger();
     } catch (e) {
       setFenetre(null);

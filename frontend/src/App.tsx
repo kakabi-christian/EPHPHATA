@@ -23,6 +23,7 @@ import Ranking_Berger_Admin_Page from './Pages/Admin/Ranking_Berger_Admin_Page';
 import Department_Admin_Page from './Pages/Admin/Department_Admin_Page';
 import Department_Member_Admin_Page from './Pages/Admin/Department_Member_Admin_Page';
 import Feedback_Admin_Page from './Pages/Admin/Feedback_Admin_Page';
+import Stat_Global_Admin_Page from './Pages/Admin/Stat_Global_Admin_Page';
 function Protege({ role, children }: { role: 'admin' | 'berger'; children: React.ReactElement }) {
   const user = authService.getStoredUser();
   if (!authService.isAuthenticated() || !user) return <Navigate to="/" replace />;
@@ -59,7 +60,7 @@ function App() {
             <Route path="ranking-berger" element={<Ranking_Berger_Admin_Page />} />
             <Route path="departments-members" element={<Department_Member_Admin_Page />} />
             <Route path="feedbacks" element={<Feedback_Admin_Page />} />
-            
+            <Route path="stats-global" element={<Stat_Global_Admin_Page />} />
           </Route>
 
           {/* Routes Berger */}
