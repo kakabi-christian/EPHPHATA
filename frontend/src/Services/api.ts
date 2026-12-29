@@ -14,7 +14,7 @@ export const TOKEN_EXPIRED_MESSAGE =
 let sessionExpiredLock = false;
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -22,11 +22,10 @@ const api = axios.create({
   withCredentials: true,
 });
 
-export const STORAGE_URL: string =
-  import.meta.env.VITE_STORAGE_URL || 'http://127.0.0.1:8000/storage';
+export const STORAGE_URL: string | undefined = import.meta.env.VITE_STORAGE_URL;
 
 export const getStorageUrl = (path?: string | null): string | undefined => {
-  if (!path) return undefined;
+  if (!path || !STORAGE_URL) return undefined;
   if (path.startsWith('http://') || path.startsWith('https://')) {
     return path;
   }
