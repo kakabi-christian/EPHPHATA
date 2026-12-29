@@ -31,7 +31,7 @@ class Department_Member_Request extends FormRequest
         }
 
         return [
-            'department_id'  => ['required', 'integer', Rule::exists('departmenets', 'id')],
+            'department_id' => ['required', 'integer', Rule::exists('departmenets', 'id')],
             'utilisateur_id' => [
                 'nullable', 'integer', $compte,
                 // pas deux fois le même compte dans un département
@@ -39,22 +39,22 @@ class Department_Member_Request extends FormRequest
                     ->where('department_id', $this->input('department_id'))
                     ->ignore($membre),
             ],
-            'nom'       => ['required_without:utilisateur_id', 'nullable', 'string', 'max:200'],
+            'nom' => ['required_without:utilisateur_id', 'nullable', 'string', 'max:200'],
             'telephone' => ['nullable', 'string', 'max:30'],
-            'email'     => ['nullable', 'email', 'max:190'],
-            'adresse'   => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:190'],
+            'adresse' => ['nullable', 'string', 'max:255'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'department_id.required'  => 'Choisissez un département.',
-            'department_id.exists'    => 'Ce département n\'existe pas.',
-            'utilisateur_id.exists'   => 'Cet utilisateur est introuvable ou inactif.',
-            'utilisateur_id.unique'   => 'Cette personne est déjà membre de ce département.',
-            'nom.required_without'    => 'Indiquez le nom du membre.',
-            'email.email'             => 'L\'adresse e-mail n\'est pas valide.',
+            'department_id.required' => 'Choisissez un département.',
+            'department_id.exists' => 'Ce département n\'existe pas.',
+            'utilisateur_id.exists' => 'Cet utilisateur est introuvable ou inactif.',
+            'utilisateur_id.unique' => 'Cette personne est déjà membre de ce département.',
+            'nom.required_without' => 'Indiquez le nom du membre.',
+            'email.email' => 'L\'adresse e-mail n\'est pas valide.',
         ];
     }
 }

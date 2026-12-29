@@ -32,7 +32,7 @@ class Sunday_Service_Controller extends Controller
         $query = Sunday_service::query();
 
         if (! empty($filtres['search'])) {
-            $terme = '%' . addcslashes($filtres['search'], '%_\\') . '%';
+            $terme = '%'.addcslashes($filtres['search'], '%_\\').'%';
             $query->where(fn ($q) => $q
                 ->where('location', 'like', $terme)
                 ->orWhere('notes', 'like', $terme));

@@ -20,10 +20,10 @@ class NotificationContoller extends Controller
         $user = $request->user();
 
         $filters = $request->validate([
-            'box'      => ['nullable', 'in:inbox,all,sent'],
-            'type'     => ['nullable', 'string', 'max:30'],
-            'is_read'  => ['nullable', 'boolean'],
-            'search'   => ['nullable', 'string', 'max:100'],
+            'box' => ['nullable', 'in:inbox,all,sent'],
+            'type' => ['nullable', 'string', 'max:30'],
+            'is_read' => ['nullable', 'boolean'],
+            'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -45,7 +45,7 @@ class NotificationContoller extends Controller
             ->when(! $sent && isset($filters['is_read']),
                 fn ($q) => $q->where('is_read', $request->boolean('is_read')))
             ->when($filters['search'] ?? null, function ($q, $search) {
-                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $like = '%'.addcslashes($search, '%_\\').'%';
 
                 $q->where(fn ($sub) => $sub
                     ->where('title', 'like', $like)
@@ -82,14 +82,14 @@ class NotificationContoller extends Controller
 
         $rows = $ids->map(fn ($id) => [
             'utilisateur_id' => $id,
-            'created_by'     => $request->user()->id,
-            'type'           => $data['type'],
-            'title'          => $data['title'],
-            'message'        => $data['message'],
-            'is_broadcast'   => $broadcast,
-            'is_read'        => false,
-            'created_at'     => $now,
-            'updated_at'     => $now,
+            'created_by' => $request->user()->id,
+            'type' => $data['type'],
+            'title' => $data['title'],
+            'message' => $data['message'],
+            'is_broadcast' => $broadcast,
+            'is_read' => false,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         // Tout est enregistré, ou rien
@@ -98,7 +98,7 @@ class NotificationContoller extends Controller
 
         return response()->json([
             'message' => "Notification envoyée à {$rows->count()} personne(s).",
-            'count'   => $rows->count(),
+            'count' => $rows->count(),
         ], 201);
     }
 
@@ -185,9 +185,9 @@ class NotificationContoller extends Controller
             ->pluck('total', 'type');
 
         return response()->json([
-            'total'          => $total,
-            'unread'         => $unread,
-            'read'           => $total - $unread,
+            'total' => $total,
+            'unread' => $unread,
+            'read' => $total - $unread,
             'unread_by_type' => (object) $byType->all(),
         ]);
     }

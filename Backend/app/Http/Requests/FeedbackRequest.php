@@ -24,7 +24,7 @@ class FeedbackRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rating'  => ['required', 'integer', 'between:1,5'],
+            'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -33,9 +33,9 @@ class FeedbackRequest extends FormRequest
     {
         return [
             'rating.required' => 'Veuillez choisir une note.',
-            'rating.integer'  => 'La note doit être un nombre entier.',
-            'rating.between'  => 'La note doit être comprise entre 1 et 5.',
-            'comment.max'     => 'Le commentaire ne doit pas dépasser 1000 caractères.',
+            'rating.integer' => 'La note doit être un nombre entier.',
+            'rating.between' => 'La note doit être comprise entre 1 et 5.',
+            'comment.max' => 'Le commentaire ne doit pas dépasser 1000 caractères.',
         ];
     }
 }

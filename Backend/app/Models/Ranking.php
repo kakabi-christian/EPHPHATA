@@ -27,17 +27,17 @@ class Ranking extends Model
     protected function casts(): array
     {
         return [
-            'period_start'    => 'date:Y-m-d',
-            'period_end'      => 'date:Y-m-d',
-            'total_brebis'    => 'integer',
-            'new_brebis'      => 'integer',
-            'present_brebis'  => 'integer',
-            'services_count'  => 'integer',
-            'presents_count'  => 'integer',
-            'absents_count'   => 'integer',
+            'period_start' => 'date:Y-m-d',
+            'period_end' => 'date:Y-m-d',
+            'total_brebis' => 'integer',
+            'new_brebis' => 'integer',
+            'present_brebis' => 'integer',
+            'services_count' => 'integer',
+            'presents_count' => 'integer',
+            'absents_count' => 'integer',
             'uncertain_count' => 'integer',
             'attendance_rate' => 'float',
-            'position'        => 'integer',
+            'position' => 'integer',
         ];
     }
 

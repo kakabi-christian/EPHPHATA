@@ -62,7 +62,7 @@ class AuthController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'Votre compte est ' . $utilisateur->status . '. Contactez l\'administrateur.',
+                'message' => 'Votre compte est '.$utilisateur->status.'. Contactez l\'administrateur.',
             ], 403);
         }
 
@@ -153,7 +153,7 @@ class AuthController extends Controller
             ]);
         }
 
-        $loginUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/') . '/login';
+        $loginUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/').'/login';
         $mailSent = $this->mailService->sendBergerCredentials(
             $utilisateur,
             $motDePasseGenere,
@@ -301,7 +301,7 @@ class AuthController extends Controller
             'nombre' => $lignes->count(),
         ]);
 
-        $nom = 'utilisateurs_' . now()->format('Y-m-d');
+        $nom = 'utilisateurs_'.now()->format('Y-m-d');
 
         if ($format === 'pdf') {
             return Pdf::loadView('exports.utilisateurs', ['lignes' => $lignes])
@@ -388,7 +388,7 @@ class AuthController extends Controller
      */
     private function feuilleExcel(Collection $lignes): object
     {
-        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, WithHeadings, ShouldAutoSize, WithCustomValueBinder
+        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings
         {
             public function __construct(private array $lignes) {}
 
@@ -445,6 +445,6 @@ class AuthController extends Controller
             $digits .= (string) random_int(0, 9);
         }
 
-        return $prefix . $digits;
+        return $prefix.$digits;
     }
 }

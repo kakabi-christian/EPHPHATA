@@ -22,15 +22,15 @@ class DepartmentController extends Controller
         $this->verifierAdmin($request);
 
         $filtres = $request->validate([
-            'search'         => ['nullable', 'string', 'max:100'],
+            'search' => ['nullable', 'string', 'max:100'],
             'responsable_id' => ['nullable', 'integer'],
-            'per_page'       => ['nullable', 'integer', 'min:1', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         $departments = Department::with(self::RESPONSABLE)
             ->when($filtres['responsable_id'] ?? null, fn ($q, $id) => $q->where('responsable_id', $id))
             ->when($filtres['search'] ?? null, function ($q, $recherche) {
-                $like = '%' . addcslashes($recherche, '%_\\') . '%';
+                $like = '%'.addcslashes($recherche, '%_\\').'%';
 
                 $q->where(fn ($w) => $w
                     ->where('nom', 'like', $like)
@@ -112,13 +112,13 @@ class DepartmentController extends Controller
         try {
             Notification::create([
                 'utilisateur_id' => $responsable->id,
-                'created_by'     => $request->user()->id,
-                'type'           => 'system',
-                'title'          => 'Vous êtes responsable d\'un département',
-                'message'        => "Bonjour {$responsable->prenom}, vous êtes désormais responsable du département « {$department->nom} ». "
-                    . 'Merci pour votre engagement, nous comptons sur vous !',
-                'is_broadcast'   => false,
-                'is_read'        => false,
+                'created_by' => $request->user()->id,
+                'type' => 'system',
+                'title' => 'Vous êtes responsable d\'un département',
+                'message' => "Bonjour {$responsable->prenom}, vous êtes désormais responsable du département « {$department->nom} ». "
+                    .'Merci pour votre engagement, nous comptons sur vous !',
+                'is_broadcast' => false,
+                'is_read' => false,
             ]);
         } catch (\Throwable $e) {
             Log::warning('[DepartmentController] Échec de la notification', [

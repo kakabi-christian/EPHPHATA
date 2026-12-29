@@ -14,8 +14,11 @@ class Availabilitie extends Model
 
     // Mêmes valeurs que l'enum de la migration
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_PRESENT = 'present';
+
     public const STATUS_ABSENT = 'absent';
+
     public const STATUS_UNCERTAIN = 'uncertain';
 
     public const STATUSES = [

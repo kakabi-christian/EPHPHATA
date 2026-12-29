@@ -45,6 +45,7 @@ class RankingController extends Controller
         $page->getCollection()->transform(function (Ranking $r) {
             $r->setAttribute('felicite', $this->dejaEnvoye($r, true));
             $r->setAttribute('encourage', $this->dejaEnvoye($r, false));
+
             return $r;
         });
 
@@ -173,7 +174,7 @@ class RankingController extends Controller
         $noms = ['jour' => 'jour', 'semaine' => 'semaine', 'mois' => 'mois', 'annee' => 'année', 'tout' => 'total'];
 
         return ($bravo ? 'Félicitations' : 'Encouragement')
-            . " ({$noms[$r->period_type]} du {$r->period_start->format('d/m/Y')})";
+            ." ({$noms[$r->period_type]} du {$r->period_start->format('d/m/Y')})";
     }
 
     private function dejaEnvoye(Ranking $r, bool $bravo): bool
@@ -275,6 +276,7 @@ class RankingController extends Controller
                 $precedent = $l['presents_count'];
             }
             $l['position'] = $position;
+
             return $l;
         });
 

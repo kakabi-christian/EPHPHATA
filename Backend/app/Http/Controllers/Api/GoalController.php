@@ -22,16 +22,16 @@ class GoalController extends Controller
         abort_unless($user->isBerger() || $user->isAdmin(), 403);
 
         $filters = $request->validate([
-            'search'         => ['nullable', 'string', 'max:100'],
-            'status'         => ['nullable', Rule::in(['in_progress', 'achieved', 'not_achieved', 'cancelled'])],
-            'period'         => ['nullable', Rule::in(['day', 'week', 'month', 'semester', 'custom'])],
-            'from'           => ['nullable', 'date'],
-            'to'             => ['nullable', 'date'],
-            'overdue'        => ['nullable', 'boolean'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(['in_progress', 'achieved', 'not_achieved', 'cancelled'])],
+            'period' => ['nullable', Rule::in(['day', 'week', 'month', 'semester', 'custom'])],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+            'overdue' => ['nullable', 'boolean'],
             'utilisateur_id' => ['nullable', 'integer'],
-            'sort'           => ['nullable', Rule::in(['start_date', 'end_date', 'target_count', 'created_at'])],
-            'direction'      => ['nullable', Rule::in(['asc', 'desc'])],
-            'per_page'       => ['nullable', 'integer', 'min:1', 'max:100'],
+            'sort' => ['nullable', Rule::in(['start_date', 'end_date', 'target_count', 'created_at'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         // Envoie les rappels des objectifs proches de leur date
@@ -45,7 +45,7 @@ class GoalController extends Controller
             ->when($user->isAdmin() && ! empty($filters['utilisateur_id']),
                 fn ($q) => $q->where('utilisateur_id', $filters['utilisateur_id']))
             ->when($filters['search'] ?? null, function ($q, $search) {
-                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $like = '%'.addcslashes($search, '%_\\').'%';
 
                 $q->where(fn ($sub) => $sub
                     ->where('title', 'like', $like)
@@ -122,7 +122,7 @@ class GoalController extends Controller
 
         if ($achieved || $finished) {
             $goal->update([
-                'status'      => $achieved ? 'achieved' : 'not_achieved',
+                'status' => $achieved ? 'achieved' : 'not_achieved',
                 'final_count' => $count,
             ]);
         }

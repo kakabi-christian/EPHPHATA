@@ -3,11 +3,11 @@
 namespace App\Services;
 
 use App\Mail\BergerCompteCreeMail;
+use App\Mail\ForgotPasswordMail;
 use App\Mail\ResetPasswordMail;
 use App\Models\Utilisateur;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Log;
-use App\Mail\ForgotPasswordMail;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -43,7 +43,7 @@ class MailService
         ]);
     }
 
-     /**
+    /**
      * Envoie le code OTP pour le mot de passe oublié.
      */
     public function sendPasswordOtp(

@@ -189,7 +189,7 @@ class BrebisController extends Controller
                 $b->nom,
                 $b->numero,
                 $b->adresse ?? '',
-                trim($b->utilisateur?->prenom . ' ' . $b->utilisateur?->nom),
+                trim($b->utilisateur?->prenom.' '.$b->utilisateur?->nom),
                 $b->created_at?->format('d/m/Y') ?? '',
             ]);
 
@@ -200,7 +200,7 @@ class BrebisController extends Controller
             'nombre' => $lignes->count(),
         ]);
 
-        $nom = 'brebis_' . now()->format('Y-m-d');
+        $nom = 'brebis_'.now()->format('Y-m-d');
 
         if ($format === 'pdf') {
             return Pdf::loadView('exports.brebis', ['lignes' => $lignes])
@@ -216,7 +216,7 @@ class BrebisController extends Controller
      */
     private function feuilleExcel(Collection $lignes): object
     {
-        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, WithHeadings, ShouldAutoSize, WithCustomValueBinder
+        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings
         {
             public function __construct(private array $lignes) {}
 

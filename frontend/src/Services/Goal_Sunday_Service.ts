@@ -1,4 +1,3 @@
-// Services/Goal_Sunday_Service.ts
 import api from './api';
 import type {
   GoalSundayCulte,
@@ -9,6 +8,16 @@ import type {
   GoalSundayServiceResponse,
   GoalSundayDetails,
 } from '../Models/Goal_Sunday_Service';
+
+export type {
+  GoalSundayCulte,
+  GoalSundayService,
+  GoalSundayServiceFilters,
+  GoalSundayServicePage,
+  GoalSundayServicePayload,
+  GoalSundayServiceResponse,
+  GoalSundayDetails,
+};
 
 // Objectif vu par le berger connecté
 export interface MonObjectif {
@@ -89,7 +98,7 @@ export const goalSundayService = {
     window.URL.revokeObjectURL(url);
   },
 
-    // Nombre de bergers actifs : GET /api/sunday-goals/bergers-count
+  // Nombre de bergers actifs : GET /api/sunday-goals/bergers-count
   async getBergersCount(): Promise<number> {
     const response = await api.get<{ total: number }>('/sunday-goals/bergers-count');
     return response.data.total;

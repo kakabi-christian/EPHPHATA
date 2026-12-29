@@ -4,17 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Goals_sunday_service_request;
+use App\Models\Availabilitie;
 use App\Models\Goal_sunday_service;
 use App\Models\Notification;
 use App\Models\Sunday_service;
 use App\Models\Utilisateur;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use App\Models\Availabilitie;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Symfony\Component\HttpFoundation\Response;
 
 class Goals_sunday_Service_Controller extends Controller
@@ -28,13 +28,13 @@ class Goals_sunday_Service_Controller extends Controller
 
         $filtres = $request->validate([
             'sunday_service_id' => ['nullable', 'integer'],
-            'status'            => ['nullable', Rule::in(['in_progress', 'achieved', 'not_achieved', 'cancelled'])],
-            'from'              => ['nullable', 'date'],
-            'to'                => ['nullable', 'date', 'after_or_equal:from'],
-            'search'            => ['nullable', 'string', 'max:100'],
-            'sort'              => ['nullable', Rule::in(['service_date', 'target_count', 'created_at'])],
-            'direction'         => ['nullable', Rule::in(['asc', 'desc'])],
-            'per_page'          => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', Rule::in(['in_progress', 'achieved', 'not_achieved', 'cancelled'])],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(['service_date', 'target_count', 'created_at'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         // Statuts mis à jour avant de filtrer
@@ -49,7 +49,7 @@ class Goals_sunday_Service_Controller extends Controller
             ->when($filtres['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filtres['from'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->whereDate('service_date', '>=', $v)))
             ->when($filtres['to'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->whereDate('service_date', '<=', $v)))
-            ->when($filtres['search'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->where('location', 'like', '%' . addcslashes($v, '%_\\') . '%')))
+            ->when($filtres['search'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->where('location', 'like', '%'.addcslashes($v, '%_\\').'%')))
             ->orderBy(
                 $tri === 'service_date'
                     ? Sunday_service::select('service_date')
@@ -94,15 +94,15 @@ class Goals_sunday_Service_Controller extends Controller
         $data = $aVenir->sortBy($date)
             ->concat($passes->sortByDesc($date)->take(3))
             ->map(fn (Goal_sunday_service $o) => [
-                'id'               => $o->id,
-                'target_count'     => (int) $o->target_count,
+                'id' => $o->id,
+                'target_count' => (int) $o->target_count,
                 'count_per_berger' => (int) $o->count_per_berger,
-                'present_count'    => (int) ($presents[$o->sunday_service_id] ?? 0),
-                'sunday_service'   => [
-                    'id'           => $o->sundayService->id,
+                'present_count' => (int) ($presents[$o->sunday_service_id] ?? 0),
+                'sunday_service' => [
+                    'id' => $o->sundayService->id,
                     'service_date' => $date($o),
-                    'start_time'   => $o->sundayService->start_time,
-                    'location'     => $o->sundayService->location,
+                    'start_time' => $o->sundayService->start_time,
+                    'location' => $o->sundayService->location,
                 ],
             ])
             ->values();
@@ -192,7 +192,7 @@ class Goals_sunday_Service_Controller extends Controller
 
         DB::transaction(function () use ($objectif, $donnees, $culte, $bergers, $part, $nouveau, $request) {
             $objectif->fill($donnees + [
-                'bergers_count'    => $bergers->count(),
+                'bergers_count' => $bergers->count(),
                 'count_per_berger' => $part,
             ])->save();
 
@@ -202,20 +202,20 @@ class Goals_sunday_Service_Controller extends Controller
             }
 
             $date = Carbon::parse($culte->service_date)->locale('fr')->translatedFormat('l j F Y');
-            $heure = $culte->start_time ? ' à ' . substr($culte->start_time, 0, 5) : '';
+            $heure = $culte->start_time ? ' à '.substr($culte->start_time, 0, 5) : '';
             $lieu = $culte->location ? " ({$culte->location})" : '';
 
             foreach ($bergers as $berger) {
                 Notification::create([
                     'utilisateur_id' => $berger->id,
-                    'created_by'     => $request->user()->id,
-                    'type'           => 'system',
-                    'title'          => $nouveau ? 'Objectif du culte' : 'Objectif du culte mis à jour',
-                    'message'        => "Bonjour {$berger->prenom}, nous t'attendons le {$date}{$heure}{$lieu} ! "
-                        . "Ensemble, visons {$objectif->target_count} personnes : ta part est de {$part}. "
-                        . 'Invite tes brebis dès maintenant, nous comptons sur toi !',
-                    'is_broadcast'   => false,
-                    'is_read'        => false,
+                    'created_by' => $request->user()->id,
+                    'type' => 'system',
+                    'title' => $nouveau ? 'Objectif du culte' : 'Objectif du culte mis à jour',
+                    'message' => "Bonjour {$berger->prenom}, nous t'attendons le {$date}{$heure}{$lieu} ! "
+                        ."Ensemble, visons {$objectif->target_count} personnes : ta part est de {$part}. "
+                        .'Invite tes brebis dès maintenant, nous comptons sur toi !',
+                    'is_broadcast' => false,
+                    'is_read' => false,
                 ]);
             }
         });
@@ -227,7 +227,7 @@ class Goals_sunday_Service_Controller extends Controller
         ], $nouveau ? 201 : 200);
     }
 
-        /**
+    /**
      * PDF des brebis présentes. GET /api/sunday-goals/{id}/export/pdf
      */
     public function exporterPresents(Request $request, Goal_sunday_service $goal_sunday_service): Response
@@ -248,10 +248,10 @@ class Goals_sunday_Service_Controller extends Controller
 
         return Pdf::loadView('exports.sunday_presents', compact('objectif', 'culte', 'presents'))
             ->setPaper('a4', 'landscape')
-            ->download('presents_' . $culte->service_date->format('Y-m-d') . '.pdf');
+            ->download('presents_'.$culte->service_date->format('Y-m-d').'.pdf');
     }
 
-        /**
+    /**
      * Présents par berger. GET /api/sunday-goals/{id}/details
      */
     public function details(Request $request, Goal_sunday_service $goal_sunday_service): JsonResponse
@@ -278,21 +278,21 @@ class Goals_sunday_Service_Controller extends Controller
                 $brebis = $presents->get($u->id, collect())->sortBy('nom')->values();
 
                 return [
-                    'id'      => $u->id,
-                    'nom'     => $u->nom,
-                    'prenom'  => $u->prenom,
+                    'id' => $u->id,
+                    'nom' => $u->nom,
+                    'prenom' => $u->prenom,
                     'presents' => $brebis->count(),
-                    'brebis'  => $brebis->map(fn ($b) => $b->only(['id', 'nom', 'numero'])),
+                    'brebis' => $brebis->map(fn ($b) => $b->only(['id', 'nom', 'numero'])),
                 ];
             });
 
         return response()->json([
             'bergers' => $bergers,
-            'total'   => $bergers->sum('presents'),
+            'total' => $bergers->sum('presents'),
         ]);
     }
 
-        /**
+    /**
      * Nombre de bergers actifs, pour l'estimation. GET /api/sunday-goals/bergers-count
      */
     public function bergersCount(Request $request): JsonResponse

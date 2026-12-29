@@ -26,7 +26,6 @@ return new class extends Migration
         });
     }
 
-
     public function down(): void
     {
         Schema::dropIfExists('goals_sundays_service');

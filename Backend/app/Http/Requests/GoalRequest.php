@@ -36,7 +36,7 @@ class GoalRequest extends FormRequest
         if ($goal) {
             $this->mergeIfMissing([
                 'start_date' => $goal->start_date->toDateString(),
-                'end_date'   => $goal->end_date->toDateString(),
+                'end_date' => $goal->end_date->toDateString(),
             ]);
         }
     }
@@ -52,12 +52,12 @@ class GoalRequest extends FormRequest
         $required = $isUpdate ? 'sometimes' : 'required';
 
         $rules = [
-            'title'        => ['nullable', 'string', 'max:150'],
-            'period'       => ['sometimes', Rule::in(['day', 'week', 'month', 'semester', 'custom'])],
-            'start_date'   => ['required', 'date'],
-            'end_date'     => ['required', 'date', 'after_or_equal:start_date'],
+            'title' => ['nullable', 'string', 'max:150'],
+            'period' => ['sometimes', Rule::in(['day', 'week', 'month', 'semester', 'custom'])],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'target_count' => [$required, 'integer', 'min:1'],
-            'notes'        => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', 'max:2000'],
         ];
 
         // Le berger peut seulement annuler un objectif

@@ -12,7 +12,7 @@ class WhatsAppService
         $numero = $this->formatInternational($numero);
 
         return $numero
-            ? 'https://wa.me/' . $numero . '?text=' . rawurlencode($message)
+            ? 'https://wa.me/'.$numero.'?text='.rawurlencode($message)
             : null;
     }
 
@@ -31,7 +31,7 @@ class WhatsAppService
 
         // Numéro français : 0612345678 -> 33612345678
         if (preg_match('/^0[1-9][0-9]{8}$/', $numero)) {
-            return '33' . substr($numero, 1);
+            return '33'.substr($numero, 1);
         }
 
         return null; // indicatif inconnu

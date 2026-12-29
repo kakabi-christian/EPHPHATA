@@ -21,9 +21,9 @@ class FeedbackController extends Controller
         $user = $request->user();
 
         $filters = $request->validate([
-            'rating'   => ['nullable', 'integer', 'between:1,5'],
-            'search'   => ['nullable', 'string', 'max:100'],
-            'mine'     => ['nullable', 'boolean'],
+            'rating' => ['nullable', 'integer', 'between:1,5'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'mine' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -44,29 +44,29 @@ class FeedbackController extends Controller
         $filters = $request->validate([
             'rating' => ['nullable', 'integer', 'between:1,5'],
             'search' => ['nullable', 'string', 'max:100'],
-            'mine'   => ['nullable', 'boolean'],
+            'mine' => ['nullable', 'boolean'],
         ]);
 
         $lignes = $this->lignesExport($request, $filters);
 
         Log::info('[FeedbackController@exportPdf] Export PDF des avis', [
             'utilisateur_id' => $request->user()->id,
-            'is_admin'       => $request->user()->isAdmin(),
-            'nombre'         => $lignes->count(),
-            'filters'        => $filters,
+            'is_admin' => $request->user()->isAdmin(),
+            'nombre' => $lignes->count(),
+            'filters' => $filters,
         ]);
 
         $moyenne = $lignes->isNotEmpty()
             ? round((float) $lignes->avg('rating'), 1)
             : 0.0;
 
-        $nom = 'feedbacks_' . now()->format('Y-m-d');
+        $nom = 'feedbacks_'.now()->format('Y-m-d');
 
         return Pdf::loadView('exports.feedbacks', [
-            'lignes'   => $lignes,
-            'moyenne'  => $moyenne,
-            'filtres'  => $filters,
-            'portee'   => (! $request->user()->isAdmin() || $request->boolean('mine'))
+            'lignes' => $lignes,
+            'moyenne' => $moyenne,
+            'filtres' => $filters,
+            'portee' => (! $request->user()->isAdmin() || $request->boolean('mine'))
                 ? 'Mes avis'
                 : 'Tous les avis',
         ])
@@ -131,7 +131,7 @@ class FeedbackController extends Controller
                 fn ($q) => $q->where('utilisateur_id', $user->id))
             ->when($filters['rating'] ?? null, fn ($q, $rating) => $q->where('rating', $rating))
             ->when($filters['search'] ?? null, function ($q, $search) {
-                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $like = '%'.addcslashes($search, '%_\\').'%';
 
                 $q->where(fn ($sub) => $sub
                     ->where('comment', 'like', $like)
@@ -152,9 +152,9 @@ class FeedbackController extends Controller
                     : 'Utilisateur supprimé';
 
                 return [
-                    'personne'   => $nomComplet !== '' ? $nomComplet : 'Utilisateur supprimé',
-                    'rating'     => (int) $feedback->rating,
-                    'comment'    => $feedback->comment ?: 'Aucun commentaire',
+                    'personne' => $nomComplet !== '' ? $nomComplet : 'Utilisateur supprimé',
+                    'rating' => (int) $feedback->rating,
+                    'comment' => $feedback->comment ?: 'Aucun commentaire',
                     'updated_at' => $feedback->updated_at?->format('d/m/Y H:i') ?? '',
                 ];
             });

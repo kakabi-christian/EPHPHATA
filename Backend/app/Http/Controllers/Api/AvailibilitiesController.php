@@ -175,11 +175,11 @@ class AvailibilitiesController extends Controller
         $lignes = $disponibilites->map(fn (Availabilitie $a) => [
             $a->brebis?->nom ?? '',
             $a->brebis?->numero ?? '',
-            $a->sundayService?->titre ?? $a->sundayService?->nom ?? ('Culte #' . $a->sunday_service_id),
+            $a->sundayService?->titre ?? $a->sundayService?->nom ?? ('Culte #'.$a->sunday_service_id),
             $a->sundayService?->date_culte ?? '',
             $a->status ?? '',
             $a->motif ?? '',
-            trim(($a->updatedBy?->prenom ?? '') . ' ' . ($a->updatedBy?->nom ?? '')),
+            trim(($a->updatedBy?->prenom ?? '').' '.($a->updatedBy?->nom ?? '')),
             $a->updated_at?->format('d/m/Y H:i') ?? '',
         ]);
 
@@ -201,7 +201,7 @@ class AvailibilitiesController extends Controller
             'nombre' => $lignes->count(),
         ]);
 
-        $nom = 'disponibilites_' . now()->format('Y-m-d');
+        $nom = 'disponibilites_'.now()->format('Y-m-d');
 
         if ($format === 'pdf') {
             return Pdf::loadView('exports.availabilities', [
@@ -237,7 +237,7 @@ class AvailibilitiesController extends Controller
 
         $recherche = trim((string) $request->input('search', ''));
         if ($recherche !== '') {
-            $terme = '%' . addcslashes($recherche, '%_\\') . '%';
+            $terme = '%'.addcslashes($recherche, '%_\\').'%';
             $query->whereHas('brebis', fn ($q) => $q->where(
                 fn ($sous) => $sous->where('nom', 'like', $terme)->orWhere('numero', 'like', $terme)
             ));
@@ -251,7 +251,7 @@ class AvailibilitiesController extends Controller
      */
     private function feuilleExcel(Collection $lignes): object
     {
-        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, WithHeadings, ShouldAutoSize, WithCustomValueBinder
+        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings
         {
             public function __construct(private array $lignes) {}
 

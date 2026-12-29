@@ -53,7 +53,7 @@ class StatsController extends Controller
         $query = $request->user()->brebis();
 
         if (! empty($filtres['search'])) {
-            $terme = '%' . addcslashes($filtres['search'], '%_\\') . '%';
+            $terme = '%'.addcslashes($filtres['search'], '%_\\').'%';
             $query->where(fn ($q) => $q->where('nom', 'like', $terme)->orWhere('numero', 'like', $terme));
         }
 

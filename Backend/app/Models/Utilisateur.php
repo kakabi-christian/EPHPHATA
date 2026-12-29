@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -53,7 +54,7 @@ class Utilisateur extends Authenticatable
                 return null;
             }
 
-            /** @var \Illuminate\Filesystem\FilesystemAdapter $disque */
+            /** @var FilesystemAdapter $disque */
             $disque = Storage::disk('public');
 
             return $disque->url($this->photo);

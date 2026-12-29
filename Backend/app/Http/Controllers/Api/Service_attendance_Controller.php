@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Service_attendance_Request;
 use App\Models\Service_attendance;
+use App\Models\Sunday_service;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,7 @@ class Service_attendance_Controller extends Controller
      * Liste paginée avec filtres, recherche et tri.
      * GET /api/service-attendances
      */
-       /**
+    /**
      * Liste paginée avec filtres, recherche et tri.
      * GET /api/service-attendances
      */
@@ -25,17 +26,17 @@ class Service_attendance_Controller extends Controller
 
         $filtres = $request->validate([
             'sunday_service_id' => ['nullable', 'integer'],
-            'status'            => ['nullable', Rule::in(['scheduled', 'cancelled', 'completed'])],
-            'from'              => ['nullable', 'date'],
-            'to'                => ['nullable', 'date', 'after_or_equal:from'],
-            'time_from'         => ['nullable', 'date_format:H:i'],
-            'time_to'           => ['nullable', 'date_format:H:i'],
-            'min_count'         => ['nullable', 'integer', 'min:0'],
-            'max_count'         => ['nullable', 'integer', 'min:0'],
-            'search'            => ['nullable', 'string', 'max:100'],
-            'sort'              => ['nullable', Rule::in(['service_date', 'counted_at', 'present_count', 'created_at'])],
-            'direction'         => ['nullable', Rule::in(['asc', 'desc'])],
-            'per_page'          => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', Rule::in(['scheduled', 'cancelled', 'completed'])],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'time_from' => ['nullable', 'date_format:H:i'],
+            'time_to' => ['nullable', 'date_format:H:i'],
+            'min_count' => ['nullable', 'integer', 'min:0'],
+            'max_count' => ['nullable', 'integer', 'min:0'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(['service_date', 'counted_at', 'present_count', 'created_at'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         $requete = Service_attendance::query()
@@ -49,7 +50,7 @@ class Service_attendance_Controller extends Controller
             ->when(isset($filtres['min_count']), fn ($q) => $q->where('present_count', '>=', $filtres['min_count']))
             ->when(isset($filtres['max_count']), fn ($q) => $q->where('present_count', '<=', $filtres['max_count']))
             ->when($filtres['search'] ?? null, function ($q, $recherche) {
-                $like = '%' . addcslashes($recherche, '%_\\') . '%';
+                $like = '%'.addcslashes($recherche, '%_\\').'%';
 
                 $q->where(fn ($w) => $w
                     ->where('notes', 'like', $like)
@@ -65,9 +66,9 @@ class Service_attendance_Controller extends Controller
             ->get();
 
         $resume = [
-            'comptages'   => (int) $pics->sum('comptages'),
-            'cultes'      => $pics->count(),
-            'record'      => (int) ($pics->max('pic') ?? 0),
+            'comptages' => (int) $pics->sum('comptages'),
+            'cultes' => $pics->count(),
+            'record' => (int) ($pics->max('pic') ?? 0),
             'moyenne_pic' => (int) round((float) ($pics->avg('pic') ?? 0)),
         ];
 
@@ -158,7 +159,7 @@ class Service_attendance_Controller extends Controller
     // Sous-requête pour trier par date du culte
     private function dateDuCulte()
     {
-        return \App\Models\Sunday_service::select('service_date')
+        return Sunday_service::select('service_date')
             ->whereColumn('sunday_services.id', 'service_attendances.sunday_service_id');
     }
 

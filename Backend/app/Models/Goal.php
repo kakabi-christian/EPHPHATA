@@ -21,11 +21,11 @@ class Goal extends Model
     ];
 
     protected $casts = [
-        'start_date'    => 'date',
-        'end_date'      => 'date',
+        'start_date' => 'date',
+        'end_date' => 'date',
         'initial_count' => 'integer',
-        'target_count'  => 'integer',
-        'final_count'   => 'integer',
+        'target_count' => 'integer',
+        'final_count' => 'integer',
     ];
 
     // Le berger qui s'est fixé l'objectif

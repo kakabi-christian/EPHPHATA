@@ -31,7 +31,7 @@ class NotificationRequest extends FormRequest
                 'system', 'announcement', 'sunday_service', 'availability',
                 'goal', 'sheep', 'prayer', 'event',
             ])],
-            'title'   => [$required, 'string', 'max:150'],
+            'title' => [$required, 'string', 'max:150'],
             'message' => [$required, 'string', 'max:2000'],
         ];
 
@@ -53,9 +53,9 @@ class NotificationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'type.required'            => 'Choisissez un type de notification.',
-            'title.required'           => 'Le titre est obligatoire.',
-            'message.required'         => 'Le message est obligatoire.',
+            'type.required' => 'Choisissez un type de notification.',
+            'title.required' => 'Le titre est obligatoire.',
+            'message.required' => 'Le message est obligatoire.',
             'utilisateur_ids.required' => 'Choisissez au moins un destinataire, ou envoyez à tous.',
         ];
     }

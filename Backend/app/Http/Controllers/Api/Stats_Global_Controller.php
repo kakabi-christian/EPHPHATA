@@ -47,14 +47,14 @@ class Stats_Global_Controller extends Controller
     {
         $sections = $this->construire($request);
 
-        $periode = 'Du ' . $this->jour($this->filtres['from'] ?? null, 'début')
-            . ' au ' . $this->jour($this->filtres['to'] ?? null, 'aujourd\'hui et après');
+        $periode = 'Du '.$this->jour($this->filtres['from'] ?? null, 'début')
+            .' au '.$this->jour($this->filtres['to'] ?? null, 'aujourd\'hui et après');
 
         $berger = isset($this->filtres['berger_id']) ? Utilisateur::find($this->filtres['berger_id']) : null;
 
         return Pdf::loadView('exports.stats_global', compact('sections', 'periode', 'berger'))
             ->setPaper('a4', 'landscape')
-            ->download('statistiques_' . now()->format('Y-m-d') . '.pdf');
+            ->download('statistiques_'.now()->format('Y-m-d').'.pdf');
     }
 
     private function construire(Request $request): array
@@ -62,12 +62,12 @@ class Stats_Global_Controller extends Controller
         abort_unless($request->user()?->isAdmin(), 403, 'Accès réservé à l\'administrateur.');
 
         $this->filtres = $request->validate([
-            'from'          => ['nullable', 'date'],
-            'to'            => ['nullable', 'date', 'after_or_equal:from'],
-            'berger_id'     => ['nullable', 'integer', 'exists:utilisateurs,id'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'berger_id' => ['nullable', 'integer', 'exists:utilisateurs,id'],
             'department_id' => ['nullable', 'integer', 'exists:departmenets,id'],
-            'sections'      => ['nullable', 'array'],
-            'sections.*'    => [Rule::in(self::SECTIONS)],
+            'sections' => ['nullable', 'array'],
+            'sections.*' => [Rule::in(self::SECTIONS)],
         ]);
 
         $resultat = [];
@@ -85,11 +85,11 @@ class Stats_Global_Controller extends Controller
         $q = Utilisateur::query();
 
         return $this->section('Utilisateurs', [
-            'Total'                       => (clone $q)->count(),
-            'Bergers actifs'              => (clone $q)->where('role', 'berger')->where('status', 'actif')->count(),
-            'Administrateurs'             => (clone $q)->where('role', 'admin')->count(),
-            'Comptes inactifs/suspendus'  => (clone $q)->where('status', '!=', 'actif')->count(),
-            'Nouveaux sur la période'     => $this->periode(clone $q, 'created_at')->count(),
+            'Total' => (clone $q)->count(),
+            'Bergers actifs' => (clone $q)->where('role', 'berger')->where('status', 'actif')->count(),
+            'Administrateurs' => (clone $q)->where('role', 'admin')->count(),
+            'Comptes inactifs/suspendus' => (clone $q)->where('status', '!=', 'actif')->count(),
+            'Nouveaux sur la période' => $this->periode(clone $q, 'created_at')->count(),
             'Dernière connexion sur la période' => $this->periode((clone $q)->whereNotNull('last_login_at'), 'last_login_at')->count(),
         ]);
     }
@@ -99,10 +99,10 @@ class Stats_Global_Controller extends Controller
         $q = $this->duBerger(Brebis::query(), 'utilisateur_id');
 
         return $this->section('Brebis', [
-            'Total'                   => (clone $q)->count(),
+            'Total' => (clone $q)->count(),
             'Nouvelles sur la période' => $this->periode(clone $q, 'created_at')->count(),
-            'Avec adresse'            => (clone $q)->whereNotNull('adresse')->where('adresse', '!=', '')->count(),
-            'Numéros en doublon'      => (clone $q)->select('numero')->groupBy('numero')->havingRaw('COUNT(*) > 1')->get()->count(),
+            'Avec adresse' => (clone $q)->whereNotNull('adresse')->where('adresse', '!=', '')->count(),
+            'Numéros en doublon' => (clone $q)->select('numero')->groupBy('numero')->havingRaw('COUNT(*) > 1')->get()->count(),
         ]);
     }
 
@@ -124,16 +124,16 @@ class Stats_Global_Controller extends Controller
             ->with('brebis.utilisateur')->get()
             ->map(fn ($a) => [
                 $a->brebis?->nom, $a->brebis?->numero,
-                trim($a->brebis?->utilisateur?->prenom . ' ' . $a->brebis?->utilisateur?->nom), $a->total,
+                trim($a->brebis?->utilisateur?->prenom.' '.$a->brebis?->utilisateur?->nom), $a->total,
             ]);
 
         return $this->section('Présences des brebis', [
-            'Pointages'        => $total,
-            'Présents'         => $statuts['present'] ?? 0,
-            'Absents'          => $statuts['absent'] ?? 0,
-            'Incertains'       => $statuts['uncertain'] ?? 0,
-            'En attente'       => $statuts['pending'] ?? 0,
-            'Taux de présence' => $total ? round(($statuts['present'] ?? 0) * 100 / $total, 1) . ' %' : '—',
+            'Pointages' => $total,
+            'Présents' => $statuts['present'] ?? 0,
+            'Absents' => $statuts['absent'] ?? 0,
+            'Incertains' => $statuts['uncertain'] ?? 0,
+            'En attente' => $statuts['pending'] ?? 0,
+            'Taux de présence' => $total ? round(($statuts['present'] ?? 0) * 100 / $total, 1).' %' : '—',
         ], [
             $this->tableau('Motifs d\'absence', ['Motif', 'Nombre'], $motifs),
             $this->tableau('Brebis à relancer', ['Brebis', 'Téléphone', 'Berger', 'Absences'], $absentes),
@@ -155,12 +155,12 @@ class Stats_Global_Controller extends Controller
             ->groupBy('sunday_service_id')->pluck('total', 'sunday_service_id');
 
         return $this->section('Cultes et effectifs', [
-            'Cultes'                => $cultes->count(),
-            'Terminés'              => $cultes->where('status', 'completed')->count(),
-            'Programmés'            => $cultes->where('status', 'scheduled')->count(),
-            'Annulés'               => $cultes->where('status', 'cancelled')->count(),
-            'Record d\'effectif'    => $pics->max() ?? 0,
-            'Effectif moyen (pic)'  => (int) round($pics->avg() ?? 0),
+            'Cultes' => $cultes->count(),
+            'Terminés' => $cultes->where('status', 'completed')->count(),
+            'Programmés' => $cultes->where('status', 'scheduled')->count(),
+            'Annulés' => $cultes->where('status', 'cancelled')->count(),
+            'Record d\'effectif' => $pics->max() ?? 0,
+            'Effectif moyen (pic)' => (int) round($pics->avg() ?? 0),
         ], [
             $this->tableau('Évolution par culte (52 derniers)', ['Date', 'Effectif compté', 'Brebis présentes'],
                 $cultes->take(52)->map(fn ($c) => [
@@ -182,13 +182,13 @@ class Stats_Global_Controller extends Controller
             ->get();
 
         return $this->section('Objectifs', [
-            'Objectifs de culte'          => $cultes->count(),
-            'Cultes : atteints'           => $cultes->where('status', 'achieved')->count(),
-            'Cultes : non atteints'       => $cultes->where('status', 'not_achieved')->count(),
-            'Objectifs de bergers'        => $goals->count(),
-            'Bergers : en cours'          => $goals->where('status', 'in_progress')->count(),
-            'Bergers : atteints'          => $goals->where('status', 'achieved')->count(),
-            'Bergers : non atteints'      => $goals->where('status', 'not_achieved')->count(),
+            'Objectifs de culte' => $cultes->count(),
+            'Cultes : atteints' => $cultes->where('status', 'achieved')->count(),
+            'Cultes : non atteints' => $cultes->where('status', 'not_achieved')->count(),
+            'Objectifs de bergers' => $goals->count(),
+            'Bergers : en cours' => $goals->where('status', 'in_progress')->count(),
+            'Bergers : atteints' => $goals->where('status', 'achieved')->count(),
+            'Bergers : non atteints' => $goals->where('status', 'not_achieved')->count(),
         ], [
             $this->tableau('Objectifs par culte', ['Date', 'Objectif', 'Présents', 'Part par berger'],
                 $cultes->sortByDesc(fn ($o) => $o->sundayService->service_date)->map(fn ($o) => [
@@ -227,15 +227,15 @@ class Stats_Global_Controller extends Controller
             ->orderBy('nom')->get();
 
         return $this->section('Départements', [
-            'Départements'      => $departements->count(),
-            'Membres'           => $departements->sum('members_count'),
-            'Membres externes'  => $departements->sum('externes_count'),
-            'Sans responsable'  => $departements->whereNull('responsable_id')->count(),
+            'Départements' => $departements->count(),
+            'Membres' => $departements->sum('members_count'),
+            'Membres externes' => $departements->sum('externes_count'),
+            'Sans responsable' => $departements->whereNull('responsable_id')->count(),
         ], [
             $this->tableau('Détail', ['Département', 'Responsable', 'Membres', 'Externes'],
                 $departements->map(fn ($d) => [
                     $d->nom,
-                    trim($d->responsable?->prenom . ' ' . $d->responsable?->nom) ?: '—',
+                    trim($d->responsable?->prenom.' '.$d->responsable?->nom) ?: '—',
                     $d->members_count, $d->externes_count,
                 ])),
         ]);
@@ -250,10 +250,10 @@ class Stats_Global_Controller extends Controller
             ->map(fn ($n) => [$n->type, $n->total]);
 
         return $this->section('Communication', [
-            'WhatsApp ouverts'      => (clone $wa)->count(),
-            'Envois confirmés'      => (clone $wa)->where('sent_confirmed', true)->count(),
+            'WhatsApp ouverts' => (clone $wa)->count(),
+            'Envois confirmés' => (clone $wa)->where('sent_confirmed', true)->count(),
             'Notifications envoyées' => (clone $notifs)->count(),
-            'Notifications lues'    => (clone $notifs)->where('is_read', true)->count(),
+            'Notifications lues' => (clone $notifs)->where('is_read', true)->count(),
         ], [$this->tableau('Notifications par type', ['Type', 'Nombre'], $types)]);
     }
 
@@ -263,7 +263,7 @@ class Stats_Global_Controller extends Controller
 
         return $this->section('Avis sur l\'application', [
             'Nombre d\'avis' => $avis->count(),
-            'Note moyenne'   => $avis->count() ? round($avis->avg('rating'), 1) . ' / 5' : '—',
+            'Note moyenne' => $avis->count() ? round($avis->avg('rating'), 1).' / 5' : '—',
         ], [
             $this->tableau('Répartition', ['Note', 'Nombre'],
                 collect([5, 4, 3, 2, 1])->map(fn ($n) => [$n, $avis->where('rating', $n)->count()])),

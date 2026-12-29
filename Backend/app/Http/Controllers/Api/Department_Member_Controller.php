@@ -62,7 +62,7 @@ class Department_Member_Controller extends Controller
             $m->created_at?->format('d/m/Y') ?? '',
         ]);
 
-        $nom = 'membres_' . now()->format('Y-m-d');
+        $nom = 'membres_'.now()->format('Y-m-d');
 
         if ($format === 'pdf') {
             $titre = isset($filtres['department_id'])
@@ -176,9 +176,9 @@ class Department_Member_Controller extends Controller
     {
         return $request->validate([
             'department_id' => ['nullable', 'integer'],
-            'search'        => ['nullable', 'string', 'max:100'],
-            'type'          => ['nullable', Rule::in(['compte', 'externe'])],
-            'per_page'      => ['nullable', 'integer', 'min:1', 'max:100'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', Rule::in(['compte', 'externe'])],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
     }
 
@@ -191,7 +191,7 @@ class Department_Member_Controller extends Controller
                 ? $q->whereNotNull('utilisateur_id')
                 : $q->whereNull('utilisateur_id'))
             ->when($filtres['search'] ?? null, function ($q, $recherche) {
-                $like = '%' . addcslashes($recherche, '%_\\') . '%';
+                $like = '%'.addcslashes($recherche, '%_\\').'%';
 
                 $q->where(fn ($w) => $w
                     ->where('nom', 'like', $like)
@@ -216,9 +216,9 @@ class Department_Member_Controller extends Controller
     private function infosCompte(Utilisateur $u): array
     {
         return [
-            'nom'       => trim("{$u->prenom} {$u->nom}"),
+            'nom' => trim("{$u->prenom} {$u->nom}"),
             'telephone' => $u->numero,
-            'email'     => $u->email,
+            'email' => $u->email,
         ];
     }
 
@@ -234,13 +234,13 @@ class Department_Member_Controller extends Controller
 
             Notification::create([
                 'utilisateur_id' => $membre->utilisateur_id,
-                'created_by'     => $request->user()->id,
-                'type'           => 'system',
-                'title'          => 'Bienvenue dans votre département',
-                'message'        => "Bonjour {$membre->nom}, vous faites désormais partie du département « {$departement->nom} ». "
-                    . 'Heureux de vous compter parmi nous !',
-                'is_broadcast'   => false,
-                'is_read'        => false,
+                'created_by' => $request->user()->id,
+                'type' => 'system',
+                'title' => 'Bienvenue dans votre département',
+                'message' => "Bonjour {$membre->nom}, vous faites désormais partie du département « {$departement->nom} ». "
+                    .'Heureux de vous compter parmi nous !',
+                'is_broadcast' => false,
+                'is_read' => false,
             ]);
         } catch (\Throwable $e) {
             Log::warning('[Department_Member_Controller] Échec de la notification', [
@@ -253,7 +253,7 @@ class Department_Member_Controller extends Controller
     // Tout en texte : garde le 0 des numéros et bloque les formules
     private function feuilleExcel(Collection $lignes): object
     {
-        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, WithHeadings, ShouldAutoSize, WithCustomValueBinder
+        return new class($lignes->all()) extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings
         {
             public function __construct(private array $lignes) {}
 
