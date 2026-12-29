@@ -2,16 +2,14 @@
 
 namespace App\Http\Requests;
 
-use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class Sunday_Service_Request extends FormRequest
 {
     /**
-     * Seul l'administrateur peut créer ou modifier un culte du dimanche.
+     * Seul l'administrateur peut créer ou modifier un culte.
      */
     public function authorize(): bool
     {
@@ -41,11 +39,7 @@ class Sunday_Service_Request extends FormRequest
                 'bail',
                 $presence,
                 'date_format:Y-m-d',
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! Carbon::parse($value)->isSunday()) {
-                        $fail('La date choisie doit être un dimanche.');
-                    }
-                },
+                'after_or_equal:today',
                 Rule::unique('sunday_services', 'service_date')->ignore($this->route('sunday_service')),
             ],
             'start_time' => ['nullable', 'date_format:H:i,H:i:s'],
@@ -64,7 +58,8 @@ class Sunday_Service_Request extends FormRequest
         return [
             'service_date.required' => 'La date du culte est obligatoire.',
             'service_date.date_format' => 'La date doit être au format AAAA-MM-JJ.',
-            'service_date.unique' => 'Un culte existe déjà pour ce dimanche.',
+            'service_date.after_or_equal' => 'Impossible de choisir un jour passé.',
+            'service_date.unique' => 'Un culte existe déjà à cette date.',
             'start_time.date_format' => 'L\'heure doit être au format HH:MM.',
             'location.required' => 'Le lieu ne peut pas être vide.',
             'location.max' => 'Le lieu ne doit pas dépasser 255 caractères.',

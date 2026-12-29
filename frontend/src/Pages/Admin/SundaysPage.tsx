@@ -54,13 +54,6 @@ const dateLongue = (valeur: string) =>
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
 
-const prochainDimanche = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
-  const deux = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
-};
-
 const aujourdhui = () => {
   const d = new Date();
   const deux = (n: number) => String(n).padStart(2, '0');
@@ -162,7 +155,7 @@ export default function SundaysPage() {
     setErreur('');
     setMessage(null);
     if (f.type === 'creer') {
-      setForm({ service_date: prochainDimanche(), start_time: '', location: '', status: 'scheduled', notes: '' });
+      setForm({ service_date: aujourdhui(), start_time: '', location: '', status: 'scheduled', notes: '' });
     }
     if (f.type === 'modifier') {
       setForm({
