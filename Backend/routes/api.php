@@ -141,6 +141,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('goals', GoalController::class);
 
+    // Export PDF des avis : avant apiResource, sinon "export" serait pris pour un id
+    Route::get('/feedbacks/export/pdf', [FeedbackController::class, 'exportPdf'])
+        ->name('feedbacks.export.pdf');
+
     // Avis sur l'application (un seul par utilisateur)
     Route::apiResource('feedbacks', FeedbackController::class)
         ->parameters(['feedbacks' => 'feedback']);
