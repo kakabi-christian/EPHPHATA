@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvailibilitiesController;
 use App\Http\Controllers\Api\BrebisController;
+use App\Http\Controllers\Api\Department_Member_Controller;
+use App\Http\Controllers\Api\DepartmentController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\Goals_sunday_Service_Controller;
@@ -57,6 +59,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/utilisateurs/{utilisateur}/photo', [UtilisateurController::class, 'uploadPhoto'])
         ->name('utilisateurs.photo');
 
+    // Départements de l'église (admin)
+    Route::apiResource('departments', DepartmentController::class);
+
+    // Membres des départements (admin) : routes fixes avant apiResource
+    Route::get('/department-members/export/{format}', [Department_Member_Controller::class, 'exporter'])
+        ->whereIn('format', ['excel', 'pdf'])
+        ->name('department-members.export');
+
+    Route::get('/departments/{department}/disponibles', [Department_Member_Controller::class, 'disponibles'])
+        ->name('departments.disponibles');
+
+    Route::post('/departments/{department}/affecter/{utilisateur}', [Department_Member_Controller::class, 'affecter'])
+        ->name('departments.affecter');
+
+    Route::apiResource('department-members', Department_Member_Controller::class);
+
     // Brebis du berger connecté (son tableau de bord)
     Route::get('/mes-brebis', [BrebisController::class, 'mesBrebis'])->name('brebis.mes');
 
@@ -77,9 +95,10 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('brebis.whatsapp');
 
     // Gestion des cultes du dimanche
+    Route::get('sunday-goals/bergers-count', [Goals_sunday_Service_Controller::class, 'bergersCount']);
     Route::apiResource('sunday-services', Sunday_Service_Controller::class)
         ->parameters(['sunday-services' => 'sunday_service']);
-    
+
     Route::get('sunday-goals/mine', [Goals_sunday_Service_Controller::class, 'mine']);
     // Objectifs de présence par culte (admin)
     Route::prefix('sunday-goals/{goal_sunday_service}')->group(function () {

@@ -292,6 +292,18 @@ class Goals_sunday_Service_Controller extends Controller
         ]);
     }
 
+        /**
+     * Nombre de bergers actifs, pour l'estimation. GET /api/sunday-goals/bergers-count
+     */
+    public function bergersCount(Request $request): JsonResponse
+    {
+        $this->verifierAdmin($request);
+
+        return response()->json([
+            'total' => Utilisateur::where('role', 'berger')->where('status', 'actif')->count(),
+        ]);
+    }
+
     private function verifierAdmin(Request $request): void
     {
         abort_unless($request->user()?->isAdmin(), 403, 'Accès réservé à l\'administrateur.');

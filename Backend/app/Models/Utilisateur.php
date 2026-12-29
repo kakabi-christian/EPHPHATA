@@ -76,6 +76,18 @@ class Utilisateur extends Authenticatable
         return $this->hasOne(Feedback::class, 'utilisateur_id');
     }
 
+    // Départements dont cet utilisateur est responsable
+    public function departments(): HasMany
+    {
+        return $this->hasMany(Department::class, 'responsable_id');
+    }
+
+    // Départements dont cet utilisateur est membre
+    public function departmentMemberships(): HasMany
+    {
+        return $this->hasMany(Department_Member::class, 'utilisateur_id');
+    }
+
     // Notifications reçues (remplace la relation fournie par Notifiable)
     public function notifications(): HasMany
     {
