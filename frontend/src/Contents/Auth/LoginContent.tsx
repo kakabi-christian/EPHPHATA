@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { authService } from "../../Services/AuthService";
 // @ts-ignore
 import "../../Styles/LoginContent.css";
-
+import logo from "../../assets/Logo-app.png"
 const OR = "#D4A853";
 const BLEU = "#172554";
 type P = [number, number, number];

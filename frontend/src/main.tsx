@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 //@ts-ignore
 import './index.css';
-import './app.css';
+import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 import App from './App.tsx';
