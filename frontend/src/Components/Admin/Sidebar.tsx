@@ -1,4 +1,3 @@
-// src/components/Sidebar.tsx
 
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -17,6 +16,8 @@ import {
   MdExpandMore,
   MdPublic,
   MdTrackChanges,
+  MdAccountTree,
+  MdFeedback,
 } from "react-icons/md";
 import { GiSheep } from "react-icons/gi";
 import { authService } from "../../Services/AuthService";
@@ -31,7 +32,7 @@ const iconStyle: React.CSSProperties = {
   display: "block",
 };
 
-/* Menus et sous-menus */
+/* MENUS ET SOUS-MENUS */
 const MENUS = [
   {
     titre: "Gestion des personnes",
@@ -44,6 +45,22 @@ const MENUS = [
         to: "/admin/ranking-berger",
         label: "Classement des bergers",
         icone: MdBarChart,
+      },
+    ],
+  },
+  {
+    titre: "Gestion des départements",
+    icone: MdAccountTree,
+    liens: [
+      {
+        to: "/admin/departments",
+        label: "Départements",
+        icone: MdAccountTree,
+      },
+      {
+        to: "/admin/departments-members",
+        label: "Membres des départements",
+        icone: MdPeople,
       },
     ],
   },
@@ -73,7 +90,9 @@ const MENUS = [
   {
     titre: "Suivi et statistiques",
     icone: MdBarChart,
-    liens: [{ to: "/admin/stats", label: "Statistiques", icone: MdBarChart }],
+    liens: [
+      { to: "/admin/stats", label: "Statistiques", icone: MdBarChart },
+    ],
   },
   {
     titre: "Communication",
@@ -83,6 +102,11 @@ const MENUS = [
         to: "/admin/notifications",
         label: "Notifications",
         icone: MdNotifications,
+      },
+      {
+        to: "/admin/feedbacks",
+        label: "Retours",
+        icone: MdFeedback,
       },
     ],
   },
@@ -100,7 +124,10 @@ interface SidebarProps {
   setIsCollapsed: (collapsed: boolean) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
+const Sidebar: React.FC<SidebarProps> = ({
+  isCollapsed,
+  setIsCollapsed,
+}) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -109,7 +136,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
 
   // Ouvre automatiquement le sous-menu correspondant à la page active
   useEffect(() => {
-    const actif = MENUS.find((m) => m.liens.some((l) => l.to === pathname));
+    const actif = MENUS.find((m) =>
+      m.liens.some((l) => l.to === pathname)
+    );
 
     if (actif) {
       setOuverts((o) => ({
@@ -143,11 +172,16 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
       <NavLink
         to={to}
         end
-        className={({ isActive }) => `lien-menu ${isActive ? "actif" : ""}`}
+        className={({ isActive }) =>
+          `lien-menu ${isActive ? "actif" : ""}`
+        }
         title={isCollapsed ? label : undefined}
         aria-label={label}
       >
-        <Icone size={isCollapsed ? 22 : 19} style={iconStyle} />
+        <Icone
+          size={isCollapsed ? 22 : 19}
+          style={iconStyle}
+        />
 
         {!isCollapsed && <span>{label}</span>}
       </NavLink>
@@ -162,7 +196,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           box-sizing: border-box;
         }
 
-        /* Zone défilante */
+        /* ZONE DÉFILANTE */
         .zone-defilante {
           flex: 1;
           min-height: 0;
@@ -175,16 +209,32 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           scrollbar-color: ${OR} rgba(255,255,255,0.08);
         }
 
+        /* BARRE DE DÉFILEMENT EN MODE RÉDUIT */
         .sidebar-container.collapsed .zone-defilante {
-          scrollbar-width: none;
-          padding: 0;
+          scrollbar-width: thin;
+          scrollbar-color: ${OR} rgba(255,255,255,0.08);
+          padding: 0 3px 0 0;
         }
 
-        .sidebar-container.collapsed .zone-defilante::-webkit-scrollbar {
-          display: none;
+        .zone-defilante::-webkit-scrollbar {
+          width: 5px;
         }
 
-        /* Liens principaux */
+        .zone-defilante::-webkit-scrollbar-track {
+          background: rgba(255,255,255,0.08);
+          border-radius: 10px;
+        }
+
+        .zone-defilante::-webkit-scrollbar-thumb {
+          background: ${OR};
+          border-radius: 10px;
+        }
+
+        .zone-defilante::-webkit-scrollbar-thumb:hover {
+          background: #e7bd70;
+        }
+
+        /* TITRES DES MENUS */
         .titre-menu {
           display: flex;
           align-items: center;
@@ -199,6 +249,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           font-size: 0.9rem;
           text-align: left;
           cursor: pointer;
+          transition: background 0.2s ease;
         }
 
         .titre-menu .fleche {
@@ -210,7 +261,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           transform: rotate(180deg);
         }
 
-        /* Sous-menus animés */
+        /* SOUS-MENUS */
         .sous-menu {
           display: grid;
           grid-template-rows: 0fr;
@@ -234,7 +285,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           border-left: 1px solid ${OR}66;
         }
 
-        /* Liens */
+        /* LIENS */
         .lien-menu {
           display: flex;
           align-items: center;
@@ -287,13 +338,22 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
         {/* EN-TÊTE */}
         <div
           className={`d-flex align-items-center mt-2 ${
-            isCollapsed ? "justify-content-center" : "justify-content-between"
+            isCollapsed
+              ? "justify-content-center"
+              : "justify-content-between"
           }`}
         >
           {!isCollapsed && (
             <div className="d-flex align-items-center">
-              <MdDashboard size={32} style={iconStyle} className="me-2" />
-              <span className="fs-4 fw-bold text-white">Admin</span>
+              <MdDashboard
+                size={32}
+                style={iconStyle}
+                className="me-2"
+              />
+
+              <span className="fs-4 fw-bold text-white">
+                Admin
+              </span>
             </div>
           )}
 
@@ -315,14 +375,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
 
         {/* NAVIGATION */}
         <ul className="zone-defilante">
-          {/* ACCUEIL : LIEN PRINCIPAL INDÉPENDANT */}
-          <li className="mb-2">
-            {renderLink({
-              to: "/admin/home",
-              label: "Accueil",
-              icone: MdDashboard,
-            })}
-          </li>
+          {/* ACCUEIL */}
+          {renderLink({
+            to: "/admin/home",
+            label: "Accueil",
+            icone: MdDashboard,
+          })}
 
           {/* AUTRES MENUS */}
           {isCollapsed
@@ -344,11 +402,17 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
 
                     <span>{titre}</span>
 
-                    <MdExpandMore size={20} className="fleche" color={OR} />
+                    <MdExpandMore
+                      size={20}
+                      className="fleche"
+                      color={OR}
+                    />
                   </button>
 
                   <div
-                    className={`sous-menu ${ouverts[titre] ? "ouvert" : ""}`}
+                    className={`sous-menu ${
+                      ouverts[titre] ? "ouvert" : ""
+                    }`}
                   >
                     <ul>{liens.map(renderLink)}</ul>
                   </div>
@@ -363,7 +427,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
           type="button"
           onClick={() => setShowLogoutModal(true)}
           className={`btn w-100 d-flex align-items-center gap-2 p-3 ${
-            isCollapsed ? "justify-content-center" : "justify-content-start"
+            isCollapsed
+              ? "justify-content-center"
+              : "justify-content-start"
           }`}
           style={{
             borderRadius: "12px",
@@ -375,7 +441,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
         >
           <MdLogout size={22} style={iconStyle} />
 
-          {!isCollapsed && <span className="fw-bold">Déconnexion</span>}
+          {!isCollapsed && (
+            <span className="fw-bold">Déconnexion</span>
+          )}
         </button>
       </div>
 
@@ -407,7 +475,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
                   <MdLogout size={50} style={iconStyle} />
                 </div>
 
-                <h5 className="fw-bold mb-3" style={{ color: BLEU_NUIT }}>
+                <h5
+                  className="fw-bold mb-3"
+                  style={{ color: BLEU_NUIT }}
+                >
                   Déconnexion
                 </h5>
 

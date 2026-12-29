@@ -45,6 +45,7 @@ const texteErreur = (error: any, secours: string): string => {
 
 export default function Goal_Sunday_Service_Admin_Page() {
   const [cultes, setCultes] = useState<GoalSundayCulte[]>([]);
+  const [nbBergers, setNbBergers] = useState<number | null>(null);
   const [saisie, setSaisie] = useState<Saisie>(SAISIE_VIDE);
   const [edition, setEdition] = useState<Saisie>(SAISIE_VIDE);
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
@@ -68,6 +69,12 @@ export default function Goal_Sunday_Service_Admin_Page() {
     goalSundayService.getCultes()
       .then(setCultes)
       .catch((e) => setMessage({ type: 'danger', text: texteErreur(e, 'Impossible de charger les cultes.') }));
+  }, []);
+
+  useEffect(() => {
+    goalSundayService.getBergersCount()
+      .then(setNbBergers)
+      .catch(() => setNbBergers(null));
   }, []);
 
   const charger = useCallback(async () => {
@@ -176,6 +183,19 @@ export default function Goal_Sunday_Service_Admin_Page() {
       <input id={`${p}-cible`} type="number" min={1} max={100000} required placeholder="200"
              className="form-control obj-champ obj-cible" value={v.target_count}
              onChange={(e) => changer({ ...v, target_count: e.target.value })} />
+      {nbBergers !== null && Number(v.target_count) > 0 && (
+        <div className="mt-2 p-3 small" role="status"
+             style={{ background: 'var(--eph-violet-royal-soft)', color: 'var(--eph-bleu-nuit)',
+                      borderLeft: '4px solid var(--eph-or-doux)', borderRadius: 'var(--eph-radius-sm)' }}>
+          {nbBergers === 0 ? 'Aucun berger actif pour le moment.' : (
+            <>
+              <strong>{nbBergers} berger(s)</strong> actif(s), soit{' '}
+              <strong>{Math.ceil(Number(v.target_count) / nbBergers)} personne(s) par berger</strong>
+              {' '}({Math.ceil(Number(v.target_count) / nbBergers) * nbBergers} au total).
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 

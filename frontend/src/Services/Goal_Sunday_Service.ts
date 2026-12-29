@@ -89,6 +89,12 @@ export const goalSundayService = {
     window.URL.revokeObjectURL(url);
   },
 
+    // Nombre de bergers actifs : GET /api/sunday-goals/bergers-count
+  async getBergersCount(): Promise<number> {
+    const response = await api.get<{ total: number }>('/sunday-goals/bergers-count');
+    return response.data.total;
+  },
+
   // Mes objectifs (berger connecté) : GET /api/sunday-goals/mine
   async getMine(): Promise<MonObjectif[]> {
     const response = await api.get<{ data: MonObjectif[] }>('/sunday-goals/mine');

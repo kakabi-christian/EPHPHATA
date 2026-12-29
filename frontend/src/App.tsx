@@ -20,6 +20,9 @@ import SheepGlobalAdminPage from './Pages/Admin/SheepGlobalAdminPage';
 import Home_Admin_Page from './Pages/Admin/Home_Admin_Page';
 import Home_Berger_Page from './Pages/Berger/Home_Berger_Page';
 import Ranking_Berger_Admin_Page from './Pages/Admin/Ranking_Berger_Admin_Page';
+import Department_Admin_Page from './Pages/Admin/Department_Admin_Page';
+import Department_Member_Admin_Page from './Pages/Admin/Department_Member_Admin_Page';
+import Feedback_Admin_Page from './Pages/Admin/Feedback_Admin_Page';
 function Protege({ role, children }: { role: 'admin' | 'berger'; children: React.ReactElement }) {
   const user = authService.getStoredUser();
   if (!authService.isAuthenticated() || !user) return <Navigate to="/" replace />;
@@ -52,7 +55,11 @@ function App() {
             <Route path="sheep-global" element={<SheepGlobalAdminPage />} />
             <Route path="goal-sunday" element={<Goal_Sunday_Service_Admin_Page />} />
             <Route path="home" element={<Home_Admin_Page />} />
+            <Route path="departments" element={<Department_Admin_Page />} />
             <Route path="ranking-berger" element={<Ranking_Berger_Admin_Page />} />
+            <Route path="departments-members" element={<Department_Member_Admin_Page />} />
+            <Route path="feedbacks" element={<Feedback_Admin_Page />} />
+            
           </Route>
 
           {/* Routes Berger */}

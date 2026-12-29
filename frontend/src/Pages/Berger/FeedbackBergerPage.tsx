@@ -28,27 +28,11 @@ export default function FeedbackBergerPage() {
   const [note, setNote] = useState(0);
   const [survol, setSurvol] = useState(0);
   const [commentaire, setCommentaire] = useState('');
-  const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState<{ type: string; text: string } | null>(null);
 
   useEffect(() => {
     AOS.init({ duration: 700, once: true });
-  }, []);
-
-  useEffect(() => {
-    AOS.refreshHard();
-  }, [chargement]);
-
-  /* Reprend l'avis déjà donné, s'il existe */
-  useEffect(() => {
-    feedbackService.getMine()
-      .then((mien) => {
-        setNote(mien?.rating ?? 0);
-        setCommentaire(mien?.comment ?? '');
-      })
-      .catch((error) => setMessage({ type: 'danger', text: texteErreur(error, 'Impossible de charger votre avis.') }))
-      .finally(() => setChargement(false));
   }, []);
 
   const envoyer = async (e: React.FormEvent) => {
@@ -61,6 +45,9 @@ export default function FeedbackBergerPage() {
     setMessage(null);
     try {
       await feedbackService.save({ rating: note, comment: commentaire.trim() || null });
+      setNote(0);
+      setSurvol(0);
+      setCommentaire('');
       setMessage({ type: 'success', text: 'Merci pour votre avis, que Dieu vous bénisse !' });
     } catch (error) {
       setMessage({ type: 'danger', text: texteErreur(error, 'Envoi impossible.') });
@@ -157,60 +144,56 @@ export default function FeedbackBergerPage() {
         </p>
       </div>
 
-      {chargement ? (
-        <div className="text-center py-5"><span className="spinner-border" /></div>
-      ) : (
-        <div data-aos="fade-up">
-          <form className="fb-carte" onSubmit={envoyer}>
-            <div className="fb-medaillon"><Visage size={52} /></div>
+      <div data-aos="fade-up">
+        <form className="fb-carte" onSubmit={envoyer}>
+          <div className="fb-medaillon"><Visage size={52} /></div>
 
-            <div className="text-center mb-4">
-              <div className="fb-etoiles mb-2" onMouseLeave={() => setSurvol(0)}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <span key={n} data-aos="zoom-in" data-aos-delay={n * 100}>
-                    <button
-                      type="button"
-                      aria-pressed={note === n}
-                      aria-label={`${n} sur 5 : ${RATING_LABELS[n]}`}
-                      onMouseEnter={() => setSurvol(n)}
-                      onClick={() => { setNote(n); setMessage(null); }}
-                    >
-                      {n <= affichee ? <MdStar size={48} /> : <MdStarBorder size={48} />}
-                    </button>
-                  </span>
-                ))}
-              </div>
-              <span className="fb-mention">{RATING_LABELS[affichee] ?? 'Touchez une étoile'}</span>
+          <div className="text-center mb-4">
+            <div className="fb-etoiles mb-2" onMouseLeave={() => setSurvol(0)}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <span key={n} data-aos="zoom-in" data-aos-delay={n * 100}>
+                  <button
+                    type="button"
+                    aria-pressed={note === n}
+                    aria-label={`${n} sur 5 : ${RATING_LABELS[n]}`}
+                    onMouseEnter={() => setSurvol(n)}
+                    onClick={() => { setNote(n); setMessage(null); }}
+                  >
+                    {n <= affichee ? <MdStar size={48} /> : <MdStarBorder size={48} />}
+                  </button>
+                </span>
+              ))}
             </div>
+            <span className="fb-mention">{RATING_LABELS[affichee] ?? 'Touchez une étoile'}</span>
+          </div>
 
-            <label htmlFor="commentaire" className="form-label fw-bold" style={{ color: 'var(--eph-bleu-nuit)' }}>
-              Un mot à nous dire ? (facultatif)
-            </label>
-            <textarea
-              id="commentaire"
-              className="form-control fb-zone"
-              rows={5}
-              maxLength={1000}
-              placeholder="Ce qui vous aide, ce qui vous gêne, ce que vous aimeriez voir"
-              value={commentaire}
-              onChange={(e) => setCommentaire(e.target.value)}
-            />
-            <div className="small text-end mt-1 mb-3" style={{ color: 'var(--eph-text-muted)' }}>
-              {commentaire.length} / 1000
+          <label htmlFor="commentaire" className="form-label fw-bold" style={{ color: 'var(--eph-bleu-nuit)' }}>
+            Un mot à nous dire ? (facultatif)
+          </label>
+          <textarea
+            id="commentaire"
+            className="form-control fb-zone"
+            rows={5}
+            maxLength={1000}
+            placeholder="Ce qui vous aide, ce qui vous gêne, ce que vous aimeriez voir"
+            value={commentaire}
+            onChange={(e) => setCommentaire(e.target.value)}
+          />
+          <div className="small text-end mt-1 mb-3" style={{ color: 'var(--eph-text-muted)' }}>
+            {commentaire.length} / 1000
+          </div>
+
+          {message && (
+            <div role="alert" className={`alert alert-${message.type} text-center`}>
+              {message.text}
             </div>
+          )}
 
-            {message && (
-              <div role="alert" className={`alert alert-${message.type} text-center`}>
-                {message.text}
-              </div>
-            )}
-
-            <button type="submit" className="eph-btn-primary w-100 justify-content-center py-2" disabled={envoi}>
-              {envoi ? <span className="spinner-border spinner-border-sm" /> : <><MdSend /> Envoyer</>}
-            </button>
-          </form>
-        </div>
-      )}
+          <button type="submit" className="eph-btn-primary w-100 justify-content-center py-2" disabled={envoi}>
+            {envoi ? <span className="spinner-border spinner-border-sm" /> : <><MdSend /> Envoyer</>}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
