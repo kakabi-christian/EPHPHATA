@@ -13,13 +13,13 @@ class UtilisateurSeeder extends Seeder
     public function run(): void
     {
         Utilisateur::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'magalie@gmail.com')],
+            ['email' => env('ADMIN_EMAIL', 'natchiakakou@yahoo.com')],
             [
-                'nom' => env('ADMIN_NOM', 'Oyenie'),
-                'prenom' => env('ADMIN_PRENOM', 'Magalie'),
-                'numero' => env('ADMIN_NUMERO', '+33 658788448'),
+                'nom' => env('ADMIN_NOM', 'Natchia'),
+                'prenom' => env('ADMIN_PRENOM', 'Hobanel'),
+                'numero' => env('ADMIN_NUMERO', '+33782517303'),
                 // Le cast 'hashed' sur Utilisateur hash automatiquement le mot de passe
-                'password' => env('ADMIN_PASSWORD', 'password'),
+                'password' => env('ADMIN_PASSWORD', 'Davy1234#'),
                 'role' => 'admin',
                 'status' => 'actif',
             ]
