@@ -12,6 +12,19 @@ class Availabilitie extends Model
 
     protected $table = 'availabilities';
 
+    // Mêmes valeurs que l'enum de la migration
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_PRESENT = 'present';
+    public const STATUS_ABSENT = 'absent';
+    public const STATUS_UNCERTAIN = 'uncertain';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_PRESENT,
+        self::STATUS_ABSENT,
+        self::STATUS_UNCERTAIN,
+    ];
+
     protected $fillable = [
         'brebis_id',
         'sunday_service_id',
@@ -20,19 +33,24 @@ class Availabilitie extends Model
         'updated_by',
     ];
 
+    // Statut par défaut d'une nouvelle réponse
+    protected $attributes = [
+        'status' => self::STATUS_PENDING,
+    ];
+
     // La brebis concernée
     public function brebis(): BelongsTo
     {
         return $this->belongsTo(Brebis::class, 'brebis_id');
     }
 
-    // Le culte du dimanche concerné
+    // Le culte concerné
     public function sundayService(): BelongsTo
     {
         return $this->belongsTo(Sunday_service::class, 'sunday_service_id');
     }
 
-    // L'utilisateur (berger ou admin) qui a enregistré/modifié la réponse
+    // L'utilisateur (berger ou admin) qui a enregistré ou modifié la réponse
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(Utilisateur::class, 'updated_by');

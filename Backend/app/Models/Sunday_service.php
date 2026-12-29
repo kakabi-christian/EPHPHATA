@@ -40,4 +40,10 @@ class Sunday_service extends Model
     {
         return $this->hasMany(Whatsapp_message::class, 'sunday_service_id');
     }
+
+    // Comptages de l'effectif à différentes heures
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Service_attendance::class, 'sunday_service_id')->orderBy('counted_at');
+    }
 }

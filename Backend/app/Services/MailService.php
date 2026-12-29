@@ -7,6 +7,7 @@ use App\Mail\ResetPasswordMail;
 use App\Models\Utilisateur;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Log;
+use App\Mail\ForgotPasswordMail;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -38,6 +39,21 @@ class MailService
         $mailable = new ResetPasswordMail($utilisateur, $resetUrl, $expiresInMinutes);
 
         return $this->send($utilisateur->email, $mailable, 'password_reset', [
+            'utilisateur_id' => $utilisateur->id,
+        ]);
+    }
+
+     /**
+     * Envoie le code OTP pour le mot de passe oublié.
+     */
+    public function sendPasswordOtp(
+        Utilisateur $utilisateur,
+        string $code,
+        int $expiresInMinutes = 10
+    ): bool {
+        $mailable = new ForgotPasswordMail($utilisateur, $code, $expiresInMinutes);
+
+        return $this->send($utilisateur->email, $mailable, 'password_otp', [
             'utilisateur_id' => $utilisateur->id,
         ]);
     }
