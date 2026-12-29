@@ -12,7 +12,8 @@ import * as THREE from "three";
 import { authService } from "../../Services/AuthService";
 // @ts-ignore
 import "../../Styles/LoginContent.css";
-import logo from "../../assets/Logo-app.png"
+import logo from "../../assets/Logo-app.png";
+
 const OR = "#D4A853";
 const BLEU = "#172554";
 type P = [number, number, number];
@@ -196,8 +197,8 @@ function Fidele({ position, echelle, sens, robe, delai, foulard }: {
     const t = calme() ? 99 : clock.getElapsedTime();
     const u = t - delai;
     const marche = THREE.MathUtils.clamp(u / 5, 0, 1);
-    const a = lisse(u, 5, 6); // premier genou
-    const k = lisse(u, 6.3, 7.5); // second genou et prière
+    const a = lisse(u, 5, 6);
+    const k = lisse(u, 6.3, 7.5);
     const pas = marche * Math.PI * 7;
     const force = 1 - lisse(marche, 0.85, 1);
     racine.current.position.x = position[0] - sens * (1 - marche) * echelle * 4;
@@ -304,7 +305,6 @@ function LumiereCanvas() {
       const t = ms / 1000;
       const long = Math.hypot(w, h);
 
-      // rayons qui descendent du haut
       for (let i = 0; i < 9; i++) {
         const angle = Math.PI / 2 + (i - 4) * 0.17 + Math.sin(t * 0.2 + i) * 0.03;
         const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -318,7 +318,6 @@ function LumiereCanvas() {
         ctx.fill();
       }
 
-      // lueur au sol
       const sol = ctx.createLinearGradient(0, h * 0.75, 0, h);
       sol.addColorStop(0, "rgba(212,168,83,0)");
       sol.addColorStop(1, "rgba(212,168,83,0.28)");
@@ -380,6 +379,9 @@ const STYLE = `
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap");
 .lg-page {
   background: linear-gradient(180deg, #0B1438 0%, #172554 35%, #5B3F6E 65%, #C9785A 85%, #F2C572 100%) !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
 }
 .lg-carte {
   background: rgba(13, 22, 58, 0.72) !important;
@@ -405,6 +407,46 @@ const STYLE = `
   background: linear-gradient(180deg, #F2D48F, #D4A853) !important;
   color: #172554 !important;
 }
+
+/* Logo intégré au ciel d'aube (sans bandeau blanc qui casse la scène) */
+.lg-entete {
+  position: relative;
+  z-index: 2;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 16px 14px;
+  margin-bottom: 14px;
+  background: linear-gradient(180deg, rgba(11, 20, 56, 0.72) 0%, rgba(11, 20, 56, 0) 100%);
+  border-bottom: none;
+  box-shadow: none;
+}
+.lg-logo-cadre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(247, 235, 208, 0.92) 0%, rgba(247, 235, 208, 0.82) 68%, rgba(247, 235, 208, 0) 100%);
+  border: 1px solid rgba(212, 168, 83, 0.45);
+  box-shadow: 0 10px 30px rgba(5, 10, 30, 0.35), 0 0 28px rgba(212, 168, 83, 0.22);
+}
+.lg-logo {
+  display: block;
+  height: clamp(68px, 11vh, 104px);
+  width: auto;
+  max-width: min(86vw, 460px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(23, 37, 84, 0.2));
+  animation: lg-flotter 3.5s ease-in-out infinite;
+}
+@keyframes lg-flotter {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .lg-logo { animation: none; } }
+
 @media (max-width: 599px) { .lg-page { padding-bottom: 120px; } }
 `;
 
@@ -467,13 +509,13 @@ export default function LoginContent() {
         </Canvas>
       </div>
 
-      <div className="lg-carte" data-aos="fade-up">
-        <div className="lg-embleme" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-            <path d="M10.5 2h3v5.5H19v3h-5.5V22h-3V10.5H5v-3h5.5z" />
-          </svg>
+      <header className="lg-entete">
+        <div className="lg-logo-cadre">
+          <img src={logo} alt="Logo Éphphata" className="lg-logo" />
         </div>
+      </header>
 
+      <div className="lg-carte" data-aos="fade-up">
         <h1 className="lg-titre">EPHPHATA</h1>
         <p className="lg-sous-titre">Église de Limoges</p>
         <p className="lg-texte">Bon retour ! Connectez-vous à votre espace.</p>

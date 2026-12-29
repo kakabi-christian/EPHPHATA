@@ -16,6 +16,7 @@ import { authService } from "../../Services/AuthService";
 import "../../App.css";
 // @ts-ignore - the project CSS import declarations may not include this stylesheet
 import "../../Styles/LoginContent.css"; // même style que la page de connexion
+import logo from "../../assets/Logo-app.png";
 
 type Etape = "email" | "code" | "password" | "fini";
 type P = [number, number, number];
@@ -258,6 +259,7 @@ const STYLE = `
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap");
 .lg-page {
   position: relative; overflow-x: hidden; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
   background: linear-gradient(180deg, #0B1438 0%, #172554 35%, #5B3F6E 65%, #C9785A 85%, #F2C572 100%) !important;
 }
 .fp-scene { position: absolute; inset: 0; pointer-events: none; }
@@ -286,6 +288,43 @@ const STYLE = `
   background: linear-gradient(180deg, #F2D48F, #D4A853) !important;
   color: #172554 !important;
 }
+
+/* Logo intégré au ciel d'aube (sans bandeau blanc) */
+.fp-entete {
+  position: relative;
+  z-index: 2;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 16px 14px;
+  margin-bottom: 14px;
+  background: linear-gradient(180deg, rgba(11, 20, 56, 0.72) 0%, rgba(11, 20, 56, 0) 100%);
+}
+.fp-logo-cadre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(247, 235, 208, 0.92) 0%, rgba(247, 235, 208, 0.82) 68%, rgba(247, 235, 208, 0) 100%);
+  border: 1px solid rgba(212, 168, 83, 0.45);
+  box-shadow: 0 10px 30px rgba(5, 10, 30, 0.35), 0 0 28px rgba(212, 168, 83, 0.22);
+}
+.fp-logo {
+  display: block;
+  height: clamp(64px, 10vh, 96px);
+  width: auto;
+  max-width: min(86vw, 440px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(23, 37, 84, 0.2));
+  animation: fp-flotter 3.5s ease-in-out infinite;
+}
+@keyframes fp-flotter {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .fp-logo { animation: none; } }
 
 /* Étapes */
 .fp-etapes { display: flex; align-items: center; justify-content: center; margin: 6px 0 14px; }
@@ -446,6 +485,12 @@ export default function ForgotPasswordContent() {
           <Scene etape={etape} />
         </Canvas>
       </div>
+
+      <header className="fp-entete">
+        <div className="fp-logo-cadre">
+          <img src={logo} alt="Logo Éphphata" className="fp-logo" />
+        </div>
+      </header>
 
       <div className="lg-carte" data-aos="zoom-in-up">
         <div key={essai} className={essai ? "fp-secoue" : ""}>
