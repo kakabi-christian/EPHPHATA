@@ -13,13 +13,10 @@ import type { Utilisateur } from '../../Models/Utilisateur';
 //@ts-ignore
 import '../../App.css';
 import { photoSrc } from '../../Services/UtilisateurService';
-// ─── Props ────────────────────────────────────────────────────────────────────
 
 interface TopBarAdminProps {
     onMenuClick?: () => void;
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
     const navigate = useNavigate();
@@ -29,16 +26,13 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
     const [photoEnErreur, setPhotoEnErreur] = useState('');
     const profileRef = useRef<HTMLDivElement>(null);
 
-    // 👤 Récupération dynamique de l'utilisateur
     useEffect(() => {
         const lire = () => setUser(authService.getStoredUser());
         lire();
-        // Mise à jour immédiate quand la photo change sur la page Profil
         window.addEventListener('eph:user-updated', lire);
         return () => window.removeEventListener('eph:user-updated', lire);
     }, []);
 
-    // 🖱️ Fermer le menu si clic extérieur
     useEffect(() => {
         const closeMenu = (e: MouseEvent) => {
             if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
@@ -62,13 +56,11 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
 
     const fullName = [user?.prenom, user?.nom].filter(Boolean).join(' ');
     const userInitial = (fullName || user?.email || 'A').charAt(0).toUpperCase();
-
-    // Photo si elle existe et se charge, sinon l'initiale
     const photo = photoSrc(user?.photo);
 
     return (
         <header className="topbar-admin">
-            {/* ── GAUCHE : Hamburger (mobile) ── */}
+            {/* GAUCHE : Hamburger (mobile) */}
             <div className="topbar-left">
                 {onMenuClick && (
                     <button
@@ -82,10 +74,8 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                 )}
             </div>
 
-            {/* ── DROITE : Actions ── */}
+            {/* DROITE : Actions */}
             <div className="topbar-actions">
-
-                {/* Theme Switcher */}
                 <button
                     type="button"
                     className="icon-btn"
@@ -98,7 +88,6 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     }
                 </button>
 
-                {/* Profil Dropdown */}
                 <div className="position-relative" ref={profileRef}>
                     <button
                         type="button"
@@ -147,13 +136,12 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
             </div>
 
             <style>{`
-                /* Header */
                 .topbar-admin {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
                     height: 70px;
-                    padding: 0 1.25rem;
+                    padding: 0 1rem;
                     position: sticky;
                     top: 0;
                     z-index: 999;
@@ -165,13 +153,11 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     .topbar-admin { padding: 0 2rem; }
                 }
 
-                /* Left */
                 .topbar-left {
                     display: flex;
                     align-items: center;
                 }
 
-                /* Actions */
                 .topbar-actions {
                     display: flex;
                     align-items: center;
@@ -182,7 +168,6 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     .topbar-actions { gap: 1rem; }
                 }
 
-                /* Boutons à icône */
                 .hamburger-btn,
                 .icon-btn {
                     display: flex;
@@ -190,7 +175,7 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     justify-content: center;
                     background: none;
                     border: none;
-                    padding: 0.4rem;
+                    padding: 0.45rem;
                     border-radius: var(--eph-radius-sm);
                     color: var(--eph-blanc-casse);
                     cursor: pointer;
@@ -199,12 +184,11 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                 .hamburger-btn:hover,
                 .icon-btn:hover { background: var(--eph-bleu-nuit-hover); }
 
-                /* Hamburger : visible sur mobile seulement */
-                @media (min-width: 769px) {
+                /* Aligné avec le breakpoint lg de la Sidebar (992px) */
+                @media (min-width: 992px) {
                     .hamburger-btn { display: none; }
                 }
 
-                /* Profil */
                 .profile-trigger {
                     display: flex;
                     align-items: center;
@@ -219,7 +203,6 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                 }
                 .profile-trigger:hover { background: var(--eph-bleu-nuit-hover); }
 
-                /* Avatar */
                 .avatar {
                     width: 38px;
                     height: 38px;
@@ -236,11 +219,9 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     font-size: 0.95rem;
                 }
 
-                /* Flèche */
                 .arrow-icon { transition: transform 0.3s ease; }
                 .arrow-icon.rotated { transform: rotate(180deg); }
 
-                /* Menu déroulant */
                 .profile-dropdown {
                     position: absolute;
                     right: 0;
@@ -262,7 +243,6 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     to   { opacity: 1; transform: translateY(0); }
                 }
 
-                /* Infos du profil */
                 .profile-info {
                     display: flex;
                     flex-direction: column;
@@ -280,7 +260,6 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                     white-space: nowrap;
                 }
 
-                /* Éléments du menu */
                 .drop-item {
                     display: flex;
                     align-items: center;
@@ -300,7 +279,6 @@ const TopBarAdmin: React.FC<TopBarAdminProps> = ({ onMenuClick }) => {
                 .drop-item.danger { color: #B91C1C; font-weight: 600; }
                 .drop-item.danger:hover { background: #B91C1C; color: var(--eph-surface); }
 
-                /* Séparateur */
                 .drop-divider {
                     margin: 0.4rem 0;
                     border: 0;

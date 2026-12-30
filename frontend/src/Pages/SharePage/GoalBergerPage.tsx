@@ -36,7 +36,6 @@ const lireDate = (v: string) => {
 const afficher = (v: string) =>
   lireDate(v).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-/* Date de fin calculée selon la durée choisie */
 const finPour = (debut: string, periode: GoalPeriod, actuelle: string) => {
   if (!debut || periode === 'custom') return actuelle;
   const d = lireDate(debut);
@@ -142,7 +141,6 @@ export default function GoalBergerPage() {
     });
   };
 
-  /* Exécute une action, affiche le résultat puis recharge la liste */
   const executer = async (action: () => Promise<{ type: string; text: string }>) => {
     setEnvoi(true);
     setErreur('');
@@ -204,36 +202,44 @@ export default function GoalBergerPage() {
   );
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '100%' }}>
       <style>{`
-        .ob-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 24px; color: var(--eph-surface);
+        .ob-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 20px; color: var(--eph-surface);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); border-radius: var(--eph-radius-lg); }
-        .ob-anneau { width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
-        .ob-anneau span { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
-          background: var(--eph-bleu-nuit); color: var(--eph-surface); font-size: 1.8rem; font-weight: 800; }
-        .ob-onglet { width: 100%; padding: 12px; background: var(--eph-surface); border: 2px solid var(--eph-border);
-          border-radius: var(--eph-radius-lg); color: var(--eph-bleu-nuit); }
+        @media (min-width: 768px) { .ob-hero { gap: 24px; padding: 24px; } }
+        .ob-anneau { width: 116px; height: 116px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; margin: 0 auto; }
+        .ob-anneau span { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center;
+          background: var(--eph-bleu-nuit); color: var(--eph-surface); font-size: 1.45rem; font-weight: 800; }
+        @media (min-width: 768px) {
+          .ob-anneau { width: 140px; height: 140px; margin: 0; }
+          .ob-anneau span { width: 112px; height: 112px; font-size: 1.8rem; }
+        }
+        .ob-onglet { width: 100%; padding: 11px 12px; background: var(--eph-surface); border: 2px solid var(--eph-border);
+          border-radius: var(--eph-radius-lg); color: var(--eph-bleu-nuit); min-width: 0;
+          display: flex; align-items: center; gap: 6px; text-align: left; }
         .ob-onglet.actif { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
-        .ob-carte { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--eph-surface);
-          border: 1px solid var(--eph-border); border-left: 5px solid var(--eph-violet-royal); border-radius: var(--eph-radius-lg); }
+        .ob-carte { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 15px; background: var(--eph-surface);
+          border: 1px solid var(--eph-border); border-left: 5px solid var(--eph-violet-royal); border-radius: var(--eph-radius-lg); min-width: 0; }
+        @media (min-width: 768px) { .ob-carte { padding: 18px; } }
         .ob-carte.achieved { border-left-color: #15803D; }
         .ob-carte.not_achieved { border-left-color: #B91C1C; }
         .ob-carte.cancelled { border-left-color: var(--eph-border); }
         .ob-barre { height: 10px; border-radius: 999px; overflow: hidden; background: var(--eph-violet-royal-soft); }
         .ob-barre span { display: block; height: 100%; background: var(--eph-or-doux); }
-        .ob-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; color: var(--eph-bleu-nuit); }
+        .ob-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; color: var(--eph-bleu-nuit); }
         .ob-action { display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px; border: 0;
-          border-radius: var(--eph-radius-sm); background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
-        .ob-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto; background: rgba(23,37,84,.65); }
+          border-radius: var(--eph-radius-sm); background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); font-size: .88rem; }
+        .ob-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto; background: rgba(23,37,84,.65); }
+        .ob-fenetre { max-width: 500px; max-height: 92dvh; overflow-y: auto; margin: auto; width: 100%; }
       `}</style>
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
+      <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div className="min-w-0">
           <h1 className="fs-3 fw-bold mb-1" style={{ color: 'var(--eph-bleu-nuit)' }}>Mes objectifs</h1>
-          <p className="mb-0" style={{ color: 'var(--eph-text-muted)' }}>Fixez un cap pour votre troupeau et suivez sa croissance.</p>
+          <p className="mb-0 small" style={{ color: 'var(--eph-text-muted)' }}>Fixez un cap pour votre troupeau et suivez sa croissance.</p>
         </div>
-        <button type="button" className="eph-btn-primary" onClick={() => ouvrir({ type: 'creer' })}>
+        <button type="button" className="eph-btn-primary w-100 w-sm-auto justify-content-center" onClick={() => ouvrir({ type: 'creer' })}>
           <MdAdd size={20} /> Nouvel objectif
         </button>
       </div>
@@ -245,10 +251,10 @@ export default function GoalBergerPage() {
           <div className="ob-anneau" style={{ background: `conic-gradient(var(--eph-or-doux) ${principal.progress}%, rgba(255,255,255,.2) 0)` }}>
             <span>{principal.progress}%</span>
           </div>
-          <div>
+          <div className="min-w-0 flex-grow-1 text-center text-md-start">
             <div className="small" style={{ color: 'var(--eph-or-doux)' }}>Prochaine échéance : {echeance(principal)}</div>
-            <h2 className="fs-4 fw-bold my-1">{principal.title || 'Objectif sans titre'}</h2>
-            <p className="mb-0">
+            <h2 className="fs-4 fw-bold my-1 text-break">{principal.title || 'Objectif sans titre'}</h2>
+            <p className="mb-0 small">
               {principal.current_count} brebis sur {principal.target_count}.{' '}
               {principal.remaining > 0 ? `Il en reste ${principal.remaining} à accueillir.` : 'Le cap est atteint, pensez à vérifier.'}
             </p>
@@ -261,8 +267,8 @@ export default function GoalBergerPage() {
           <div className="col-6 col-lg-3" key={s}>
             <button type="button" aria-pressed={statut === s} className={`ob-onglet ${statut === s ? 'actif' : ''}`}
                     onClick={() => { setStatut(statut === s ? '' : s); setPage(1); }}>
-              <strong className="fs-4 me-2">{liste.filter((g) => g.status === s).length}</strong>
-              <span className="small">{GOAL_STATUS_LABELS[s]}</span>
+              <strong className="fs-4 flex-shrink-0">{liste.filter((g) => g.status === s).length}</strong>
+              <span className="small text-truncate">{GOAL_STATUS_LABELS[s]}</span>
             </button>
           </div>
         ))}
@@ -291,7 +297,7 @@ export default function GoalBergerPage() {
           </select>
         </div>
         <div className="col-12 col-lg-auto d-grid">
-          <button type="button" className="eph-btn-secondary"
+          <button type="button" className="eph-btn-secondary justify-content-center"
                   onClick={() => { setFiltres(FILTRES_VIDES); setStatut(''); setPage(1); }}>
             <MdRestartAlt /> Réinitialiser
           </button>
@@ -312,14 +318,14 @@ export default function GoalBergerPage() {
           {visibles.map((g) => (
             <div className="col-12 col-xl-6" key={g.id}>
               <article className={`ob-carte ${g.status}`}>
-                <div className="d-flex justify-content-between gap-2">
-                  <div>
+                <div className="d-flex justify-content-between align-items-start gap-2">
+                  <div className="min-w-0">
                     <h2 className="fs-5 fw-bold mb-1 text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{g.title || 'Objectif sans titre'}</h2>
                     <div className="small" style={{ color: 'var(--eph-text-muted)' }}>
                       {GOAL_PERIOD_LABELS[g.period]}, du {afficher(g.start_date)} au {afficher(g.end_date)}
                     </div>
                   </div>
-                  <span className="eph-badge-gold align-self-start text-nowrap">{GOAL_STATUS_LABELS[g.status]}</span>
+                  <span className="eph-badge-gold align-self-start text-nowrap flex-shrink-0">{GOAL_STATUS_LABELS[g.status]}</span>
                 </div>
                 <div className="ob-barre" role="progressbar" aria-valuenow={g.progress} aria-valuemin={0} aria-valuemax={100}>
                   <span style={{ width: `${g.progress}%` }} />
@@ -333,7 +339,7 @@ export default function GoalBergerPage() {
                 <div className="d-flex flex-wrap align-items-center gap-2 mt-auto">
                   {g.status === 'in_progress' && (
                     <>
-                      <span className="small fw-semibold me-auto">{echeance(g)}</span>
+                      <span className="small fw-semibold w-100 w-sm-auto me-sm-auto">{echeance(g)}</span>
                       <button type="button" className="eph-btn-primary py-1" disabled={envoi} onClick={() => verifier(g.id)}>
                         <MdFactCheck /> Vérifier
                       </button>
@@ -351,7 +357,7 @@ export default function GoalBergerPage() {
         </div>
       )}
 
-      <div className="d-flex justify-content-between align-items-center mt-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
         <button type="button" className="eph-btn-secondary" disabled={pageActuelle <= 1} onClick={() => setPage(pageActuelle - 1)}>
           <MdChevronLeft /> Précédent
         </button>
@@ -363,7 +369,7 @@ export default function GoalBergerPage() {
 
       {fenetre && createPortal(
         <div className="ob-fond" role="dialog" aria-modal="true">
-          <div className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 500 }}>
+          <div className="eph-card eph-card--gold-accent ob-fenetre">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0">
                 {{ creer: 'Nouvel objectif', modifier: "Modifier l'objectif", annuler: "Annuler l'objectif", supprimer: "Supprimer l'objectif" }[fenetre.type]}

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 //@ts-ignore
 import AOS from 'aos';
@@ -105,13 +104,14 @@ export default function NotificationBergerPage() {
       <style>{`
         .nb-page {
           width: 100%;
-          max-width: none;
+          max-width: 100%;
           margin: 0;
           padding: 0;
         }
 
         .nb-hero {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           gap: 14px;
           padding: 18px;
@@ -122,8 +122,8 @@ export default function NotificationBergerPage() {
         }
 
         .nb-cloche {
-          width: 54px;
-          height: 54px;
+          width: 52px;
+          height: 52px;
           flex-shrink: 0;
           display: grid;
           place-items: center;
@@ -134,6 +134,7 @@ export default function NotificationBergerPage() {
 
         .nb-carte {
           display: flex;
+          align-items: flex-start;
           gap: 12px;
           padding: 14px;
           margin-bottom: 8px;
@@ -142,6 +143,7 @@ export default function NotificationBergerPage() {
           border-left: 4px solid var(--eph-border);
           border-radius: var(--eph-radius-lg);
           width: 100%;
+          min-width: 0;
         }
 
         .nb-carte.nouveau {
@@ -150,8 +152,8 @@ export default function NotificationBergerPage() {
         }
 
         .nb-icone {
-          width: 42px;
-          height: 42px;
+          width: 40px;
+          height: 40px;
           flex-shrink: 0;
           display: grid;
           place-items: center;
@@ -170,8 +172,19 @@ export default function NotificationBergerPage() {
             padding: 14px;
           }
 
+          .nb-cloche {
+            width: 44px;
+            height: 44px;
+          }
+
           .nb-carte {
             padding: 12px;
+            gap: 10px;
+          }
+
+          .nb-icone {
+            width: 36px;
+            height: 36px;
           }
         }
 
@@ -187,12 +200,12 @@ export default function NotificationBergerPage() {
       {/* En-tête */}
       <div className="nb-hero mb-3" data-aos="fade-down">
         <div className="nb-cloche">
-          <MdNotificationsActive size={28} />
+          <MdNotificationsActive size={26} />
         </div>
 
-        <div>
+        <div className="min-w-0 flex-grow-1">
           <h1 className="fs-3 fw-bold mb-1">Mes notifications</h1>
-          <p className="mb-0">Les annonces et les rappels de votre église.</p>
+          <p className="mb-0 small">Les annonces et les rappels de votre église.</p>
         </div>
       </div>
 
@@ -262,7 +275,7 @@ export default function NotificationBergerPage() {
         </div>
       ) : (
         liste.map((n, i) => {
-          const Icone = ICONES[n.type];
+          const Icone = ICONES[n.type] ?? MdNotificationsActive;
           const jour = jourDe(n.created_at);
 
           return (
@@ -281,20 +294,20 @@ export default function NotificationBergerPage() {
                 data-aos="fade-up"
               >
                 <div className="nb-icone">
-                  <Icone size={22} />
+                  <Icone size={20} />
                 </div>
 
-                <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                  <div className="d-flex flex-wrap justify-content-between gap-2">
+                <div className="flex-grow-1 min-w-0">
+                  <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
                     <h3
-                      className="fs-6 fw-bold mb-1 text-break"
+                      className="fs-6 fw-bold mb-1 text-break min-w-0"
                       style={{ color: 'var(--eph-bleu-nuit)' }}
                     >
                       {n.title}
                     </h3>
 
                     {!n.is_read && (
-                      <span className="eph-badge-gold align-self-start">
+                      <span className="eph-badge-gold align-self-start flex-shrink-0">
                         Nouveau
                       </span>
                     )}
@@ -306,7 +319,7 @@ export default function NotificationBergerPage() {
                     className="small"
                     style={{ color: 'var(--eph-text-muted)' }}
                   >
-                    {NOTIFICATION_TYPE_LABELS[n.type]}, à{' '}
+                    {NOTIFICATION_TYPE_LABELS[n.type] ?? n.type}, à{' '}
                     {new Date(n.created_at).toLocaleTimeString('fr-FR', {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -321,7 +334,7 @@ export default function NotificationBergerPage() {
 
       {/* Pagination */}
       {lastPage > 1 && (
-        <div className="d-flex justify-content-between align-items-center mt-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
           <button
             type="button"
             className="eph-btn-secondary"

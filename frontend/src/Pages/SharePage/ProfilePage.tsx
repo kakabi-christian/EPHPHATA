@@ -28,7 +28,6 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
-/* Enregistre l'utilisateur et prévient la barre du haut */
 const synchroniser = (u: Utilisateur) => {
   localStorage.setItem('eph_user', JSON.stringify(u));
   window.dispatchEvent(new Event('eph:user-updated'));
@@ -45,13 +44,12 @@ export default function ProfilePage() {
   const [succes, setSucces] = useState('');
   const [envoiPhoto, setEnvoiPhoto] = useState(false);
   const [suppressionPhoto, setSuppressionPhoto] = useState(false);
-  const [photoEnErreur, setPhotoEnErreur] = useState(''); // adresse qui n'a pas pu être chargée
+  const [photoEnErreur, setPhotoEnErreur] = useState('');
 
   useEffect(() => {
     AOS.init({ duration: 700, once: true });
   }, []);
 
-  /* Informations à jour depuis le serveur */
   useEffect(() => {
     authService
       .getProfile()
@@ -70,6 +68,7 @@ export default function ProfilePage() {
   const changerMotDePasse = async (e: React.FormEvent) => {
     e.preventDefault();
     setErreur('');
+    setSucces('');
 
     if (form.password !== form.password_confirmation) {
       setErreur('Les deux nouveaux mots de passe ne correspondent pas.');
@@ -81,7 +80,6 @@ export default function ProfilePage() {
       const res = await authService.changePassword(form);
       setSucces(`${res.message} Reconnectez-vous.`);
       setForm(MOTS_DE_PASSE_VIDES);
-      // Le serveur a supprimé les jetons : on vide la session puis on renvoie à la connexion
       setTimeout(async () => {
         await authService.logout().catch(() => {});
         navigate('/');
@@ -92,11 +90,10 @@ export default function ProfilePage() {
     }
   };
 
-  /* Ajout ou remplacement de la photo de profil */
   const changerPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
     const fichier = input.files?.[0];
-    input.value = ''; // permet de rechoisir le même fichier
+    input.value = '';
     if (!fichier || !user) return;
 
     setErreur('');
@@ -115,7 +112,6 @@ export default function ProfilePage() {
     }
   };
 
-  /* Retrait de la photo de profil */
   const retirerPhoto = async () => {
     if (!user || !user.photo) return;
 
@@ -141,7 +137,6 @@ export default function ProfilePage() {
   const occupePhoto = envoiPhoto || suppressionPhoto;
 
   const nomComplet = [user?.prenom, user?.nom].filter(Boolean).join(' ');
-
   const role = user?.role === 'admin' ? 'Administrateur' : 'Berger';
 
   const informations = [
@@ -172,7 +167,7 @@ export default function ProfilePage() {
   );
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '100%' }}>
       <style>{`
         .profil-label {
           font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
@@ -189,59 +184,71 @@ export default function ProfilePage() {
         .profil-groupe {
           display: flex; align-items: center; gap: 12px; padding: 10px 12px;
           background: var(--eph-surface-subtle); border-radius: var(--eph-radius-sm);
-          font-size: 0.9rem;
+          font-size: 0.9rem; min-width: 0;
         }
         .profil-groupe svg { flex-shrink: 0; color: var(--eph-violet-royal); }
         .profil-titre {
           display: flex; align-items: center; gap: 8px; font-size: 1.1rem;
-          font-weight: 700; color: var(--eph-bleu-nuit); margin-bottom: 20px;
+          font-weight: 700; color: var(--eph-bleu-nuit); margin-bottom: 18px;
         }
-        .profil-titre svg { color: var(--eph-violet-royal); }
-        .eph-card.profil-carte { border: 0; box-shadow: var(--eph-shadow-md); border-radius: var(--eph-radius-lg); padding: 24px; }
+        .profil-titre svg { color: var(--eph-violet-royal); flex-shrink: 0; }
+        .eph-card.profil-carte {
+          border: 0; box-shadow: var(--eph-shadow-md);
+          border-radius: var(--eph-radius-lg); padding: 18px; min-width: 0;
+        }
+        @media (min-width: 768px) {
+          .eph-card.profil-carte { padding: 24px; }
+        }
         .profil-avatar {
-          width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+          width: 88px; height: 88px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
           border: 3px solid var(--eph-or-doux); background: var(--eph-violet-royal-soft);
-          color: var(--eph-violet-royal); font-size: 1.8rem; font-weight: 700;
+          color: var(--eph-violet-royal); font-size: 1.7rem; font-weight: 700;
+        }
+        @media (min-width: 768px) {
+          .profil-avatar { width: 96px; height: 96px; font-size: 1.8rem; }
         }
         .profil-bouton-photo:focus-within { outline: 3px solid var(--eph-violet-royal-soft); }
         .eph-card.profil-note { border-left: 4px solid var(--eph-or-doux); }
+        @media (max-width: 575.98px) {
+          .profil-photo-actions .eph-btn-secondary { flex: 1 1 auto; justify-content: center; }
+        }
       `}</style>
 
       {/* En-tête */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4" data-aos="fade-down">
-        <div>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4" data-aos="fade-down">
+        <div className="min-w-0">
           <h1 className="fs-3 fw-bold mb-1" style={{ color: 'var(--eph-bleu-nuit)' }}>Mon Profil</h1>
           <p className="small mb-0" style={{ color: 'var(--eph-text-muted)' }}>
             Consultez vos informations personnelles et gérez votre sécurité
           </p>
         </div>
-        <span className="badge px-3 py-2 text-uppercase"
+        <span className="badge px-3 py-2 text-uppercase flex-shrink-0"
               style={{ background: 'var(--eph-bleu-nuit)', borderRadius: 'var(--eph-radius-sm)' }}>
           {role}
         </span>
       </div>
 
-      {erreur && <div role="alert" className="alert alert-danger">{erreur}</div>}
-      {succes && <div role="alert" className="alert alert-success">{succes}</div>}
+      {erreur && <div role="alert" className="alert alert-danger text-break">{erreur}</div>}
+      {succes && <div role="alert" className="alert alert-success text-break">{succes}</div>}
 
-      <div className="row g-4">
+      <div className="row g-3 g-lg-4">
         {/* Colonne gauche : informations en lecture seule */}
         <div className="col-12 col-lg-7" data-aos="fade-right">
           <div className="eph-card profil-carte h-100">
             <h2 className="profil-titre"><MdPerson size={22} /> Informations personnelles</h2>
 
             {/* Photo de profil */}
-            <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <div className="d-flex flex-column flex-sm-row align-items-center align-items-sm-start gap-3 mb-4">
               {photo && !photoIllisible ? (
                 <img src={photo} alt="Photo de profil" className="profil-avatar"
                      onError={() => setPhotoEnErreur(photo)} />
               ) : (
                 <div className="profil-avatar" aria-hidden="true">{initiales || <MdPerson />}</div>
               )}
-              <div>
-                <div className="fw-bold mb-2" style={{ color: 'var(--eph-bleu-nuit)' }}>{nomComplet}</div>
-                <div className="d-flex flex-wrap gap-2">
+              <div className="min-w-0 flex-grow-1 text-center text-sm-start w-100">
+                <div className="fw-bold mb-2 text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{nomComplet}</div>
+                <div className="d-flex flex-wrap justify-content-center justify-content-sm-start gap-2 profil-photo-actions">
                   <label className={`eph-btn-secondary profil-bouton-photo ${occupePhoto ? 'disabled' : ''}`}
                          style={{ cursor: 'pointer' }}>
                     {envoiPhoto
@@ -283,7 +290,9 @@ export default function ProfilePage() {
                   <div className="form-label profil-label">{titre}</div>
                   <div className="profil-groupe">
                     <Icone size={18} />
-                    <span className="text-break" style={{ minWidth: 0 }}>{valeur || '—'}</span>
+                    <span className="flex-grow-1" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      {valeur || '—'}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -305,7 +314,7 @@ export default function ProfilePage() {
                 {visible ? <MdVisibilityOff /> : <MdVisibility />} {visible ? 'Masquer' : 'Afficher'} les mots de passe
               </button>
 
-              <button type="submit" className="eph-btn-primary w-100" disabled={envoi}>
+              <button type="submit" className="eph-btn-primary w-100 justify-content-center" disabled={envoi}>
                 {envoi ? <span className="spinner-border spinner-border-sm" /> : 'Modifier le mot de passe'}
               </button>
             </form>
@@ -322,4 +331,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-// 

@@ -36,7 +36,6 @@ const ACTIONS = [
 
 /* ---------- Scène 3D ---------- */
 
-/* Arche de vitrail et croix dorée */
 function CroixArche({ position, echelle }: { position: P; echelle: number }) {
   const croix = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
@@ -54,7 +53,6 @@ function CroixArche({ position, echelle }: { position: P; echelle: number }) {
 
   return (
     <group position={position} scale={echelle}>
-      {/* Arche : deux piliers et un demi-cercle */}
       <mesh position={[0, 0.3, -0.5]}>
         <torusGeometry args={[1.9, 0.035, 12, 80, Math.PI]} />
         {or}
@@ -162,7 +160,6 @@ function Colombe({ depart, hauteur, vitesse, largeur }: {
   );
 }
 
-/* Lueurs qui montent */
 function Lueurs({ nombre, largeur, hauteur }: { nombre: number; largeur: number; hauteur: number }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
@@ -195,14 +192,13 @@ function Lueurs({ nombre, largeur, hauteur }: { nombre: number; largeur: number;
   );
 }
 
-/* La scène s'adapte à la taille du bandeau */
 function Scene() {
   const { viewport, size } = useThree();
   const { width: w, height: h } = viewport;
   const large = size.width >= 600;
-  const e = large ? Math.min(1, w / 12) : 0.45;
-  const x = large ? w * 0.29 : w * 0.3;
-  const y = large ? 0 : h * 0.24;
+  const e = large ? Math.min(1, w / 12) : 0.42;
+  const x = large ? w * 0.29 : w * 0.25;
+  const y = large ? 0 : h * 0.22;
 
   return (
     <>
@@ -248,7 +244,6 @@ const debutCulte = (o: MonObjectif) => {
   return date;
 };
 
-/* Le sticker change avec l'avancement et le temps qui reste */
 const humeur = (taux: number, joursRestants: number, passe: boolean) => {
   if (taux >= 100) return { sticker: '🥳', texte: 'Objectif atteint, bravo !', couleur: '#047857' };
   if (passe) return { sticker: '😢', texte: 'Objectif manqué. On se rattrape dimanche !', couleur: '#B91C1C' };
@@ -258,7 +253,6 @@ const humeur = (taux: number, joursRestants: number, passe: boolean) => {
   return { sticker: '😟', texte: 'Il est temps de contacter tes brebis.', couleur: '#B45309' };
 };
 
-/* Composant à part : seul lui se redessine chaque seconde */
 function Rebours({ fin, heureConnue }: { fin: Date; heureConnue: boolean }) {
   const [maintenant, setMaintenant] = useState(() => Date.now());
   useEffect(() => {
@@ -295,7 +289,6 @@ function ObjectifsCulte() {
         .catch(() => setObjectifs((avant) => avant ?? null));
     };
     lire();
-    // Les chiffres se mettent à jour quand on revient sur l'onglet
     window.addEventListener('focus', lire);
     return () => window.removeEventListener('focus', lire);
   }, []);
@@ -308,7 +301,6 @@ function ObjectifsCulte() {
   const passes = (objectifs ?? []).filter((o) => jour(o) < aujourdhui).sort((a, b) => jour(b).localeCompare(jour(a)));
   const taux = (o: MonObjectif) => Math.round((o.present_count * 100) / Math.max(o.count_per_berger, 1));
 
-  // Jusqu'à 5 cultes au total (priorité aux à venir, complétés par les passés si besoin)
   const cultesAffiches = [
     ...aVenir.slice(0, 5),
     ...passes.slice(0, Math.max(0, 5 - Math.min(aVenir.length, 5))),
@@ -336,7 +328,7 @@ function ObjectifsCulte() {
             <div key={o.id} className="ha-objectif">
               <div className="d-flex align-items-center gap-3">
                 <span key={etat.sticker} className="ha-sticker" role="img" aria-label={etat.texte}>{etat.sticker}</span>
-                <div>
+                <div className="min-w-0">
                   <strong className="d-block" style={{ color: 'var(--eph-bleu-nuit)' }}>
                     {dateLongue(enDate(o.sunday_service.service_date))}
                   </strong>
@@ -354,7 +346,6 @@ function ObjectifsCulte() {
                 <strong>{avancement} %</strong>
               </div>
 
-              {/* Le compte à rebours ne s'affiche que pour le prochain culte */}
               {i === 0 && <Rebours fin={debutCulte(o)} heureConnue={Boolean(o.sunday_service.start_time)} />}
             </div>
           );
@@ -397,7 +388,6 @@ export default function Home_Berger_Page() {
   useEffect(() => { AOS.refreshHard(); }, [stats]);
 
   useEffect(() => {
-    // Si un chargement échoue, le reste de l'accueil reste utilisable
     statsService.getOverview({ period: 'month' }).then(setStats).catch(() => setStats(null));
 
     const lireNonLues = () => {
@@ -420,13 +410,13 @@ export default function Home_Berger_Page() {
   ];
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '100%' }}>
       <style>{`
         @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap");
         .ha-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
         .ha-grille > * { min-width: 0; }
         @media (min-width: 1200px) { .ha-grille { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); } }
-        .ha-gauche { display: flex; flex-direction: column; gap: 16px; }
+        .ha-gauche { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
         .ha-hero { position: relative; min-height: 420px; overflow: hidden; color: #fff;
           border-radius: var(--eph-radius-lg); border-bottom: 4px solid var(--eph-or-doux);
@@ -442,10 +432,14 @@ export default function Home_Berger_Page() {
           background: var(--eph-or-doux); color: var(--eph-bleu-nuit); transition: transform .2s; }
         .ha-bouton:hover { transform: translateY(-2px); color: var(--eph-bleu-nuit); }
         @media (max-width: 599px) {
-          .ha-texte { max-width: 100%; min-height: 460px; justify-content: flex-end; padding: 20px; }
+          .ha-hero { min-height: 330px; }
+          .ha-texte { max-width: 100%; min-height: 330px; justify-content: flex-end; padding: 20px;
+            background: linear-gradient(to top, rgba(23, 37, 84, 0.86) 0%, rgba(23, 37, 84, 0.35) 60%, transparent 100%); }
+          .ha-titre { font-size: clamp(2rem, 8vw, 2.6rem); }
+          .ha-bouton { width: 100%; justify-content: center; }
         }
 
-        .ha-infos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+        .ha-infos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
         .ha-nombre { font-size: 1.8rem; font-weight: 800; line-height: 1.1; color: var(--eph-bleu-nuit); }
         .ha-barre { height: 8px; margin-bottom: 6px; border-radius: 99px; overflow: hidden; background: var(--eph-surface-subtle); }
         .ha-barre span { display: block; height: 100%;
@@ -453,19 +447,19 @@ export default function Home_Berger_Page() {
 
         .ha-objectif { padding: 12px; margin-bottom: 10px; border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-lg); }
-        .ha-sticker { font-size: 3rem; line-height: 1; animation: ha-saut 1.6s ease-in-out infinite; }
+        .ha-sticker { font-size: 2.6rem; line-height: 1; flex-shrink: 0; animation: ha-saut 1.6s ease-in-out infinite; }
         @keyframes ha-saut { 50% { transform: translateY(-6px) rotate(6deg); } }
         @media (prefers-reduced-motion: reduce) { .ha-sticker { animation: none; } }
-        .ha-rebours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+        .ha-rebours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center; }
         .ha-rebours div { padding: 6px 2px; border-radius: var(--eph-radius-sm);
-          background: var(--eph-bleu-nuit); color: var(--eph-or-doux); }
-        .ha-rebours strong { display: block; font-size: 1.3rem; line-height: 1.1; }
-        .ha-rebours small { color: #fff; font-size: .7rem; }
+          background: var(--eph-bleu-nuit); color: var(--eph-or-doux); min-width: 0; }
+        .ha-rebours strong { display: block; font-size: clamp(1rem, 4vw, 1.3rem); line-height: 1.1; }
+        .ha-rebours small { color: #fff; font-size: .68rem; }
 
-        .ha-actions-grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); margin-top: 12px; }
+        .ha-actions-grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-top: 12px; }
         .ha-action { display: flex; align-items: center; gap: 12px; height: 100%; padding: 13px;
           text-decoration: none; border: 1px solid var(--eph-border); border-radius: var(--eph-radius-lg);
-          transition: border-color .2s, box-shadow .2s, transform .2s; }
+          transition: border-color .2s, box-shadow .2s, transform .2s; min-width: 0; }
         .ha-action:hover { border-color: var(--eph-or-doux); box-shadow: var(--eph-shadow-md, 0 8px 20px rgba(23,37,84,.12));
           transform: translateY(-2px); }
         .ha-icone { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; font-size: 1.4rem;
@@ -499,7 +493,7 @@ export default function Home_Berger_Page() {
               <div key={titre} className="eph-card eph-card--gold-accent d-flex align-items-center gap-3"
                    data-aos="fade-up" data-aos-delay={i * 100}>
                 <span className="ha-icone"><Icone /></span>
-                <div>
+                <div className="min-w-0">
                   <div className="ha-nombre">{stats === undefined ? attente : valeur ?? '—'}</div>
                   <strong className="d-block small" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
                   {stats && <small style={{ color: 'var(--eph-text-muted)' }}>{detail}</small>}
@@ -531,7 +525,7 @@ export default function Home_Berger_Page() {
             )}
           </div>
 
-          {/* ACTIONS RAPIDES (sous Prochain culte, en grille horizontale) */}
+          {/* ACTIONS RAPIDES */}
           <div className="eph-card" data-aos="fade-up">
             <h2 className="fs-5 fw-bold mb-1 d-flex align-items-center gap-2" style={{ color: 'var(--eph-bleu-nuit)' }}>
               <MdFlashOn color={OR} /> Actions rapides
@@ -540,9 +534,9 @@ export default function Home_Berger_Page() {
               {ACTIONS.map(({ to, titre, texte, icone: Icone }) => (
                 <Link key={to} to={to} className="ha-action">
                   <span className="ha-icone"><Icone /></span>
-                  <span className="flex-grow-1">
-                    <strong className="d-block" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
-                    <small style={{ color: 'var(--eph-text-muted)' }}>{texte}</small>
+                  <span className="flex-grow-1 min-w-0">
+                    <strong className="d-block text-truncate" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
+                    <small className="d-block text-truncate" style={{ color: 'var(--eph-text-muted)' }}>{texte}</small>
                   </span>
                   {to === '/berger/notifications' && nonLues > 0 && (
                     <span className="eph-badge-gold fw-bold" aria-label={`${nonLues} non lues`}>{nonLues > 99 ? '99+' : nonLues}</span>
