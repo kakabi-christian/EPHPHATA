@@ -98,6 +98,20 @@ export const utilisateurService = {
     }
   },
 
+  // Retrait de la photo de profil : DELETE /api/utilisateurs/{id}/photo
+  async deletePhoto(id: number) {
+    try {
+      const response = await api.delete<{ message: string; data: Utilisateur }>(
+        `/utilisateurs/${id}/photo`,
+      );
+      return response.data;
+    } catch (e: any) {
+      const message =
+        e?.response?.data?.message ?? 'Impossible de retirer la photo de profil.';
+      throw new Error(message);
+    }
+  },
+
   // Suppression : DELETE /api/utilisateurs/{id}
   async remove(id: number) {
     const response = await api.delete<{ message: string }>(`/utilisateurs/${id}`);

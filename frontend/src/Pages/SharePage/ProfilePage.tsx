@@ -6,7 +6,7 @@ import AOS from 'aos';
 import 'aos/dist/aos.css';
 import {
   MdVisibility, MdVisibilityOff, MdPerson, MdBadge, MdEmail, MdPhone, MdLock,
-  MdVerifiedUser, MdSchedule, MdAdminPanelSettings, MdPhotoCamera,
+  MdVerifiedUser, MdSchedule, MdAdminPanelSettings, MdPhotoCamera, MdDeleteOutline,
 } from 'react-icons/md';
 import { authService } from '../../Services/AuthService';
 import { utilisateurService, photoSrc, PHOTO_TYPES } from '../../Services/UtilisateurService';
@@ -44,6 +44,7 @@ export default function ProfilePage() {
   const [erreur, setErreur] = useState('');
   const [succes, setSucces] = useState('');
   const [envoiPhoto, setEnvoiPhoto] = useState(false);
+  const [suppressionPhoto, setSuppressionPhoto] = useState(false);
   const [photoEnErreur, setPhotoEnErreur] = useState(''); // adresse qui n'a pas pu être chargée
 
   useEffect(() => {
@@ -114,9 +115,30 @@ export default function ProfilePage() {
     }
   };
 
+  /* Retrait de la photo de profil */
+  const retirerPhoto = async () => {
+    if (!user || !user.photo) return;
+
+    setErreur('');
+    setSucces('');
+    setSuppressionPhoto(true);
+    try {
+      const res = await utilisateurService.deletePhoto(user.id);
+      setUser(res.data);
+      setPhotoEnErreur('');
+      synchroniser(res.data);
+      setSucces(res.message);
+    } catch (error: any) {
+      setErreur(error?.message || 'Impossible de retirer la photo de profil.');
+    } finally {
+      setSuppressionPhoto(false);
+    }
+  };
+
   const photo = photoSrc(user?.photo);
   const photoIllisible = photo !== null && photo === photoEnErreur;
   const initiales = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}`.toUpperCase();
+  const occupePhoto = envoiPhoto || suppressionPhoto;
 
   const nomComplet = [user?.prenom, user?.nom].filter(Boolean).join(' ');
 
@@ -219,15 +241,31 @@ export default function ProfilePage() {
               )}
               <div>
                 <div className="fw-bold mb-2" style={{ color: 'var(--eph-bleu-nuit)' }}>{nomComplet}</div>
-                <label className={`eph-btn-secondary profil-bouton-photo ${envoiPhoto ? 'disabled' : ''}`}
-                       style={{ cursor: 'pointer' }}>
-                  {envoiPhoto
-                    ? <span className="spinner-border spinner-border-sm" />
-                    : <MdPhotoCamera size={18} />}
-                  {user?.photo ? ' Changer la photo' : ' Ajouter une photo'}
-                  <input type="file" className="visually-hidden" accept={PHOTO_TYPES.join(',')}
-                         onChange={changerPhoto} disabled={envoiPhoto || !user} />
-                </label>
+                <div className="d-flex flex-wrap gap-2">
+                  <label className={`eph-btn-secondary profil-bouton-photo ${occupePhoto ? 'disabled' : ''}`}
+                         style={{ cursor: 'pointer' }}>
+                    {envoiPhoto
+                      ? <span className="spinner-border spinner-border-sm" />
+                      : <MdPhotoCamera size={18} />}
+                    {user?.photo ? ' Changer la photo' : ' Ajouter une photo'}
+                    <input type="file" className="visually-hidden" accept={PHOTO_TYPES.join(',')}
+                           onChange={changerPhoto} disabled={occupePhoto || !user} />
+                  </label>
+                  {user?.photo && (
+                    <button
+                      type="button"
+                      className="eph-btn-secondary"
+                      style={{ color: '#B91C1C' }}
+                      disabled={occupePhoto || !user}
+                      onClick={retirerPhoto}
+                    >
+                      {suppressionPhoto
+                        ? <span className="spinner-border spinner-border-sm" />
+                        : <MdDeleteOutline size={18} />}
+                      Retirer la photo
+                    </button>
+                  )}
+                </div>
                 <div className="small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
                   JPG, PNG ou WEBP, 2 Mo maximum
                 </div>

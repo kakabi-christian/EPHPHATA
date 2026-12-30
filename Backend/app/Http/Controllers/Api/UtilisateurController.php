@@ -131,6 +131,34 @@ class UtilisateurController extends Controller
     }
 
     /**
+     * Retrait de la photo de profil : DELETE /api/utilisateurs/{utilisateur}/photo
+     * Autorisé à l'admin et à la personne elle-même.
+     */
+    public function deletePhoto(Request $request, Utilisateur $utilisateur): JsonResponse
+    {
+        abort_unless(
+            $request->user()->isAdmin() || $utilisateur->is($request->user()),
+            403,
+            'Vous ne pouvez pas supprimer cette photo.'
+        );
+
+        if ($utilisateur->photo) {
+            Storage::disk('public')->delete($utilisateur->photo);
+            $utilisateur->update(['photo' => null]);
+
+            Log::info('[UtilisateurController@deletePhoto] Photo supprimée', [
+                'auteur_id' => $request->user()->id,
+                'utilisateur_id' => $utilisateur->id,
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Photo de profil retirée.',
+            'data' => $utilisateur,
+        ]);
+    }
+
+    /**
      * Suppression : DELETE /api/utilisateurs/{utilisateur}
      */
     public function destroy(Request $request, Utilisateur $utilisateur): JsonResponse

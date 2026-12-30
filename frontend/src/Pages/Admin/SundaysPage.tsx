@@ -22,6 +22,8 @@ const STATUTS: Record<SundayServiceStatus, string> = {
   completed: 'Terminé',
 };
 
+const LIEU_PAR_DEFAUT = '07 Rue Ferdinand Lassalle';
+
 type Filtres = {
   search: string;
   status: '' | SundayServiceStatus;
@@ -190,7 +192,7 @@ export default function SundaysPage() {
     const donnees = {
       service_date: form.service_date,
       start_time: form.start_time || null,
-      location: form.location.trim() || undefined, // vide : adresse par défaut
+      location: form.location.trim() || LIEU_PAR_DEFAUT,
       status: form.status,
       notes: form.notes.trim() || null,
     };
@@ -435,7 +437,7 @@ export default function SundaysPage() {
                     <div className="col-12">
                       <label htmlFor="location" className="form-label small fw-bold">Lieu</label>
                       <input id="location" name="location" className="form-control" maxLength={255}
-                             required={fenetre.type === 'modifier'} placeholder="Vide : adresse habituelle"
+                             required={fenetre.type === 'modifier'} placeholder={LIEU_PAR_DEFAUT}
                              value={form.location} onChange={handleChange} />
                     </div>
                     <div className="col-12">

@@ -31,11 +31,23 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
+const nettoyerTelephone = (valeur: string): string => {
+  const sansEspaces = valeur.replace(/\s+/g, '');
+  const prefixePlus = sansEspaces.startsWith('+') ? '+' : '';
+  const chiffres = sansEspaces.replace(/\D/g, '');
+  return `${prefixePlus}${chiffres}`;
+};
+
+const telephoneValide = (valeur: string): boolean => {
+  const propre = valeur.trim();
+  return propre.length > 0 && propre !== '+';
+};
+
 const versPayload = (s: Saisie, utilisateurId: number | null = null) => ({
   department_id: Number(s.department_id),
   utilisateur_id: utilisateurId,
   nom: s.nom.trim(),
-  telephone: s.telephone.trim() || null,
+  telephone: s.telephone.trim(),
   email: s.email.trim() || null,
   adresse: s.adresse.trim() || null,
 });
@@ -48,6 +60,8 @@ export default function Department_Member_Admin_Page() {
   const [rechercheCandidat, setRechercheCandidat] = useState('');
   const [saisie, setSaisie] = useState<Saisie>(SAISIE_VIDE);
   const [edition, setEdition] = useState<Saisie>(SAISIE_VIDE);
+  const [erreurTelAjout, setErreurTelAjout] = useState('');
+  const [erreurTelEdition, setErreurTelEdition] = useState('');
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
   const [page, setPage] = useState(1);
   const [resultat, setResultat] = useState<DepartmentMemberPage | null>(null);
@@ -129,6 +143,11 @@ export default function Department_Member_Admin_Page() {
 
   const ajouter = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!telephoneValide(saisie.telephone)) {
+      setErreurTelAjout('Veuillez renseigner le numéro de téléphone.');
+      return;
+    }
+    setErreurTelAjout('');
     if (await agir(() => departmentMemberService.create(versPayload(saisie)), 'Ajout impossible.')) {
       setSaisie((s) => ({ ...SAISIE_VIDE, department_id: s.department_id }));
     }
@@ -145,6 +164,7 @@ export default function Department_Member_Admin_Page() {
 
   const ouvrir = (type: 'modifier' | 'supprimer', membre: DepartmentMember) => {
     setErreurFenetre('');
+    setErreurTelEdition('');
     setMessage(null);
     setEdition({
       department_id: String(membre.department_id),
@@ -159,6 +179,11 @@ export default function Department_Member_Admin_Page() {
   const valider = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fenetre) return;
+    if (fenetre.type === 'modifier' && !telephoneValide(edition.telephone)) {
+      setErreurTelEdition('Veuillez renseigner le numéro de téléphone.');
+      return;
+    }
+    setErreurTelEdition('');
     setEnvoi(true);
     setErreurFenetre('');
     try {
@@ -188,18 +213,50 @@ export default function Department_Member_Admin_Page() {
   );
 
   // Pour un compte, nom, téléphone et e-mail viennent de l'utilisateur
-  const champs = (v: Saisie, changer: (s: Saisie) => void, p: string, compte = false) => (
+  const champs = (
+    v: Saisie,
+    changer: (s: Saisie) => void,
+    p: string,
+    erreurTel: string,
+    setErreurTel: (msg: string) => void,
+    compte = false
+  ) => (
     <>
       {choixDepartement(v.department_id, (x) => changer({ ...v, department_id: x }), `${p}-dep`)}
       {([
-        ['nom', 'Nom complet', 'text'], ['telephone', 'Téléphone', 'tel'],
+        ['nom', 'Nom complet', 'text'], ['telephone', 'Numéro de téléphone', 'tel'],
         ['email', 'E-mail', 'email'], ['adresse', 'Adresse', 'text'],
       ] as const).map(([cle, titre, type]) => (
         <div className="mb-2" key={cle}>
           <label htmlFor={`${p}-${cle}`} className="form-label small fw-bold">{titre}</label>
-          <input id={`${p}-${cle}`} type={type} className="form-control mb-champ" required={cle === 'nom'}
-                 disabled={compte && cle !== 'adresse'} value={v[cle]}
-                 onChange={(e) => changer({ ...v, [cle]: e.target.value })} />
+          <input
+            id={`${p}-${cle}`}
+            type={type}
+            inputMode={cle === 'telephone' ? 'tel' : undefined}
+            pattern={cle === 'telephone' ? '\\+?[0-9]*' : undefined}
+            className={`form-control mb-champ${cle === 'telephone' && erreurTel ? ' is-invalid' : ''}`}
+            required={cle === 'nom' || cle === 'telephone'}
+            disabled={compte && cle !== 'adresse'}
+            value={v[cle]}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (cle === 'telephone') {
+                const nettoye = nettoyerTelephone(val);
+                changer({ ...v, telephone: nettoye });
+                if (telephoneValide(nettoye)) setErreurTel('');
+                return;
+              }
+              changer({ ...v, [cle]: val });
+            }}
+            onBlur={cle === 'telephone' && !compte ? () => {
+              if (!telephoneValide(v.telephone)) {
+                setErreurTel('Veuillez renseigner le numéro de téléphone.');
+              }
+            } : undefined}
+          />
+          {cle === 'telephone' && erreurTel && (
+            <div className="invalid-feedback d-block">{erreurTel}</div>
+          )}
         </div>
       ))}
     </>
@@ -287,8 +344,8 @@ export default function Department_Member_Admin_Page() {
                 )}
               </>
             ) : (
-              <form onSubmit={ajouter}>
-                {champs(saisie, setSaisie, 'new')}
+              <form onSubmit={ajouter} noValidate>
+                {champs(saisie, setSaisie, 'new', erreurTelAjout, setErreurTelAjout)}
                 <button type="submit" className="eph-btn-primary w-100 justify-content-center mt-2" disabled={envoi}>
                   <MdAdd /> Ajouter le membre
                 </button>
@@ -408,7 +465,7 @@ export default function Department_Member_Admin_Page() {
 
       {fenetre && createPortal(
         <div className="mb-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 460 }} onSubmit={valider}>
+          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 460 }} onSubmit={valider} noValidate>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                 {fenetre.type === 'modifier' ? 'Modifier le membre' : 'Retirer le membre'}
@@ -420,7 +477,7 @@ export default function Department_Member_Admin_Page() {
             {erreurFenetre && <div role="alert" className="alert alert-danger small">{erreurFenetre}</div>}
 
             {fenetre.type === 'modifier'
-              ? champs(edition, setEdition, 'edit', Boolean(fenetre.membre.utilisateur_id))
+              ? champs(edition, setEdition, 'edit', erreurTelEdition, setErreurTelEdition, Boolean(fenetre.membre.utilisateur_id))
               : (
                 <div className="text-center">
                   <MdWarningAmber size={48} style={{ color: 'var(--eph-or-doux)' }} />

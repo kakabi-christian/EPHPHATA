@@ -55,6 +55,12 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
+/* Vérifie si le numéro commence par un indicatif international valide (ex. +33, +237) */
+const aPrefixeInternational = (numero: string): boolean => {
+  const propre = numero.replace(/[\s().-]/g, '');
+  return /^\+[1-9]\d{6,14}$/.test(propre);
+};
+
 export default function UserPage() {
   const moi = authService.getStoredUser();
 
@@ -65,6 +71,8 @@ export default function UserPage() {
 
   const [fenetre, setFenetre] = useState<Fenetre>(null);
   const [form, setForm] = useState<Formulaire>(FORMULAIRE_VIDE);
+  const [erreurNumero, setErreurNumero] = useState('');
+  const [focusNumero, setFocusNumero] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const [erreurFenetre, setErreurFenetre] = useState('');
@@ -145,6 +153,8 @@ export default function UserPage() {
   /* Ouverture et fermeture des fenêtres */
   const ouvrir = (f: Exclude<Fenetre, null>) => {
     setErreurFenetre('');
+    setErreurNumero('');
+    setFocusNumero(false);
     setMessage(null);
     if (f.type === 'creer') setForm(FORMULAIRE_VIDE);
     if (f.type === 'modifier') {
@@ -161,17 +171,39 @@ export default function UserPage() {
   };
 
   const fermer = () => {
-    if (!envoi) setFenetre(null);
+    if (!envoi) {
+      setErreurNumero('');
+      setFocusNumero(false);
+      setFenetre(null);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    if (name === 'numero') {
+      const sansEspaces = value.replace(/\s+/g, '');
+      const prefixePlus = sansEspaces.startsWith('+') ? '+' : '';
+      const chiffres = sansEspaces.replace(/\D/g, '');
+      const nettoye = `${prefixePlus}${chiffres}`;
+      setForm((prev) => ({ ...prev, numero: nettoye }));
+      if (chiffres) setErreurNumero('');
+      return;
+    }
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
+  const numeroSaisi = form.numero.trim();
+  const alertePrefixe = numeroSaisi.length > 0 && numeroSaisi !== '+' && !aPrefixeInternational(numeroSaisi);
 
   /* Création et modification */
   const enregistrer = async (e: React.FormEvent) => {
     e.preventDefault();
+    const numeroNettoye = form.numero.trim();
+    if (!numeroNettoye || numeroNettoye === '+') {
+      setErreurNumero('Veuillez renseigner le numéro de téléphone.');
+      return;
+    }
+    setErreurNumero('');
     setEnvoi(true);
     setErreurFenetre('');
 
@@ -186,14 +218,14 @@ export default function UserPage() {
       if (fenetre?.type === 'modifier') {
         const res = await utilisateurService.update(fenetre.user.id, {
           ...donnees,
-          numero: form.numero.trim() || null,
+          numero: numeroNettoye,
           status: form.status,
         });
         setMessage({ type: 'success', text: res.message });
       } else {
         const res = await authService.register({
           ...donnees,
-          numero: form.numero.trim() || undefined,
+          numero: numeroNettoye,
         });
         setMessage({ type: res.mail_sent ? 'success' : 'warning', text: res.message });
       }
@@ -232,8 +264,30 @@ export default function UserPage() {
       <label htmlFor={name} className="form-label small fw-bold">{label}</label>
       <input
         id={name} name={name} type={type} required={required}
-        className="form-control" value={form[name]} onChange={handleChange}
+        inputMode={name === 'numero' ? 'tel' : undefined}
+        pattern={name === 'numero' ? '\\+?[0-9]*' : undefined}
+        className={`form-control${name === 'numero' && erreurNumero ? ' is-invalid' : ''}`}
+        value={form[name]}
+        onChange={handleChange}
+        onFocus={name === 'numero' ? () => setFocusNumero(true) : undefined}
+        onBlur={name === 'numero' ? () => {
+          setFocusNumero(false);
+          const val = form.numero.trim();
+          if (!val || val === '+') setErreurNumero('Veuillez renseigner le numéro de téléphone.');
+        } : undefined}
       />
+      {name === 'numero' && erreurNumero && (
+        <div className="invalid-feedback d-block">{erreurNumero}</div>
+      )}
+      {name === 'numero' && !erreurNumero && (focusNumero || alertePrefixe) && (
+        <div className="text-success small d-flex align-items-center gap-1 fw-semibold mt-1">
+          <MdCheckCircleOutline size={16} />
+          <span>
+            Ajoutez l’indicatif pays devant le numéro (ex. <strong>+33</strong> pour la France,{' '}
+            <strong>+237</strong> pour le Cameroun) afin de faciliter WhatsApp.
+          </span>
+        </div>
+      )}
     </div>
   );
 
@@ -461,12 +515,12 @@ export default function UserPage() {
               )}
 
               {(fenetre.type === 'creer' || fenetre.type === 'modifier') && (
-                <form onSubmit={enregistrer}>
+                <form onSubmit={enregistrer} noValidate>
                   <div className="row g-3">
                     {champ('nom', 'Nom')}
                     {champ('prenom', 'Prénom')}
                     {champ('email', 'Adresse e-mail', 'email')}
-                    {champ('numero', 'Téléphone (facultatif)', 'tel', false)}
+                    {champ('numero', 'Téléphone', 'tel', true)}
 
                     <div className="col-12 col-md-6">
                       <label htmlFor="role" className="form-label small fw-bold">Rôle</label>

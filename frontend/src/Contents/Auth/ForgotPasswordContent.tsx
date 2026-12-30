@@ -17,7 +17,6 @@ import "../../App.css";
 // @ts-ignore - the project CSS import declarations may not include this stylesheet
 import "../../Styles/LoginContent.css"; // même style que la page de connexion
 import logo from "../../assets/Logo-app.png";
-
 type Etape = "email" | "code" | "password" | "fini";
 type P = [number, number, number];
 

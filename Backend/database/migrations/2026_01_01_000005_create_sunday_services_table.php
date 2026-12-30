@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->date('service_date')->unique();
             $table->time('start_time')->nullable();
-            $table->string('location', 255)->default('07 rue Ferdinand Lassalle, 75007 Paris, France');
+            $table->string('location', 255)->default('07 rue Ferdinand Lassalle');
             $table->enum('status', ['scheduled', 'cancelled', 'completed'])->default('scheduled');
             $table->boolean('is_auto_generated')->default(true);
             $table->text('notes')->nullable();

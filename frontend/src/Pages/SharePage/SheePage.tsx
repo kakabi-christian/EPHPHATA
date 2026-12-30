@@ -82,6 +82,8 @@ export default function SheePage() {
 
   const [fenetre, setFenetre] = useState<Fenetre>(null);
   const [form, setForm] = useState<Formulaire>(FORMULAIRE_VIDE);
+  const [erreurNumero, setErreurNumero] = useState('');
+  const [focusNumero, setFocusNumero] = useState(false);
   const [texteWhatsapp, setTexteWhatsapp] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState<Message>(null);
@@ -175,6 +177,8 @@ export default function SheePage() {
 
   const ouvrir = (f: Exclude<Fenetre, null>) => {
     setErreurFenetre('');
+    setErreurNumero('');
+    setFocusNumero(false);
     setMessage(null);
     if (f.type === 'creer') setForm(FORMULAIRE_VIDE);
     if (f.type === 'modifier') {
@@ -185,25 +189,44 @@ export default function SheePage() {
   };
 
   const fermer = () => {
-    if (!envoi) setFenetre(null);
+    if (!envoi) {
+      setErreurNumero('');
+      setFocusNumero(false);
+      setFenetre(null);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    if (name === 'numero') {
+      const sansEspaces = value.replace(/\s+/g, '');
+      const prefixePlus = sansEspaces.startsWith('+') ? '+' : '';
+      const chiffresNumero = sansEspaces.replace(/\D/g, '');
+      const nettoye = `${prefixePlus}${chiffresNumero}`;
+      setForm((prev) => ({ ...prev, numero: nettoye }));
+      if (chiffresNumero) setErreurNumero('');
+      return;
+    }
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const numeroSaisi = form.numero.trim();
-  const alertePrefixe = numeroSaisi.length > 0 && !aPrefixeInternational(numeroSaisi);
+  const alertePrefixe = numeroSaisi.length > 0 && numeroSaisi !== '+' && !aPrefixeInternational(numeroSaisi);
 
   const enregistrer = async (e: React.FormEvent) => {
     e.preventDefault();
+    const numeroNettoye = form.numero.trim();
+    if (!numeroNettoye || numeroNettoye === '+') {
+      setErreurNumero('Veuillez renseigner le numéro de téléphone.');
+      return;
+    }
+    setErreurNumero('');
     setEnvoi(true);
     setErreurFenetre('');
 
     const donnees = {
       nom: form.nom.trim(),
-      numero: form.numero.trim(),
+      numero: numeroNettoye,
       adresse: form.adresse.trim() || null,
     };
 
@@ -262,15 +285,27 @@ export default function SheePage() {
       <label htmlFor={name} className="form-label small fw-bold">{label}</label>
       <input
         id={name} name={name} type={type} required={required}
-        className={`form-control ${name === 'numero' && alertePrefixe ? 'is-invalid' : ''}`}
-        value={form[name]} onChange={handleChange}
+        inputMode={name === 'numero' ? 'tel' : undefined}
+        pattern={name === 'numero' ? '\\+?[0-9]*' : undefined}
+        className={`form-control ${(name === 'numero' && erreurNumero) ? 'is-invalid' : ''}`}
+        value={form[name]}
+        onChange={handleChange}
+        onFocus={name === 'numero' ? () => setFocusNumero(true) : undefined}
+        onBlur={name === 'numero' ? () => {
+          setFocusNumero(false);
+          const val = form.numero.trim();
+          if (!val || val === '+') setErreurNumero('Veuillez renseigner le numéro de téléphone.');
+        } : undefined}
       />
-      {name === 'numero' && alertePrefixe && (
-        <div className="invalid-feedback d-flex align-items-center gap-1 fw-semibold">
-          <MdErrorOutline size={16} />
+      {name === 'numero' && erreurNumero && (
+        <div className="invalid-feedback d-block">{erreurNumero}</div>
+      )}
+      {name === 'numero' && !erreurNumero && (focusNumero || alertePrefixe) && (
+        <div className="text-success small d-flex align-items-center gap-1 fw-semibold mt-1">
+          <MdCheckCircleOutline size={16} />
           <span>
             Ajoutez l’indicatif pays devant le numéro (ex. <strong>+33</strong> pour la France,{' '}
-            <strong>+237</strong> pour le Cameroun) afin de faciliter WhatsApp.
+            <strong>+237</strong> pour le Cameroun) afin de faciliter la communication WhatsApp.
           </span>
         </div>
       )}
@@ -511,7 +546,7 @@ export default function SheePage() {
               )}
 
               {(fenetre.type === 'creer' || fenetre.type === 'modifier') && (
-                <form onSubmit={enregistrer}>
+                <form onSubmit={enregistrer} noValidate>
                   {champ('nom', 'Nom')}
                   {champ('numero', 'Numéro avec indicatif (ex. +33612345678 ou +237...)', 'tel')}
                   {champ('adresse', 'Adresse (facultatif)', 'text', false)}

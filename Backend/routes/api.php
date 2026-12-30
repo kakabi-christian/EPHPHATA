@@ -60,6 +60,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/utilisateurs/{utilisateur}/photo', [UtilisateurController::class, 'uploadPhoto'])
         ->name('utilisateurs.photo');
 
+    // Retrait de la photo de profil
+    Route::delete('/utilisateurs/{utilisateur}/photo', [UtilisateurController::class, 'deletePhoto'])
+        ->name('utilisateurs.photo.delete');
+
     // Départements de l'église (admin)
     Route::apiResource('departments', DepartmentController::class);
 

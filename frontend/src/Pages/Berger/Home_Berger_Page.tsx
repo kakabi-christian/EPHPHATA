@@ -308,6 +308,13 @@ function ObjectifsCulte() {
   const passes = (objectifs ?? []).filter((o) => jour(o) < aujourdhui).sort((a, b) => jour(b).localeCompare(jour(a)));
   const taux = (o: MonObjectif) => Math.round((o.present_count * 100) / Math.max(o.count_per_berger, 1));
 
+  // Jusqu'à 5 cultes au total (priorité aux à venir, complétés par les passés si besoin)
+  const cultesAffiches = [
+    ...aVenir.slice(0, 5),
+    ...passes.slice(0, Math.max(0, 5 - Math.min(aVenir.length, 5))),
+  ];
+  const passesAffiches = cultesAffiches.filter((o) => jour(o) < aujourdhui);
+
   return (
     <div className="eph-card eph-card--gold-accent" data-aos="fade-up">
       <h2 className="fs-5 fw-bold mb-3 d-flex align-items-center gap-2" style={{ color: 'var(--eph-bleu-nuit)' }}>
@@ -318,10 +325,10 @@ function ObjectifsCulte() {
         <span className="spinner-border spinner-border-sm" style={{ color: 'var(--eph-violet-royal)' }} />
       ) : objectifs === null ? (
         <p className="mb-0">Impossible de charger les objectifs.</p>
-      ) : aVenir.length === 0 ? (
-        <p className="mb-0">Aucun objectif pour les prochains cultes.</p>
+      ) : cultesAffiches.length === 0 ? (
+        <p className="mb-0">Aucun objectif pour les cultes.</p>
       ) : (
-        aVenir.slice(0, 3).map((o, i) => {
+        aVenir.slice(0, 5).map((o, i) => {
           const avancement = taux(o);
           const manque = Math.max(o.count_per_berger - o.present_count, 0);
           const etat = humeur(avancement, Math.ceil((debutCulte(o).getTime() - Date.now()) / 86400000), false);
@@ -354,10 +361,10 @@ function ObjectifsCulte() {
         })
       )}
 
-      {passes.length > 0 && (
+      {passesAffiches.length > 0 && (
         <>
           <h3 className="fs-6 fw-bold mt-3 mb-2" style={{ color: 'var(--eph-bleu-nuit)' }}>Cultes passés</h3>
-          {passes.slice(0, 3).map((o) => {
+          {passesAffiches.map((o) => {
             const etat = humeur(taux(o), 0, true);
             return (
               <div key={o.id} className="d-flex align-items-center gap-2 small mb-1">
@@ -455,11 +462,12 @@ export default function Home_Berger_Page() {
         .ha-rebours strong { display: block; font-size: 1.3rem; line-height: 1.1; }
         .ha-rebours small { color: #fff; font-size: .7rem; }
 
-        .ha-action { display: flex; align-items: center; gap: 14px; padding: 13px; margin-top: 10px;
+        .ha-actions-grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); margin-top: 12px; }
+        .ha-action { display: flex; align-items: center; gap: 12px; height: 100%; padding: 13px;
           text-decoration: none; border: 1px solid var(--eph-border); border-radius: var(--eph-radius-lg);
           transition: border-color .2s, box-shadow .2s, transform .2s; }
         .ha-action:hover { border-color: var(--eph-or-doux); box-shadow: var(--eph-shadow-md, 0 8px 20px rgba(23,37,84,.12));
-          transform: translateX(4px); }
+          transform: translateY(-2px); }
         .ha-icone { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; font-size: 1.4rem;
           border-radius: 50%; background: var(--eph-bleu-nuit); color: var(--eph-or-doux); }
         .ha-action:hover .ha-icone { background: var(--eph-violet-royal); color: #fff; }
@@ -522,29 +530,33 @@ export default function Home_Berger_Page() {
               </>
             )}
           </div>
+
+          {/* ACTIONS RAPIDES (sous Prochain culte, en grille horizontale) */}
+          <div className="eph-card" data-aos="fade-up">
+            <h2 className="fs-5 fw-bold mb-1 d-flex align-items-center gap-2" style={{ color: 'var(--eph-bleu-nuit)' }}>
+              <MdFlashOn color={OR} /> Actions rapides
+            </h2>
+            <div className="ha-actions-grille">
+              {ACTIONS.map(({ to, titre, texte, icone: Icone }) => (
+                <Link key={to} to={to} className="ha-action">
+                  <span className="ha-icone"><Icone /></span>
+                  <span className="flex-grow-1">
+                    <strong className="d-block" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
+                    <small style={{ color: 'var(--eph-text-muted)' }}>{texte}</small>
+                  </span>
+                  {to === '/berger/notifications' && nonLues > 0 && (
+                    <span className="eph-badge-gold fw-bold" aria-label={`${nonLues} non lues`}>{nonLues > 99 ? '99+' : nonLues}</span>
+                  )}
+                  <MdArrowForward color={VIOLET} />
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* ACTIONS RAPIDES */}
+        {/* COLONNE DROITE */}
         <aside className="ha-gauche">
           <ObjectifsCulte />
-          <div className="eph-card" data-aos="fade-up">
-          <h2 className="fs-5 fw-bold mb-1 d-flex align-items-center gap-2" style={{ color: 'var(--eph-bleu-nuit)' }}>
-            <MdFlashOn color={OR} /> Actions rapides
-          </h2>
-          {ACTIONS.map(({ to, titre, texte, icone: Icone }) => (
-            <Link key={to} to={to} className="ha-action">
-              <span className="ha-icone"><Icone /></span>
-              <span className="flex-grow-1">
-                <strong className="d-block" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
-                <small style={{ color: 'var(--eph-text-muted)' }}>{texte}</small>
-              </span>
-              {to === '/berger/notifications' && nonLues > 0 && (
-                <span className="eph-badge-gold fw-bold" aria-label={`${nonLues} non lues`}>{nonLues > 99 ? '99+' : nonLues}</span>
-              )}
-              <MdArrowForward color={VIOLET} />
-            </Link>
-          ))}
-          </div>
         </aside>
       </div>
     </div>

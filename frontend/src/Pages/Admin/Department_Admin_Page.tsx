@@ -126,10 +126,10 @@ export default function Department_Admin_Page() {
     <>
       <label htmlFor={`${p}-nom`} className="form-label small fw-bold">Nom</label>
       <input id={`${p}-nom`} className="form-control dep-champ mb-3" required maxLength={100}
-             placeholder="Louange" value={v.nom} onChange={(e) => changer({ ...v, nom: e.target.value })} />
+             placeholder="Pôle sécurité" value={v.nom} onChange={(e) => changer({ ...v, nom: e.target.value })} />
       <label htmlFor={`${p}-intitule`} className="form-label small fw-bold">Intitulé (facultatif)</label>
       <input id={`${p}-intitule`} className="form-control dep-champ mb-3" maxLength={255}
-             placeholder="Chorale et musiciens" value={v.intitule}
+             placeholder="Surveiller les gens sur les téléphones pendant le culte et les distractions" value={v.intitule}
              onChange={(e) => changer({ ...v, intitule: e.target.value })} />
       <label htmlFor={`${p}-resp`} className="form-label small fw-bold">Responsable</label>
       <select id={`${p}-resp`} className="form-select dep-champ" value={v.responsable_id}

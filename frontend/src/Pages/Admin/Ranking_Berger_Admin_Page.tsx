@@ -17,7 +17,7 @@ type Fenetre = { type: 'feliciter' | 'encourager'; ligne: Ranking } | { type: 't
 
 const aujourdhui = () => new Date().toLocaleDateString('fr-CA');
 const FILTRES: RankingFilters = {
-  periode: 'mois', date: aujourdhui(), search: '', presence: undefined,
+  periode: 'semaine', date: aujourdhui(), search: '', presence: undefined,
   min_presents: undefined, min_brebis: undefined, tri: 'position', direction: 'asc', per_page: 10, page: 1,
 };
 const TRIS = [
