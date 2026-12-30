@@ -68,7 +68,6 @@ export default function StatBergerPage() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
 
-  /* Dates personnalisées : on attend que les deux soient cohérentes */
   const periodePrete = periode !== 'custom' || (du !== '' && au !== '' && du <= au);
 
   useEffect(() => {
@@ -87,7 +86,6 @@ export default function StatBergerPage() {
     return () => clearTimeout(delai);
   }, [saisie]);
 
-  /* Vue d'ensemble */
   useEffect(() => {
     if (!periodePrete) return;
     let annule = false;
@@ -107,7 +105,6 @@ export default function StatBergerPage() {
     return () => { annule = true; };
   }, [periode, du, au, periodePrete, culteId, brebisChoisie]);
 
-  /* Tableau par brebis */
   useEffect(() => {
     if (!periodePrete) return;
     let annule = false;
@@ -159,50 +156,65 @@ export default function StatBergerPage() {
         { titre: 'Taux de présence', valeur: `${stats.presences.taux_presence} %`, detail: `${stats.presences.present} présence(s)`, Icone: MdTrendingUp },
         { titre: 'Objectifs atteints', valeur: stats.objectifs.atteints, detail: `${stats.objectifs.en_cours} en cours`, Icone: MdFlag },
         { titre: 'Non lues', valeur: stats.notifications.non_lues, detail: `${stats.notifications.total} notification(s)`, Icone: MdNotifications },
-        { titre: 'Mon avis', valeur: stats.mon_avis ? `${stats.mon_avis}/5` : '—', detail: stats.mon_avis ? 'sur l\'application' : 'pas encore noté', Icone: MdStar },
+        { titre: 'Mon avis', valeur: stats.mon_avis ? `${stats.mon_avis}/5` : '—', detail: stats.mon_avis ? "sur l'application" : 'pas encore noté', Icone: MdStar },
       ]
     : [];
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '100%' }}>
       <style>{`
         .st-hero {
-          padding: 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+          padding: 18px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux);
         }
-        .st-periodes { display: flex; flex-wrap: wrap; gap: 6px; }
+        @media (min-width: 768px) { .st-hero { padding: 24px; } }
+        .st-periodes {
+          display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px;
+          -webkit-overflow-scrolling: touch;
+        }
+        @media (min-width: 768px) { .st-periodes { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; } }
         .st-periodes button {
-          border: 1px solid var(--eph-border); background: var(--eph-surface); color: var(--eph-text-muted);
-          border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer;
+          flex-shrink: 0; border: 1px solid var(--eph-border); background: var(--eph-surface); color: var(--eph-text-muted);
+          border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
         }
         .st-periodes button.actif { background: var(--eph-bleu-nuit); border-color: var(--eph-bleu-nuit); color: var(--eph-surface); }
         .st-chiffre {
-          height: 100%; padding: 16px; background: var(--eph-surface); border: 1px solid var(--eph-border);
-          border-top: 4px solid var(--eph-or-doux); border-radius: var(--eph-radius-lg); transition: transform .2s, box-shadow .2s;
+          height: 100%; padding: 14px; background: var(--eph-surface); border: 1px solid var(--eph-border);
+          border-top: 4px solid var(--eph-or-doux); border-radius: var(--eph-radius-lg);
+          transition: transform .2s, box-shadow .2s; min-width: 0;
         }
         .st-chiffre:hover { transform: translateY(-3px); box-shadow: var(--eph-shadow-md); }
+        .st-valeur { font-size: clamp(1.35rem, 5vw, 2rem); font-weight: 700; line-height: 1.15; color: var(--eph-bleu-nuit); }
         .st-icone { display: inline-flex; padding: 9px; border-radius: 50%; background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
         .st-titre { font-size: 1.05rem; font-weight: 700; color: var(--eph-bleu-nuit); margin-bottom: 16px; }
-        .st-donut { width: 170px; height: 170px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .st-donut { width: 144px; height: 144px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .st-donut > div {
-          width: 118px; height: 118px; border-radius: 50%; background: var(--eph-surface);
+          width: 100px; height: 100px; border-radius: 50%; background: var(--eph-surface);
           display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
-        .st-point { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-        .st-graphe { display: flex; align-items: flex-end; gap: 10px; height: 200px; }
-        .st-colonne { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+        @media (min-width: 576px) {
+          .st-donut { width: 170px; height: 170px; }
+          .st-donut > div { width: 118px; height: 118px; }
+        }
+        .st-point { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .st-graphe {
+          display: flex; align-items: flex-end; gap: 6px; height: 200px;
+          overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px;
+        }
+        @media (min-width: 768px) { .st-graphe { gap: 10px; } }
+        .st-colonne { flex: 1 0 28px; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
         .st-pile { width: 100%; max-width: 38px; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 0 0; overflow: hidden; }
         .st-barre { height: 8px; border-radius: 999px; background: var(--eph-surface-subtle); overflow: hidden; }
         .st-barre span { display: block; height: 100%; background: linear-gradient(90deg, var(--eph-violet-royal), var(--eph-or-doux)); }
-        .st-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; }
+        .st-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; white-space: nowrap; }
         .st-table td { padding: 12px; vertical-align: middle; }
       `}</style>
 
       {/* Bannière */}
       <div className="st-hero mb-3" data-aos="fade-down">
         <div className="d-flex flex-wrap justify-content-between align-items-end gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="fs-3 fw-bold mb-1">Mes statistiques</h1>
             <p className="small mb-0">
               {stats?.periode.from && stats.periode.to
@@ -216,8 +228,10 @@ export default function StatBergerPage() {
               <div className="fw-bold" style={{ color: 'var(--eph-or-doux)' }}>
                 Prochain culte : {format(prochain.date, { weekday: 'long', day: 'numeric', month: 'long' })}
               </div>
-              <span className="me-3"><MdSchedule className="me-1" />{prochain.start_time?.slice(0, 5) ?? 'À définir'}</span>
-              <span><MdPlace className="me-1" />{prochain.location}</span>
+              <div className="d-flex flex-wrap justify-content-lg-end gap-2">
+                <span><MdSchedule className="me-1" />{prochain.start_time?.slice(0, 5) ?? 'À définir'}</span>
+                <span className="text-break"><MdPlace className="me-1" />{prochain.location}</span>
+              </div>
               <div>{prochain.brebis_pointees} / {stats?.brebis.total} brebis pointées</div>
             </div>
           )}
@@ -256,7 +270,7 @@ export default function StatBergerPage() {
             </select>
           </div>
           <div className="col-12 col-md-auto d-grid">
-            <button type="button" className="eph-btn-secondary" onClick={reinitialiser}>
+            <button type="button" className="eph-btn-secondary justify-content-center" onClick={reinitialiser}>
               <MdRestartAlt /> Réinitialiser
             </button>
           </div>
@@ -274,12 +288,12 @@ export default function StatBergerPage() {
       {stats && p && (
         <>
           {/* Chiffres clés */}
-          <div className="row g-3 mb-3">
+          <div className="row g-2 g-md-3 mb-3">
             {chiffres.map(({ titre, valeur, detail, Icone }, i) => (
               <div className="col-6 col-md-4 col-xl-2" key={titre} data-aos="fade-up" data-aos-delay={i * 60}>
                 <div className="st-chiffre">
                   <span className="st-icone"><Icone size={20} /></span>
-                  <div className="fs-2 fw-bold mt-2" style={{ color: 'var(--eph-bleu-nuit)' }}>{valeur}</div>
+                  <div className="st-valeur mt-2">{valeur}</div>
                   <div className="small fw-semibold">{titre}</div>
                   <div className="small" style={{ color: 'var(--eph-text-muted)' }}>{detail}</div>
                 </div>
@@ -292,10 +306,10 @@ export default function StatBergerPage() {
             <div className="col-12 col-lg-5" data-aos="fade-right">
               <div className="eph-card h-100">
                 <h2 className="st-titre">Répartition des présences</h2>
-                <div className="d-flex flex-wrap align-items-center justify-content-center gap-4">
+                <div className="d-flex flex-wrap align-items-center justify-content-center gap-3 gap-sm-4">
                   <div className="st-donut" style={{ background: `conic-gradient(${segments})` }}>
                     <div>
-                      <strong className="fs-3">{p.taux_presence} %</strong>
+                      <strong className="fs-4">{p.taux_presence} %</strong>
                       <small style={{ color: 'var(--eph-text-muted)' }}>présence</small>
                     </div>
                   </div>
@@ -360,9 +374,9 @@ export default function StatBergerPage() {
               <div className="eph-card h-100">
                 <h2 className="st-titre">Motifs d'absence</h2>
                 {p.motifs_absence.length === 0 ? <Vide texte="Aucun motif renseigné." /> : p.motifs_absence.map((m) => (
-                  <div className="d-flex justify-content-between gap-2 mb-2" key={m.motif}>
-                    <span className="small text-break">{m.motif}</span>
-                    <span className="eph-badge-gold">{m.total}</span>
+                  <div className="d-flex justify-content-between align-items-center gap-2 mb-2" key={m.motif}>
+                    <span className="small text-break min-w-0">{m.motif}</span>
+                    <span className="eph-badge-gold flex-shrink-0">{m.total}</span>
                   </div>
                 ))}
               </div>
@@ -374,11 +388,11 @@ export default function StatBergerPage() {
                 <h2 className="st-titre">Brebis à suivre</h2>
                 {p.plus_absentes.length === 0 ? <Vide texte="Aucune absence sur la période." /> : p.plus_absentes.map((b) => (
                   <div className="d-flex justify-content-between align-items-center gap-2 mb-2" key={b.id}>
-                    <div>
-                      <div className="small fw-bold">{b.nom}</div>
+                    <div className="min-w-0">
+                      <div className="small fw-bold text-break">{b.nom}</div>
                       <a href={`tel:${b.numero}`} className="small text-decoration-none" style={{ color: 'var(--eph-text-muted)' }}>{b.numero}</a>
                     </div>
-                    <span className="small fw-bold text-nowrap" style={{ color: '#B91C1C' }}>{b.absences} abs.</span>
+                    <span className="small fw-bold text-nowrap flex-shrink-0" style={{ color: '#B91C1C' }}>{b.absences} abs.</span>
                   </div>
                 ))}
               </div>
@@ -387,8 +401,8 @@ export default function StatBergerPage() {
 
           {/* Objectifs */}
           <div className="eph-card eph-card--gold-accent mb-3" data-aos="fade-up">
-            <div className="d-flex flex-wrap justify-content-between gap-2">
-              <h2 className="st-titre">Mes objectifs</h2>
+            <div className="d-flex flex-wrap justify-content-between gap-2 mb-2">
+              <h2 className="st-titre mb-0">Mes objectifs</h2>
               <span className="small" style={{ color: 'var(--eph-text-muted)' }}>
                 Réussite : <strong>{stats.objectifs.taux_reussite} %</strong> · {stats.objectifs.atteints} atteint(s) ·{' '}
                 {stats.objectifs.non_atteints} manqué(s) · {stats.objectifs.annules} annulé(s)
@@ -398,12 +412,12 @@ export default function StatBergerPage() {
               <div className="row g-3">
                 {stats.objectifs.liste.map((o) => (
                   <div className="col-12 col-md-6" key={o.id}>
-                    <div className="d-flex justify-content-between gap-2 mb-1">
-                      <strong className="small">{o.title || `Objectif de ${o.target_count} brebis`}</strong>
-                      <span className="eph-pill-active text-nowrap">{o.echu ? 'Échu' : STATUTS_OBJECTIF[o.status]}</span>
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
+                      <strong className="small text-break min-w-0">{o.title || `Objectif de ${o.target_count} brebis`}</strong>
+                      <span className="eph-pill-active text-nowrap flex-shrink-0">{o.echu ? 'Échu' : STATUTS_OBJECTIF[o.status]}</span>
                     </div>
                     <div className="st-barre"><span style={{ width: `${o.progression}%` }} /></div>
-                    <div className="d-flex justify-content-between small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
+                    <div className="d-flex flex-wrap justify-content-between gap-1 small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
                       <span>{o.actuel} / {o.target_count} ({o.progression} %) · reste {o.reste}</span>
                       <span>avant le {format(o.end_date, { day: 'numeric', month: 'short' })}</span>
                     </div>
@@ -455,7 +469,7 @@ export default function StatBergerPage() {
                 tableau.data.map((b) => (
                   <tr key={b.id}>
                     <td>
-                      <button type="button" className="btn btn-link p-0 text-start fw-semibold text-decoration-none"
+                      <button type="button" className="btn btn-link p-0 text-start fw-semibold text-decoration-none text-break"
                               style={{ color: 'var(--eph-violet-royal)' }} title="Voir ses présences"
                               onClick={() => { setBrebisChoisie({ id: b.id, nom: b.nom }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
                         {b.nom}
@@ -475,7 +489,7 @@ export default function StatBergerPage() {
             </tbody>
           </table>
         </div>
-        <div className="d-flex justify-content-between align-items-center mt-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
           <button type="button" className="eph-btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             <MdChevronLeft /> Précédent
           </button>

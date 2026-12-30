@@ -62,9 +62,9 @@ export default function FeedbackBergerPage() {
   return (
     <div className="fb-page">
       <style>{`
-        .fb-page { width: 100%; }
+        .fb-page { width: 100%; max-width: 100%; }
         .fb-hero {
-          padding: 36px 28px 76px;
+          padding: 32px 24px 72px;
           text-align: center;
           color: var(--eph-surface);
           background: linear-gradient(135deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
@@ -74,19 +74,21 @@ export default function FeedbackBergerPage() {
         }
         .fb-carte {
           position: relative;
-          margin: -46px 0 0;
-          padding: 66px 28px 28px;
+          margin: -42px 0 0;
+          padding: 62px 24px 24px;
           background: var(--eph-surface);
           border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-lg);
           box-shadow: var(--eph-shadow-md);
+          min-width: 0;
         }
         .fb-medaillon {
           position: absolute;
-          top: -46px;
-          left: calc(50% - 46px);
-          width: 92px;
-          height: 92px;
+          top: -42px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 84px;
+          height: 84px;
           display: grid;
           place-items: center;
           border-radius: 50%;
@@ -95,7 +97,13 @@ export default function FeedbackBergerPage() {
           color: var(--eph-or-doux);
           box-shadow: var(--eph-shadow-md);
         }
-        .fb-etoiles { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+        .fb-etoiles {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 4px;
+          flex-wrap: wrap;
+        }
         .fb-etoiles button {
           padding: 6px;
           background: none;
@@ -105,16 +113,19 @@ export default function FeedbackBergerPage() {
           cursor: pointer;
           transition: transform .15s ease, filter .15s ease;
         }
-        .fb-etoiles button:hover { transform: scale(1.18); filter: drop-shadow(0 4px 10px rgba(212, 168, 83, 0.35)); }
+        .fb-etoiles svg { width: 44px; height: 44px; display: block; }
+        .fb-etoiles button:hover { transform: scale(1.14); filter: drop-shadow(0 4px 10px rgba(212, 168, 83, 0.35)); }
         .fb-etoiles button:focus-visible { outline: 3px solid var(--eph-violet-royal); border-radius: 50%; }
         .fb-mention {
           display: inline-block;
-          padding: 5px 18px;
+          max-width: 100%;
+          padding: 5px 16px;
           border-radius: 999px;
           font-weight: 700;
-          font-size: .92rem;
+          font-size: .9rem;
           background: var(--eph-violet-royal-soft);
           color: var(--eph-violet-royal);
+          overflow-wrap: anywhere;
         }
         .fb-zone {
           background: var(--eph-surface-subtle);
@@ -128,8 +139,13 @@ export default function FeedbackBergerPage() {
           box-shadow: 0 0 0 3px var(--eph-violet-royal-soft);
         }
         @media (max-width: 576px) {
-          .fb-hero { padding: 28px 18px 68px; }
-          .fb-carte { padding: 62px 18px 20px; }
+          .fb-hero { padding: 24px 16px 64px; }
+          .fb-carte { margin-top: -38px; padding: 54px 16px 18px; }
+          .fb-medaillon { top: -38px; width: 76px; height: 76px; }
+          .fb-medaillon svg { width: 42px; height: 42px; }
+          .fb-etoiles { gap: 2px; }
+          .fb-etoiles button { padding: 4px; }
+          .fb-etoiles svg { width: 36px; height: 36px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .fb-etoiles button { transition: none; }
@@ -139,14 +155,14 @@ export default function FeedbackBergerPage() {
 
       <div className="fb-hero" data-aos="fade-down">
         <h1 className="fs-2 fw-bold mb-2">Comment trouvez-vous l’application ?</h1>
-        <p className="mb-0" style={{ opacity: 0.92 }}>
+        <p className="mb-0 small" style={{ opacity: 0.92 }}>
           Votre avis nous aide à mieux servir les bergers de notre église.
         </p>
       </div>
 
       <div data-aos="fade-up">
         <form className="fb-carte" onSubmit={envoyer}>
-          <div className="fb-medaillon"><Visage size={52} /></div>
+          <div className="fb-medaillon"><Visage size={48} /></div>
 
           <div className="text-center mb-4">
             <div className="fb-etoiles mb-2" onMouseLeave={() => setSurvol(0)}>
@@ -159,7 +175,7 @@ export default function FeedbackBergerPage() {
                     onMouseEnter={() => setSurvol(n)}
                     onClick={() => { setNote(n); setMessage(null); }}
                   >
-                    {n <= affichee ? <MdStar size={48} /> : <MdStarBorder size={48} />}
+                    {n <= affichee ? <MdStar size={44} /> : <MdStarBorder size={44} />}
                   </button>
                 </span>
               ))}
@@ -184,7 +200,7 @@ export default function FeedbackBergerPage() {
           </div>
 
           {message && (
-            <div role="alert" className={`alert alert-${message.type} text-center`}>
+            <div role="alert" className={`alert alert-${message.type} text-center text-break`}>
               {message.text}
             </div>
           )}

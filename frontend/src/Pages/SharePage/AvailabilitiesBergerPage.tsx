@@ -42,7 +42,6 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
-/* Récupère toutes les pages d'une liste paginée */
 async function toutesLesPages<T>(
   lire: (page: number) => Promise<{ data: T[]; last_page: number }>
 ): Promise<T[]> {
@@ -70,7 +69,6 @@ export default function AvailabilitiesBergerPage() {
   const [exportFormat, setExportFormat] = useState<ExportFormat | null>(null);
   const [erreur, setErreur] = useState('');
 
-  /* Culte affiché : évite d'appliquer une réponse arrivée après un changement de culte */
   const culteActuel = useRef<number | null>(null);
   culteActuel.current = culteId;
 
@@ -78,7 +76,6 @@ export default function AvailabilitiesBergerPage() {
     AOS.init({ duration: 700, once: true });
   }, []);
 
-  /* Cultes programmés à venir et liste de MES brebis */
   useEffect(() => {
     Promise.all([
       sundaysService.getAll({ period: 'upcoming', status: 'scheduled', sort: 'asc', per_page: 100 }),
@@ -183,71 +180,77 @@ export default function AvailabilitiesBergerPage() {
   const culte = cultes.find((c) => c.id === culteId);
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '100%' }}>
       <style>{`
         .av-hero {
-          padding: 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+          padding: 20px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux);
         }
+        @media (min-width: 768px) { .av-hero { padding: 24px; } }
         .av-barre { height: 10px; border-radius: 999px; background: rgba(255,255,255,.2); overflow: hidden; }
         .av-barre span { display: block; height: 100%; background: var(--eph-or-doux); transition: width .4s; }
-        .av-dates { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; }
+        .av-dates { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
         .av-date {
-          flex-shrink: 0; min-width: 92px; padding: 10px; text-align: center; cursor: pointer;
+          flex-shrink: 0; min-width: 86px; padding: 10px; text-align: center; cursor: pointer;
           background: var(--eph-surface); border: 2px solid var(--eph-border);
           border-radius: var(--eph-radius-lg); color: var(--eph-bleu-nuit); text-transform: capitalize;
         }
-        .av-date strong { display: block; font-size: 1.6rem; line-height: 1.2; }
+        .av-date strong { display: block; font-size: 1.5rem; line-height: 1.2; }
         .av-date.actif { background: var(--eph-bleu-nuit); border-color: var(--eph-or-doux); color: var(--eph-surface); }
         .av-filtre {
-          display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; cursor: pointer;
+          display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; padding: 11px 12px; cursor: pointer;
           background: var(--eph-surface); border: 2px solid var(--eph-border); border-radius: var(--eph-radius-lg);
+          min-width: 0;
         }
         .av-filtre.actif { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
         .av-carte {
-          height: 100%; padding: 16px; background: var(--eph-surface); border: 1px solid var(--eph-border);
+          height: 100%; padding: 15px; background: var(--eph-surface); border: 1px solid var(--eph-border);
           border-left: 5px solid var(--eph-border); border-radius: var(--eph-radius-lg);
-          transition: box-shadow .2s, border-color .2s;
+          transition: box-shadow .2s, border-color .2s; min-width: 0;
         }
         .av-carte:hover { box-shadow: var(--eph-shadow-md); }
         .av-carte.present { border-left-color: #15803D; }
         .av-carte.absent { border-left-color: #B91C1C; }
         .av-carte.uncertain { border-left-color: var(--eph-or-doux); }
         .av-avatar {
-          width: 46px; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+          width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
           border-radius: 50%; background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); font-weight: 800;
         }
-        .av-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+        .av-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
         .av-choix button {
-          display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 2px; cursor: pointer;
-          font-size: .82rem; font-weight: 600; background: var(--eph-surface-subtle); color: var(--eph-text-muted);
-          border: 0; border-radius: var(--eph-radius-sm);
+          display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; cursor: pointer;
+          font-size: .8rem; font-weight: 600; background: var(--eph-surface-subtle); color: var(--eph-text-muted);
+          border: 0; border-radius: var(--eph-radius-sm); min-width: 0;
         }
         .av-choix button:disabled { opacity: .5; cursor: wait; }
         .av-choix button.present.actif { background: #15803D; color: #fff; }
         .av-choix button.absent.actif { background: #B91C1C; color: #fff; }
         .av-choix button.uncertain.actif { background: var(--eph-or-doux); color: var(--eph-bleu-nuit); }
+        @media (max-width: 575.98px) {
+          .av-choix button { font-size: .74rem; padding: 8px 2px; }
+          .av-toolbar-btns button { flex: 1 1 auto; justify-content: center; }
+        }
       `}</style>
 
       {/* Bannière */}
       <div className="av-hero mb-3" data-aos="fade-down">
         <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="fs-3 fw-bold mb-1">Pointage des présences</h1>
             {culte ? (
-              <div className="d-flex flex-wrap gap-3 small">
+              <div className="d-flex flex-wrap gap-2 gap-sm-3 small">
                 <span style={{ color: 'var(--eph-or-doux)' }} className="fw-bold">
                   {lireDate(culte.service_date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
                 </span>
                 <span><MdSchedule className="me-1" />{culte.start_time?.slice(0, 5) ?? 'Heure à définir'}</span>
-                <span><MdPlace className="me-1" />{culte.location}</span>
+                <span className="text-break"><MdPlace className="me-1" />{culte.location}</span>
               </div>
             ) : (
               <span className="small">Aucun culte sélectionné</span>
             )}
           </div>
-          <div className="fw-bold">{repondues} / {brebis.length} pointées</div>
+          <div className="fw-bold text-nowrap">{repondues} / {brebis.length} pointées</div>
         </div>
         <div className="av-barre"><span style={{ width: `${progression}%` }} /></div>
       </div>
@@ -288,9 +291,9 @@ export default function AvailabilitiesBergerPage() {
                   <button type="button" aria-pressed={filtre === s}
                     className={`av-filtre ${filtre === s ? 'actif' : ''}`}
                     onClick={() => { setFiltre(filtre === s ? '' : s); setPage(1); }}>
-                    <Icone size={24} style={{ color: 'var(--eph-violet-royal)' }} />
+                    <Icone size={22} style={{ color: 'var(--eph-violet-royal)', flexShrink: 0 }} />
                     <span className="fs-4 fw-bold" style={{ color: 'var(--eph-bleu-nuit)' }}>{compte(s)}</span>
-                    <span className="small" style={{ color: 'var(--eph-text-muted)' }}>{pluriel}</span>
+                    <span className="small text-truncate" style={{ color: 'var(--eph-text-muted)' }}>{pluriel}</span>
                   </button>
                 </div>
               );
@@ -299,34 +302,36 @@ export default function AvailabilitiesBergerPage() {
 
           {/* Recherche + Exports mes brebis */}
           <div className="d-flex flex-wrap gap-2 mb-3">
-            <div className="input-group flex-grow-1" style={{ minWidth: 240 }}>
+            <div className="input-group flex-grow-1" style={{ minWidth: 0 }}>
               <span className="input-group-text"><MdSearch /></span>
               <input type="search" className="form-control" aria-label="Rechercher une brebis"
                 placeholder="Rechercher par nom ou numéro" value={recherche}
                 onChange={(e) => { setRecherche(e.target.value); setPage(1); }} />
             </div>
-            <button
-              type="button"
-              className="eph-btn-secondary"
-              disabled={culteId === null || brebis.length === 0 || exportFormat !== null}
-              onClick={() => exporter('excel')}
-            >
-              {exportFormat === 'excel' ? <span className="spinner-border spinner-border-sm" /> : <MdFileDownload size={18} />}
-              <span className="d-none d-sm-inline">Excel</span>
-            </button>
-            <button
-              type="button"
-              className="eph-btn-secondary"
-              disabled={culteId === null || brebis.length === 0 || exportFormat !== null}
-              onClick={() => exporter('pdf')}
-            >
-              {exportFormat === 'pdf' ? <span className="spinner-border spinner-border-sm" /> : <MdPictureAsPdf size={18} />}
-              <span className="d-none d-sm-inline">PDF</span>
-            </button>
-            <button type="button" className="eph-btn-secondary" disabled={!recherche && !filtre}
-              onClick={() => { setRecherche(''); setFiltre(''); setPage(1); }}>
-              <MdRestartAlt /> <span className="d-none d-md-inline">Réinitialiser</span>
-            </button>
+            <div className="d-flex flex-wrap gap-2 av-toolbar-btns w-100 w-sm-auto">
+              <button
+                type="button"
+                className="eph-btn-secondary"
+                disabled={culteId === null || brebis.length === 0 || exportFormat !== null}
+                onClick={() => exporter('excel')}
+              >
+                {exportFormat === 'excel' ? <span className="spinner-border spinner-border-sm" /> : <MdFileDownload size={18} />}
+                <span>Excel</span>
+              </button>
+              <button
+                type="button"
+                className="eph-btn-secondary"
+                disabled={culteId === null || brebis.length === 0 || exportFormat !== null}
+                onClick={() => exporter('pdf')}
+              >
+                {exportFormat === 'pdf' ? <span className="spinner-border spinner-border-sm" /> : <MdPictureAsPdf size={18} />}
+                <span>PDF</span>
+              </button>
+              <button type="button" className="eph-btn-secondary" disabled={!recherche && !filtre}
+                onClick={() => { setRecherche(''); setFiltre(''); setPage(1); }}>
+                <MdRestartAlt /> <span>Réinitialiser</span>
+              </button>
+            </div>
           </div>
 
           {/* Brebis */}
@@ -345,18 +350,17 @@ export default function AvailabilitiesBergerPage() {
                     <article className={`av-carte ${statut}`}>
                       <div className="d-flex align-items-center gap-3">
                         <div className="av-avatar">{b.nom.charAt(0).toUpperCase()}</div>
-                        <div style={{ minWidth: 0 }}>
+                        <div className="min-w-0 flex-grow-1">
                           <div className="fw-bold text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{b.nom}</div>
-                          <a href={`tel:${b.numero}`} className="small text-decoration-none" style={{ color: 'var(--eph-text-muted)' }}>
-                            <MdPhone className="me-1" />{b.numero}
+                          <a href={`tel:${b.numero}`} className="small text-decoration-none d-inline-flex align-items-center text-break" style={{ color: 'var(--eph-text-muted)' }}>
+                            <MdPhone className="me-1 flex-shrink-0" />{b.numero}
                           </a>
                         </div>
-                        <span className="eph-badge-gold ms-auto text-nowrap">
+                        <span className="eph-badge-gold ms-auto text-nowrap flex-shrink-0">
                           {envoi ? <span className="spinner-border spinner-border-sm" /> : STATUTS[statut].texte}
                         </span>
                       </div>
 
-                      {/* Un second clic sur le statut actif le remet en attente */}
                       <div className="av-choix">
                         {CHOIX.map((s) => {
                           const { texte, Icone } = STATUTS[s];
@@ -364,7 +368,7 @@ export default function AvailabilitiesBergerPage() {
                             <button key={s} type="button" disabled={envoi} aria-pressed={statut === s}
                               className={`${s} ${statut === s ? 'actif' : ''}`}
                               onClick={() => enregistrer(b.id, statut === s ? 'pending' : s)}>
-                              <Icone /> {texte}
+                              <Icone /> <span className="text-truncate">{texte}</span>
                             </button>
                           );
                         })}
@@ -389,7 +393,7 @@ export default function AvailabilitiesBergerPage() {
           )}
 
           {/* Pagination */}
-          <div className="d-flex justify-content-between align-items-center mt-3">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
             <button type="button" className="eph-btn-secondary" disabled={pageActuelle <= 1} onClick={() => setPage(pageActuelle - 1)}>
               <MdChevronLeft /> Précédent
             </button>

@@ -39,14 +39,13 @@ const PERIODES = [
 
 const PAR_PAGE = 10;
 
-/* La brebis a-t-elle été ajoutée pendant la période choisie ? */
 const dansPeriode = (date: string | null | undefined, periode: string) => {
   if (!periode) return true;
   if (!date) return false;
 
   const debut = new Date();
   debut.setHours(0, 0, 0, 0);
-  if (periode === 'semaine') debut.setDate(debut.getDate() - ((debut.getDay() + 6) % 7)); // lundi
+  if (periode === 'semaine') debut.setDate(debut.getDate() - ((debut.getDay() + 6) % 7));
   if (periode === 'mois') debut.setDate(1);
   if (periode === 'semestre') debut.setMonth(debut.getMonth() < 6 ? 0 : 6, 1);
   if (periode === 'annee') debut.setMonth(0, 1);
@@ -54,7 +53,6 @@ const dansPeriode = (date: string | null | undefined, periode: string) => {
   return new Date(date) >= debut;
 };
 
-/* Ignore les majuscules et les accents pendant la recherche */
 const normaliser = (texte: string) =>
   texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
@@ -67,7 +65,6 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
-/* Vérifie si le numéro commence par un indicatif international valide (ex. +33, +237) */
 const aPrefixeInternational = (numero: string): boolean => {
   const propre = numero.replace(/[\s().-]/g, '');
   return /^\+[1-9]\d{6,14}$/.test(propre);
@@ -93,7 +90,6 @@ export default function SheePage() {
     AOS.init({ duration: 800, once: true });
   }, []);
 
-  /* Chargement de toutes MES brebis, pour filtrer sur la liste complète */
   const charger = useCallback(async () => {
     setChargement(true);
     try {
@@ -115,7 +111,6 @@ export default function SheePage() {
     charger();
   }, [charger]);
 
-  /* Filtrage, tri et pagination */
   const terme = normaliser(filtres.recherche);
   const chiffres = /^[\d\s.+()-]+$/.test(terme) ? terme.replace(/\D/g, '') : '';
 
@@ -261,7 +256,6 @@ export default function SheePage() {
   };
 
   const ouvrirWhatsapp = async (id: number) => {
-    // L'onglet est ouvert tout de suite, sinon le navigateur le bloque
     const onglet = window.open('', '_blank');
     if (onglet) onglet.opener = null;
 
@@ -321,33 +315,41 @@ export default function SheePage() {
   };
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '100%' }}>
       <style>{`
-        .eph-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; }
-        .eph-table td { padding: 12px; vertical-align: middle; }
+        .eph-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; white-space: nowrap; }
+        .eph-table td { padding: 11px 10px; vertical-align: middle; }
+        .eph-actions-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; }
         .eph-action {
-          display: inline-flex; padding: 7px; margin: 2px; cursor: pointer;
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 34px; height: 34px; cursor: pointer; flex-shrink: 0;
           background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal);
-          border: 0; border-radius: var(--eph-radius-sm);
+          border: 0; border-radius: var(--eph-radius-sm); text-decoration: none;
         }
         .eph-action--appel { background: var(--eph-or-doux-soft); color: var(--eph-bleu-nuit); }
         .eph-action--danger { background: #FEF2F2; color: #B91C1C; }
         .eph-fond {
-          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, 0.65); backdrop-filter: blur(4px);
         }
-        .eph-fenetre { width: 100%; max-width: 500px; margin: auto; animation: eph-zoom 0.25s ease; }
+        .eph-fenetre { width: 100%; max-width: 500px; max-height: 92dvh; overflow-y: auto; margin: auto; animation: eph-zoom 0.25s ease; }
         @keyframes eph-zoom { from { opacity: 0; transform: scale(0.92); } }
+        @media (max-width: 575.98px) {
+          .eph-table td { padding: 10px 6px; }
+          .eph-action { width: 30px; height: 30px; font-size: 0.95rem; }
+          .eph-toolbar-btns .btn,
+          .eph-toolbar-btns button { flex: 1 1 auto; justify-content: center; }
+        }
       `}</style>
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2" data-aos="fade-down">
-        <div>
+      <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3" data-aos="fade-down">
+        <div className="min-w-0">
           <h1 className="fs-3 fw-bold mb-1" style={{ color: 'var(--eph-bleu-nuit)' }}>Mes brebis</h1>
-          <p className="mb-0" style={{ color: 'var(--eph-text-muted)' }}>
+          <p className="mb-0 small" style={{ color: 'var(--eph-text-muted)' }}>
             {filtreActif ? `${resultats.length} résultat(s) sur ${liste.length} brebis` : `${liste.length} brebis`}
           </p>
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div className="d-flex flex-wrap gap-2 eph-toolbar-btns w-100 w-sm-auto">
           <button
             type="button"
             className="eph-btn-secondary"
@@ -375,12 +377,12 @@ export default function SheePage() {
       {message && (
         <div role="alert" className={`alert alert-${message.type} d-flex align-items-center gap-2`}>
           {message.type === 'success' ? <MdCheckCircleOutline /> : <MdErrorOutline />}
-          <span>{message.text}</span>
+          <span className="min-w-0 text-break">{message.text}</span>
         </div>
       )}
 
       <div className="eph-card eph-card--gold-accent" data-aos="fade-up">
-        <div className="row g-2 mb-2">
+        <div className="row g-2 mb-3">
           <div className="col-12">
             <div className="input-group">
               <span className="input-group-text"><MdSearch /></span>
@@ -432,7 +434,7 @@ export default function SheePage() {
           <table className="table table-hover eph-table mb-0">
             <thead>
               <tr>
-                <th>Nom</th>
+                <th>Brebis</th>
                 <th className="d-none d-md-table-cell">Numéro</th>
                 <th className="d-none d-md-table-cell">Adresse</th>
                 <th className="d-none d-lg-table-cell">Berger</th>
@@ -447,26 +449,34 @@ export default function SheePage() {
               ) : (
                 visibles.map((b) => (
                   <tr key={b.id}>
-                    <td className="fw-semibold">{b.nom}</td>
+                    <td className="min-w-0">
+                      <div className="fw-semibold text-break">{b.nom}</div>
+                      <div className="small d-md-none" style={{ color: 'var(--eph-text-muted)' }}>
+                        {b.numero}
+                        {b.adresse ? ` · ${b.adresse}` : ''}
+                      </div>
+                    </td>
                     <td className="d-none d-md-table-cell">{b.numero}</td>
                     <td className="d-none d-md-table-cell text-break">{b.adresse || '—'}</td>
                     <td className="d-none d-lg-table-cell">{nomBerger(b) || '—'}</td>
                     <td className="text-end">
-                      <a className="eph-action eph-action--appel" href={`tel:${b.numero}`} title="Appeler" aria-label="Appeler">
-                        <MdCall />
-                      </a>
-                      <button type="button" className="eph-action eph-action--appel" title="WhatsApp" aria-label="WhatsApp" onClick={() => ouvrir({ type: 'whatsapp', brebis: b })}>
-                        <MdChat />
-                      </button>
-                      <button type="button" className="eph-action" title="Voir" aria-label="Voir" onClick={() => ouvrir({ type: 'voir', brebis: b })}>
-                        <MdVisibility />
-                      </button>
-                      <button type="button" className="eph-action" title="Modifier" aria-label="Modifier" onClick={() => ouvrir({ type: 'modifier', brebis: b })}>
-                        <MdEdit />
-                      </button>
-                      <button type="button" className="eph-action eph-action--danger" title="Supprimer" aria-label="Supprimer" onClick={() => ouvrir({ type: 'supprimer', brebis: b })}>
-                        <MdDelete />
-                      </button>
+                      <div className="eph-actions-cell">
+                        <a className="eph-action eph-action--appel" href={`tel:${b.numero}`} title="Appeler" aria-label="Appeler">
+                          <MdCall />
+                        </a>
+                        <button type="button" className="eph-action eph-action--appel" title="WhatsApp" aria-label="WhatsApp" onClick={() => ouvrir({ type: 'whatsapp', brebis: b })}>
+                          <MdChat />
+                        </button>
+                        <button type="button" className="eph-action" title="Voir" aria-label="Voir" onClick={() => ouvrir({ type: 'voir', brebis: b })}>
+                          <MdVisibility />
+                        </button>
+                        <button type="button" className="eph-action" title="Modifier" aria-label="Modifier" onClick={() => ouvrir({ type: 'modifier', brebis: b })}>
+                          <MdEdit />
+                        </button>
+                        <button type="button" className="eph-action eph-action--danger" title="Supprimer" aria-label="Supprimer" onClick={() => ouvrir({ type: 'supprimer', brebis: b })}>
+                          <MdDelete />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -475,7 +485,7 @@ export default function SheePage() {
           </table>
         </div>
 
-        <div className="d-flex justify-content-between align-items-center mt-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
           <button type="button" className="eph-btn-secondary" disabled={pageActuelle <= 1 || chargement} onClick={() => setPage(pageActuelle - 1)}>
             <MdChevronLeft /> Précédent
           </button>
@@ -533,7 +543,7 @@ export default function SheePage() {
                   <MdWarningAmber size={48} style={{ color: 'var(--eph-or-doux)' }} />
                   <p className="mt-2 mb-1">Supprimer <strong>{fenetre.brebis.nom}</strong> ?</p>
                   <p className="small" style={{ color: 'var(--eph-text-muted)' }}>Cette action est définitive.</p>
-                  <div className="d-flex gap-2 justify-content-center">
+                  <div className="d-flex flex-wrap gap-2 justify-content-center">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button
                       type="button" className="eph-btn-primary" style={{ background: '#B91C1C' }}
@@ -550,7 +560,7 @@ export default function SheePage() {
                   {champ('nom', 'Nom')}
                   {champ('numero', 'Numéro avec indicatif (ex. +33612345678 ou +237...)', 'tel')}
                   {champ('adresse', 'Adresse (facultatif)', 'text', false)}
-                  <div className="d-flex gap-2 justify-content-end">
+                  <div className="d-flex flex-wrap gap-2 justify-content-end">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button type="submit" className="eph-btn-primary" disabled={envoi}>
                       {envoi ? <span className="spinner-border spinner-border-sm" /> : 'Enregistrer'}
