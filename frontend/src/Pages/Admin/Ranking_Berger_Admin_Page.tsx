@@ -100,34 +100,53 @@ export default function Ranking_Berger_Admin_Page() {
   const lastPage = resultat?.last_page ?? 1;
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       <style>{`
-        .rk-hero { padding: 28px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+        .rk-hero { padding: 20px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); }
-        .rk-or { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 0;
-          border-radius: var(--eph-radius-md); background: var(--eph-or-doux); color: var(--eph-bleu-nuit); font-weight: 700; }
-        .rk-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px; margin-bottom: 12px;
+        @media (min-width: 768px) { .rk-hero { padding: 28px; } }
+        .rk-or { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border: 0;
+          border-radius: var(--eph-radius-md); background: var(--eph-or-doux); color: var(--eph-bleu-nuit); font-weight: 700;
+          width: 100%; cursor: pointer; }
+        @media (min-width: 576px) { .rk-or { width: auto; } }
+
+        .rk-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; margin-bottom: 12px;
           background: var(--eph-surface); border: 1px solid var(--eph-border); border-radius: var(--eph-radius-lg);
           transition: box-shadow .2s, border-color .2s; }
+        @media (min-width: 768px) { .rk-ligne { gap: 16px; padding: 16px; } }
         .rk-ligne:hover { box-shadow: var(--eph-shadow-md); border-color: var(--eph-or-doux); }
         .rk-ligne.podium { border-left: 5px solid var(--eph-or-doux); }
-        .rk-rang { width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; font-size: 1.4rem;
+        .rk-rang { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; font-size: 1.25rem;
           font-weight: 800; border-radius: 50%; background: var(--eph-bleu-nuit); color: var(--eph-or-doux); }
-        .rk-chiffre { min-width: 76px; text-align: center; }
-        .rk-chiffre strong { display: block; font-size: 1.4rem; color: var(--eph-bleu-nuit); }
-        .rk-chiffre small { color: var(--eph-text-muted); }
+        @media (min-width: 768px) { .rk-rang { width: 56px; height: 56px; font-size: 1.4rem; } }
+
+        .rk-identite { flex: 1 1 200px; min-width: 0; }
+        .rk-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; }
+        @media (min-width: 1200px) { .rk-stats { display: flex; width: auto; gap: 12px; } }
+        .rk-chiffre { min-width: 0; text-align: center; background: var(--eph-surface-subtle); padding: 6px 4px; border-radius: 8px; }
+        @media (min-width: 1200px) { .rk-chiffre { min-width: 70px; background: transparent; padding: 0; } }
+        .rk-chiffre strong { display: block; font-size: 1.15rem; color: var(--eph-bleu-nuit); line-height: 1.15; }
+        @media (min-width: 1200px) { .rk-chiffre strong { font-size: 1.4rem; } }
+        .rk-chiffre small { color: var(--eph-text-muted); font-size: 0.72rem; }
+
+        .rk-actions { display: flex; gap: 8px; width: 100%; }
+        .rk-actions > button { flex: 1 1 0; justify-content: center; }
+        @media (min-width: 1200px) { .rk-actions { width: auto; margin-left: auto; } .rk-actions > button { flex: 0 0 auto; } }
+
         .rk-barre { height: 7px; margin-top: 6px; border-radius: 99px; overflow: hidden; background: var(--eph-surface-subtle); }
         .rk-barre span { display: block; height: 100%;
           background: linear-gradient(90deg, var(--eph-violet-royal), var(--eph-or-doux)); }
-        .rk-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+        .rk-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px); }
+        @media (min-width: 576px) { .rk-fond { padding: 16px; } }
+        .rk-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
       `}</style>
 
-      <div className="rk-hero mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3" data-aos="fade-down">
-        <div>
+      <div className="rk-hero mb-3 d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-sm-center gap-3" data-aos="fade-down">
+        <div style={{ minWidth: 0 }}>
           <h1 className="fs-3 fw-bold mb-1"><MdEmojiEvents className="me-2" />Classement des bergers</h1>
-          <p className="mb-0">Selon le nombre de présences de leurs brebis.</p>
+          <p className="mb-0 small">Selon le nombre de présences de leurs brebis.</p>
         </div>
         <button type="button" className="rk-or" onClick={() => ouvrir({ type: 'tous' })}>
           <MdSend /> Notifier tous les bergers
@@ -188,14 +207,14 @@ export default function Ranking_Berger_Admin_Page() {
               {TRIS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </div>
-          <div className="col-6 col-md-2">
+          <div className="col-12 col-sm-6 col-md-2">
             <select className="form-select" aria-label="Lignes par page" value={filtres.per_page}
                     onChange={(e) => changer({ per_page: Number(e.target.value) })}>
               {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{n} par page</option>)}
             </select>
           </div>
-          <div className="col-12 d-flex justify-content-end">
-            <button type="button" className="eph-btn-secondary" onClick={() => setFiltres(FILTRES)}>
+          <div className="col-12 d-flex justify-content-sm-end">
+            <button type="button" className="eph-btn-secondary w-100 w-sm-auto justify-content-center" onClick={() => setFiltres(FILTRES)}>
               <MdRestartAlt /> Réinitialiser
             </button>
           </div>
@@ -214,24 +233,26 @@ export default function Ranking_Berger_Admin_Page() {
           return (
             <article key={l.id} className={`rk-ligne ${podium ? 'podium' : ''}`} data-aos="fade-up" data-aos-delay={(i % 5) * 60}>
               <div className="rk-rang">{podium ? MEDAILLES[l.position! - 1] : l.position}</div>
-              <div style={{ flex: '1 1 180px' }}>
-                <strong style={{ color: 'var(--eph-bleu-nuit)' }}>{l.berger.prenom} {l.berger.nom}</strong>
+              <div className="rk-identite">
+                <strong className="text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{l.berger.prenom} {l.berger.nom}</strong>
                 {podium && (
                   <span className="badge ms-2" style={{ background: 'var(--eph-or-doux)', color: 'var(--eph-bleu-nuit)' }}>
                     {MEDAILLES[l.position! - 1]} {l.position === 1 ? '1er' : `${l.position}e`}
                   </span>
                 )}
-                <div className="small" style={{ color: 'var(--eph-text-muted)' }}>{l.berger.numero}</div>
+                <div className="small text-break" style={{ color: 'var(--eph-text-muted)' }}>{l.berger.numero}</div>
                 <div className="rk-barre"><span style={{ width: `${l.attendance_rate}%` }} /></div>
                 <small>{l.attendance_rate} % de présence</small>
               </div>
-              {([
-                ['Présences', l.presents_count], ['Brebis', l.total_brebis], ['Venues', l.present_brebis],
-                ['Nouvelles', l.new_brebis], ['Absences', l.absents_count],
-              ] as const).map(([nom, valeur]) => (
-                <div key={nom} className="rk-chiffre"><strong>{valeur}</strong><small>{nom}</small></div>
-              ))}
-              <div className="d-flex gap-2 ms-auto">
+              <div className="rk-stats">
+                {([
+                  ['Présences', l.presents_count], ['Brebis', l.total_brebis], ['Venues', l.present_brebis],
+                  ['Nouvelles', l.new_brebis], ['Absences', l.absents_count],
+                ] as const).map(([nom, valeur]) => (
+                  <div key={nom} className="rk-chiffre"><strong>{valeur}</strong><small>{nom}</small></div>
+                ))}
+              </div>
+              <div className="rk-actions">
                 <button type="button" className="eph-btn-primary" disabled={l.felicite}
                         onClick={() => ouvrir({ type: 'feliciter', ligne: l })}>
                   {l.felicite ? <><MdCheck /> Félicité</> : <><MdCelebration /> Féliciter</>}
@@ -246,7 +267,7 @@ export default function Ranking_Berger_Admin_Page() {
         })
       )}
 
-      <div className="d-flex justify-content-between align-items-center mt-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
         <button type="button" className="eph-btn-secondary" disabled={page <= 1 || chargement}
                 onClick={() => changer({ page: page - 1 })}><MdChevronLeft /> Précédent</button>
         <span className="small fw-semibold">Page {page} / {lastPage}</span>
@@ -256,7 +277,7 @@ export default function Ranking_Berger_Admin_Page() {
 
       {fenetre && createPortal(
         <div className="rk-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 460 }} onSubmit={envoyer}>
+          <form className="eph-card eph-card--gold-accent rk-modal m-auto w-100" style={{ maxWidth: 460 }} onSubmit={envoyer}>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                 {fenetre.type === 'tous' ? 'Notifier tous les bergers'
@@ -273,7 +294,7 @@ export default function Ranking_Berger_Admin_Page() {
                         value={texte} onChange={(e) => setTexte(e.target.value)} />
             )}
             <div className="d-flex justify-content-end mt-3">
-              <button type="submit" className="eph-btn-primary" disabled={envoi}>
+              <button type="submit" className="eph-btn-primary w-100 w-sm-auto justify-content-center" disabled={envoi}>
                 {envoi ? <span className="spinner-border spinner-border-sm" /> : <><MdSend /> Envoyer</>}
               </button>
             </div>

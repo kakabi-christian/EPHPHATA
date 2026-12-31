@@ -3,8 +3,7 @@ import { Outlet } from 'react-router-dom';
 //@ts-ignore
 import '../../App.css';
 import Sidebar from '../Berger/Sidebar';
-import TopBarAdmin from '../Admin/TopBarAdmin';
-
+import TopBarBerger from './Top_Bar_Berger';
 const DashboardBerger: React.FC = () => {
     // État pour la réduction de la sidebar (desktop)
     const [isCollapsed, setIsCollapsed] = useState(true);
@@ -40,7 +39,7 @@ const DashboardBerger: React.FC = () => {
                     backgroundColor: 'var(--eph-surface)',
                 }}
             >
-                <TopBarAdmin onMenuClick={() => setIsMobileOpen(true)} />
+                <TopBarBerger onMenuClick={() => setIsMobileOpen(true)} />
 
                 {/* CONTENU DYNAMIQUE DES PAGES */}
                 <main className="py-3 py-md-4 px-3 px-md-4 flex-grow-1">

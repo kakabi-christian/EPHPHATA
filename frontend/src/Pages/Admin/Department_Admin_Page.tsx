@@ -10,6 +10,7 @@ import {
   MdChevronLeft, MdChevronRight, MdWarningAmber, MdPersonOff,
 } from 'react-icons/md';
 import { departmentService } from '../../Services/Department';
+import { photoSrc } from '../../Services/UtilisateurService';
 import type { Department, DepartmentPage, DepartmentResponsable } from '../../Models/Department';
 //@ts-ignore
 import '../../App.css';
@@ -43,6 +44,7 @@ export default function Department_Admin_Page() {
   const [message, setMessage] = useState<{ type: string; text: string } | null>(null);
   const [fenetre, setFenetre] = useState<Fenetre>(null);
   const [erreurFenetre, setErreurFenetre] = useState('');
+  const [photosEnErreur, setPhotosEnErreur] = useState<Record<string, boolean>>({});
   const requete = useRef(0);
 
   useEffect(() => { AOS.init({ duration: 700, once: true }); }, []);
@@ -144,28 +146,33 @@ export default function Department_Admin_Page() {
   const lastPage = resultat?.last_page ?? 1;
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       <style>{`
-        .dep-hero { padding: 26px 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+        .dep-hero { padding: 20px 18px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); box-shadow: var(--eph-shadow-md); }
+        @media (min-width: 768px) { .dep-hero { padding: 26px 24px; } }
         .dep-champ { background-color: var(--eph-surface-subtle); border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-sm); }
         .dep-champ:focus { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
-        .dep-carte { transition: transform .2s, box-shadow .2s; }
+        .dep-carte { transition: transform .2s, box-shadow .2s; min-width: 0; }
         .dep-carte:hover { transform: translateY(-3px); box-shadow: var(--eph-shadow-md); }
-        .dep-avatar { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0;
+        .dep-avatar { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0;
           border-radius: 50%; object-fit: cover; font-weight: 700;
           background: var(--eph-bleu-nuit); color: var(--eph-or-doux); border: 2px solid var(--eph-or-doux); }
-        .dep-action { display: inline-flex; padding: 8px; border: 0; border-radius: var(--eph-radius-sm);
+        @media (min-width: 768px) { .dep-avatar { width: 52px; height: 52px; } }
+        .dep-action { display: inline-flex; align-items: center; justify-content: center; padding: 8px;
+          border: 0; border-radius: var(--eph-radius-sm); cursor: pointer; flex-shrink: 0;
           background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
-        .dep-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+        .dep-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px); }
+        @media (min-width: 576px) { .dep-fond { padding: 16px; } }
+        .dep-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
       `}</style>
 
       <div className="dep-hero mb-3" data-aos="fade-down">
         <h1 className="fs-3 fw-bold mb-1"><MdApartment className="me-2" />Départements</h1>
-        <p className="mb-0">
+        <p className="mb-0 small">
           {resultat?.total ?? 0} département(s). Le responsable désigné reçoit une notification.
         </p>
       </div>
@@ -183,7 +190,7 @@ export default function Department_Admin_Page() {
           </form>
         </div>
 
-        <div className="col-12 col-xl-8">
+        <div className="col-12 col-xl-8" style={{ minWidth: 0 }}>
           <div className="input-group mb-3" data-aos="fade-left">
             <span className="input-group-text"><MdSearch /></span>
             <input type="search" className="form-control dep-champ" aria-label="Rechercher"
@@ -198,41 +205,57 @@ export default function Department_Admin_Page() {
               {recherche ? 'Aucun département trouvé.' : 'Créez votre premier département.'}
             </div>
           ) : (
-            departements.map((d, i) => (
-              <div key={d.id} className="eph-card eph-card--gold-accent dep-carte mb-3"
-                   data-aos="fade-up" data-aos-delay={i * 60}>
-                <div className="d-flex flex-wrap align-items-center gap-3">
-                  {d.responsable?.photo_url ? (
-                    <img className="dep-avatar" src={d.responsable.photo_url} alt="" />
-                  ) : (
-                    <span className="dep-avatar">
-                      {d.responsable ? `${d.responsable.prenom[0]}${d.responsable.nom[0]}` : <MdPersonOff />}
-                    </span>
-                  )}
-                  <div className="flex-grow-1">
-                    <h3 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>{d.nom}</h3>
-                    {d.intitule && (
-                      <div className="small" style={{ color: 'var(--eph-text-muted)' }}>{d.intitule}</div>
-                    )}
-                    <span className="eph-badge-gold mt-2 d-inline-block">
-                      {d.responsable ? `${d.responsable.prenom} ${d.responsable.nom}` : 'Sans responsable'}
-                    </span>
-                  </div>
-                  <div className="d-flex gap-2">
-                    <button type="button" className="dep-action" title="Modifier" aria-label="Modifier"
-                            onClick={() => ouvrir('modifier', d)}><MdEdit /></button>
-                    <button type="button" className="dep-action" title="Supprimer" aria-label="Supprimer"
-                            style={{ background: '#FEF2F2', color: '#B91C1C' }}
-                            onClick={() => ouvrir('supprimer', d)}><MdDelete /></button>
+            departements.map((d, i) => {
+              const rawPhoto = d.responsable?.photo_url || (d.responsable as any)?.photo;
+              const src = photoSrc(rawPhoto);
+              const cleErreur = `${d.id}:${src ?? ''}`;
+              const initiales = d.responsable
+                ? `${d.responsable.prenom?.[0] ?? ''}${d.responsable.nom?.[0] ?? ''}`.toUpperCase()
+                : '';
+
+              return (
+                <div key={d.id} className="eph-card eph-card--gold-accent dep-carte mb-3"
+                     data-aos="fade-up" data-aos-delay={i * 60}>
+                  <div className="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                    <div className="d-flex align-items-center gap-3 flex-grow-1" style={{ minWidth: 0 }}>
+                      {src && !photosEnErreur[cleErreur] ? (
+                        <img
+                          className="dep-avatar"
+                          src={src}
+                          alt={`${d.responsable?.prenom ?? ''} ${d.responsable?.nom ?? ''}`.trim()}
+                          onError={() =>
+                            setPhotosEnErreur((prev) => ({ ...prev, [cleErreur]: true }))
+                          }
+                        />
+                      ) : (
+                        <span className="dep-avatar">
+                          {initiales || <MdPersonOff />}
+                        </span>
+                      )}
+                      <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                        <h3 className="fs-5 fw-bold mb-0 text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{d.nom}</h3>
+                        {d.intitule && (
+                          <div className="small text-break" style={{ color: 'var(--eph-text-muted)' }}>{d.intitule}</div>
+                        )}
+                        <span className="eph-badge-gold mt-2 d-inline-block text-break">
+                          {d.responsable ? `${d.responsable.prenom} ${d.responsable.nom}` : 'Sans responsable'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="d-flex gap-2 justify-content-end">
+                      <button type="button" className="dep-action" title="Modifier" aria-label="Modifier"
+                              onClick={() => ouvrir('modifier', d)}><MdEdit /></button>
+                      <button type="button" className="dep-action" title="Supprimer" aria-label="Supprimer"
+                              style={{ background: '#FEF2F2', color: '#B91C1C' }}
+                              onClick={() => ouvrir('supprimer', d)}><MdDelete /></button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
 
-          <br />
-
-          <div className="d-flex justify-content-between align-items-center">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
             <button type="button" className="eph-btn-secondary" disabled={page <= 1 || chargement}
                     onClick={() => setPage(page - 1)}><MdChevronLeft /> Précédent</button>
             <span className="small fw-semibold">Page {page} / {lastPage}</span>
@@ -244,7 +267,7 @@ export default function Department_Admin_Page() {
 
       {fenetre && createPortal(
         <div className="dep-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 440 }} onSubmit={valider}>
+          <form className="eph-card eph-card--gold-accent dep-modal m-auto w-100" style={{ maxWidth: 440 }} onSubmit={valider}>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                 {fenetre.type === 'modifier' ? 'Modifier le département' : 'Supprimer le département'}
@@ -262,7 +285,7 @@ export default function Department_Admin_Page() {
               </div>
             )}
 
-            <div className="d-flex justify-content-end gap-2 mt-3">
+            <div className="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-3">
               <button type="button" className="eph-btn-secondary" disabled={envoi}
                       onClick={() => setFenetre(null)}>Annuler</button>
               <button type="submit" className="eph-btn-primary" disabled={envoi}

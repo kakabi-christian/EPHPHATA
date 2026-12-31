@@ -8,7 +8,7 @@ import 'aos/dist/aos.css';
 import {
   MdFlag, MdAdd, MdEdit, MdDelete, MdClose, MdSearch, MdRestartAlt,
   MdChevronLeft, MdChevronRight, MdArrowUpward, MdArrowDownward, MdWarningAmber,
-  MdPictureAsPdf,
+  MdPictureAsPdf, MdPlace, MdGroups,
 } from 'react-icons/md';
 import { goalSundayService } from '../../Services/Goal_Sunday_Service';
 import type {
@@ -204,37 +204,62 @@ export default function Goal_Sunday_Service_Admin_Page() {
   const filtreActif = Object.values(filtres).some(Boolean);
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0, overflowX: 'clip' }}>
       <style>{`
-        .obj-hero { padding: 26px 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+        .obj-hero { padding: 20px 18px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); box-shadow: var(--eph-shadow-md); }
+        @media (min-width: 768px) { .obj-hero { padding: 26px 24px; } }
         .obj-champ { background-color: var(--eph-surface-subtle); border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-sm); }
         .obj-champ:focus { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
-        .obj-cible { font-size: 1.8rem; font-weight: 700; color: var(--eph-bleu-nuit); }
-        .obj-part { min-width: 110px; padding: 12px; text-align: center; border-radius: var(--eph-radius-lg);
-          background: var(--eph-bleu-nuit); color: var(--eph-surface); }
-        .obj-part strong { display: block; font-size: 2rem; line-height: 1; color: var(--eph-or-doux); }
-        .obj-barre { height: 8px; border-radius: 99px; overflow: hidden; background: var(--eph-surface-subtle); }
+        .obj-cible { font-size: 1.5rem; font-weight: 700; color: var(--eph-bleu-nuit); }
+        @media (min-width: 768px) { .obj-cible { font-size: 1.8rem; } }
+
+        .obj-carte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+        .obj-haut { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+        .obj-part { width: 84px; flex-shrink: 0; padding: 10px 8px; text-align: center;
+          border-radius: var(--eph-radius-md); background: var(--eph-bleu-nuit); color: var(--eph-surface);
+          border-top: 3px solid var(--eph-or-doux); }
+        @media (min-width: 768px) { .obj-part { width: 98px; padding: 12px 10px; } }
+        .obj-part strong { display: block; font-size: 1.65rem; line-height: 1.05; color: var(--eph-or-doux); }
+        @media (min-width: 768px) { .obj-part strong { font-size: 1.95rem; } }
+        .obj-part small { font-size: .72rem; opacity: .9; }
+
+        .obj-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .85rem;
+          color: var(--eph-text-muted); margin-top: 6px; }
+        .obj-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+        .obj-progression { padding: 10px 12px; border-radius: var(--eph-radius-md);
+          background: var(--eph-surface-subtle); border: 1px solid var(--eph-border); }
+        .obj-barre { height: 8px; border-radius: 99px; overflow: hidden; background: var(--eph-border); margin-top: 8px; }
         .obj-barre span { display: block; height: 100%;
           background: linear-gradient(90deg, var(--eph-violet-royal), var(--eph-or-doux)); }
-        .obj-action { display: inline-flex; padding: 8px; border: 0; border-radius: var(--eph-radius-sm);
-          background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
-        .obj-action:disabled { opacity: .4; }
-        .obj-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+
+        .obj-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 10px; padding-top: 12px; border-top: 1px solid var(--eph-border); }
+        .obj-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .obj-action { display: inline-flex; align-items: center; justify-content: center;
+          width: 38px; height: 38px; padding: 0; border: 0; cursor: pointer; flex-shrink: 0;
+          border-radius: var(--eph-radius-sm); background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
+        .obj-action:hover { filter: brightness(0.96); }
+        .obj-action:disabled { opacity: .4; cursor: not-allowed; }
+
+        .obj-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px); }
+        @media (min-width: 576px) { .obj-fond { padding: 16px; } }
+        .obj-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
       `}</style>
 
       <div className="obj-hero mb-3" data-aos="fade-down">
         <h1 className="fs-3 fw-bold mb-1"><MdFlag className="me-2" />Objectifs du culte</h1>
-        <p className="mb-0">Fixez le nombre attendu : chaque berger reçoit sa part par notification.</p>
+        <p className="mb-0 small">Fixez le nombre attendu : chaque berger reçoit sa part par notification.</p>
       </div>
 
-      {message && <div role="alert" className={`alert alert-${message.type}`}>{message.text}</div>}
+      {message && <div role="alert" className={`alert alert-${message.type} text-break`}>{message.text}</div>}
 
       <div className="row g-3">
-        <div className="col-12 col-xl-4" data-aos="fade-right">
+        <div className="col-12 col-xl-4" style={{ minWidth: 0 }} data-aos="fade-right">
           <form className="eph-card eph-card--gold-accent" onSubmit={creer}>
             <h2 className="fs-5 fw-bold mb-3" style={{ color: 'var(--eph-bleu-nuit)' }}>Nouvel objectif</h2>
             {champs(saisie, setSaisie, 'new')}
@@ -244,7 +269,7 @@ export default function Goal_Sunday_Service_Admin_Page() {
           </form>
         </div>
 
-        <div className="col-12 col-xl-8">
+        <div className="col-12 col-xl-8" style={{ minWidth: 0 }}>
           <div className="eph-card mb-3" data-aos="fade-left">
             <div className="row g-2">
               <div className="col-12 col-md-8">
@@ -269,7 +294,7 @@ export default function Goal_Sunday_Service_Admin_Page() {
                 <input name="to" type="date" className="form-control obj-champ" aria-label="Au"
                        title="Au" value={filtres.to} onChange={filtrer} />
               </div>
-              <div className="col-8 col-md-4">
+              <div className="col-12 col-sm-8 col-md-4">
                 <div className="input-group">
                   <select className="form-select obj-champ" aria-label="Trier par" value={tri}
                           onChange={(e) => { setTri(e.target.value as typeof tri); setPage(1); }}>
@@ -283,7 +308,7 @@ export default function Goal_Sunday_Service_Admin_Page() {
                   </button>
                 </div>
               </div>
-              <div className="col-4 col-md-2 d-grid">
+              <div className="col-12 col-sm-4 col-md-2 d-grid">
                 <button type="button" className="eph-btn-secondary justify-content-center" disabled={!filtreActif}
                         aria-label="Effacer les filtres"
                         onClick={() => { setFiltres(FILTRES_VIDES); setPage(1); }}>
@@ -305,48 +330,65 @@ export default function Goal_Sunday_Service_Admin_Page() {
               const presents = o.final_count ?? 0;
               const taux = Math.round((presents * 100) / o.target_count);
               return (
-                <div key={o.id} className="eph-card eph-card--gold-accent mb-3"
-                     data-aos="fade-up" data-aos-delay={i * 60}>
-                  <div className="d-flex flex-wrap align-items-center gap-3">
-                    <div className="obj-part"><strong>{o.count_per_berger}</strong><small>par berger</small></div>
-                    <div className="flex-grow-1">
-                      <div className="d-flex flex-wrap align-items-center gap-2">
-                        <strong className="text-capitalize" style={{ color: 'var(--eph-bleu-nuit)' }}>
+                <article key={o.id} className="eph-card eph-card--gold-accent obj-carte mb-3"
+                         data-aos="fade-up" data-aos-delay={i * 60}>
+                  <div className="obj-haut">
+                    <div className="obj-part">
+                      <strong>{o.count_per_berger}</strong>
+                      <small>par berger</small>
+                    </div>
+                    <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <h3 className="fs-6 fw-bold mb-0 text-capitalize text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>
                           {dateLongue(o.sunday_service.service_date)}
-                        </strong>
+                        </h3>
                         <span className="badge" style={{ background: statut.fond, color: statut.couleur }}>
                           {statut.texte}
                         </span>
                       </div>
-                      <div className="small mb-2" style={{ color: 'var(--eph-text-muted)' }}>
-                        {o.sunday_service.location} · Objectif {o.target_count}, {o.bergers_count} berger(s)
+                      <div className="obj-meta">
+                        <span className="text-break"><MdPlace size={15} />{o.sunday_service.location}</span>
+                        <span><MdGroups size={15} />{o.bergers_count} berger(s)</span>
                       </div>
-                      <div className="obj-barre"><span style={{ width: `${Math.min(taux, 100)}%` }} /></div>
-                      <div className="small mt-1">{presents} présent(s), soit {taux} %</div>
-                      <button type="button" className="eph-btn-secondary mt-2" onClick={() => setDetail(o)}>
-                        Voir plus
-                      </button>
                     </div>
-                    <div className="d-flex gap-2">
+                  </div>
+
+                  <div className="obj-progression">
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 small">
+                      <span className="fw-semibold" style={{ color: 'var(--eph-bleu-nuit)' }}>
+                        {presents} / {o.target_count} présent(s)
+                      </span>
+                      <span className="fw-bold" style={{ color: 'var(--eph-violet-royal)' }}>{taux} %</span>
+                    </div>
+                    <div className="obj-barre">
+                      <span style={{ width: `${Math.min(taux, 100)}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="obj-pied">
+                    <button type="button" className="eph-btn-secondary" onClick={() => setDetail(o)}>
+                      Voir plus
+                    </button>
+                    <div className="obj-actions">
                       <button type="button" className="obj-action" aria-label="Exporter les présents en PDF"
                               title="Exporter les présents en PDF" disabled={exportId !== null}
                               onClick={() => exporter(o)}>
-                        {exportId === o.id ? <span className="spinner-border spinner-border-sm" /> : <MdPictureAsPdf />}
+                        {exportId === o.id ? <span className="spinner-border spinner-border-sm" /> : <MdPictureAsPdf size={18} />}
                       </button>
                       <button type="button" className="obj-action" aria-label="Modifier" title="Modifier"
                               disabled={estPasse(o.sunday_service.service_date)}
-                              onClick={() => ouvrir('modifier', o)}><MdEdit /></button>
+                              onClick={() => ouvrir('modifier', o)}><MdEdit size={18} /></button>
                       <button type="button" className="obj-action" aria-label="Supprimer" title="Supprimer"
                               style={{ background: '#FEF2F2', color: '#B91C1C' }}
-                              onClick={() => ouvrir('supprimer', o)}><MdDelete /></button>
+                              onClick={() => ouvrir('supprimer', o)}><MdDelete size={18} /></button>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })
           )}
 
-          <div className="d-flex justify-content-between align-items-center">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <button type="button" className="eph-btn-secondary" disabled={page <= 1 || chargement}
                     onClick={() => setPage(page - 1)}><MdChevronLeft /> Précédent</button>
             <span className="small fw-semibold">Page {page} / {lastPage}</span>
@@ -360,16 +402,16 @@ export default function Goal_Sunday_Service_Admin_Page() {
 
       {fenetre && createPortal(
         <div className="obj-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 440 }} onSubmit={valider}>
+          <form className="eph-card eph-card--gold-accent obj-modal m-auto w-100" style={{ maxWidth: 440 }} onSubmit={valider}>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                 {fenetre.type === 'modifier' ? 'Modifier l’objectif' : 'Supprimer l’objectif'}
               </h2>
               <button type="button" className="obj-action" aria-label="Fermer" disabled={envoi}
-                      onClick={() => setFenetre(null)}><MdClose /></button>
+                      onClick={() => setFenetre(null)}><MdClose size={18} /></button>
             </div>
 
-            {erreurFenetre && <div role="alert" className="alert alert-danger small">{erreurFenetre}</div>}
+            {erreurFenetre && <div role="alert" className="alert alert-danger small text-break">{erreurFenetre}</div>}
 
             {fenetre.type === 'modifier' ? champs(edition, setEdition, 'edit') : (
               <div className="text-center">
@@ -381,7 +423,7 @@ export default function Goal_Sunday_Service_Admin_Page() {
               </div>
             )}
 
-            <div className="d-flex justify-content-end gap-2 mt-3">
+            <div className="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-3">
               <button type="button" className="eph-btn-secondary" disabled={envoi}
                       onClick={() => setFenetre(null)}>Annuler</button>
               <button type="submit" className="eph-btn-primary" disabled={envoi}

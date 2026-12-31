@@ -261,7 +261,6 @@ export default function SheepGlobalAdminPage() {
   };
 
   const ouvrirWhatsapp = async (id: number) => {
-    // L'onglet est ouvert tout de suite, sinon le navigateur le bloque
     const onglet = window.open('', '_blank');
     if (onglet) onglet.opener = null;
 
@@ -301,8 +300,8 @@ export default function SheepGlobalAdminPage() {
         <div className="invalid-feedback d-block">{erreurNumero}</div>
       )}
       {name === 'numero' && !erreurNumero && (focusNumero || alertePrefixe) && (
-        <div className="text-success small d-flex align-items-center gap-1 fw-semibold mt-1">
-          <MdCheckCircleOutline size={16} />
+        <div className="text-success small d-flex align-items-start gap-1 fw-semibold mt-1">
+          <MdCheckCircleOutline size={16} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>
             Ajoutez l’indicatif pays devant le numéro (ex. <strong>+33</strong> pour la France,{' '}
             <strong>+237</strong> pour le Cameroun) afin de faciliter la communication WhatsApp.
@@ -321,33 +320,47 @@ export default function SheepGlobalAdminPage() {
   };
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       <style>{`
-        .eph-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; }
+        .eph-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; white-space: nowrap; }
         .eph-table td { padding: 12px; vertical-align: middle; }
+        .eph-actions-cell { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: 4px; }
         .eph-action {
-          display: inline-flex; padding: 7px; margin: 2px; cursor: pointer;
+          display: inline-flex; align-items: center; justify-content: center;
+          padding: 7px; cursor: pointer; flex-shrink: 0; text-decoration: none;
           background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal);
           border: 0; border-radius: var(--eph-radius-sm);
         }
         .eph-action--appel { background: var(--eph-or-doux-soft); color: var(--eph-bleu-nuit); }
         .eph-action--danger { background: #FEF2F2; color: #B91C1C; }
+
+        .eph-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+        @media (min-width: 576px) { .eph-toolbar-actions { width: auto; } }
+        .eph-toolbar-actions .eph-btn-secondary,
+        .eph-toolbar-actions .eph-btn-primary { flex: 1 1 auto; justify-content: center; }
+        @media (min-width: 576px) {
+          .eph-toolbar-actions .eph-btn-secondary,
+          .eph-toolbar-actions .eph-btn-primary { flex: 0 0 auto; }
+        }
+
         .eph-fond {
-          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, 0.65); backdrop-filter: blur(4px);
         }
+        @media (min-width: 576px) { .eph-fond { padding: 16px; } }
         .eph-fenetre { width: 100%; max-width: 500px; margin: auto; animation: eph-zoom 0.25s ease; }
-        @keyframes eph-zoom { from { opacity: 0; transform: scale(0.92); } }
+        .eph-fenetre .eph-card { max-height: calc(100dvh - 24px); overflow-y: auto; }
+        @keyframes eph-zoom { from { opacity: 0; transform: scale(0.94); } }
       `}</style>
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2" data-aos="fade-down">
-        <div>
+      <div className="d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-sm-center gap-2 mb-3" data-aos="fade-down">
+        <div style={{ minWidth: 0 }}>
           <h1 className="fs-3 fw-bold mb-1" style={{ color: 'var(--eph-bleu-nuit)' }}>Toutes les brebis</h1>
-          <p className="mb-0" style={{ color: 'var(--eph-text-muted)' }}>
+          <p className="mb-0 small" style={{ color: 'var(--eph-text-muted)' }}>
             {filtreActif ? `${resultats.length} résultat(s) sur ${liste.length} brebis` : `${liste.length} brebis`}
           </p>
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div className="eph-toolbar-actions">
           <button
             type="button"
             className="eph-btn-secondary"
@@ -373,14 +386,16 @@ export default function SheepGlobalAdminPage() {
       </div>
 
       {message && (
-        <div role="alert" className={`alert alert-${message.type} d-flex align-items-center gap-2`}>
-          {message.type === 'success' ? <MdCheckCircleOutline /> : <MdErrorOutline />}
-          <span>{message.text}</span>
+        <div role="alert" className={`alert alert-${message.type} d-flex align-items-start gap-2`}>
+          {message.type === 'success'
+            ? <MdCheckCircleOutline style={{ flexShrink: 0, marginTop: 2 }} />
+            : <MdErrorOutline style={{ flexShrink: 0, marginTop: 2 }} />}
+          <span className="text-break">{message.text}</span>
         </div>
       )}
 
       <div className="eph-card eph-card--gold-accent" data-aos="fade-up">
-        <div className="row g-2 mb-2">
+        <div className="row g-2 mb-3">
           <div className="col-12">
             <div className="input-group">
               <span className="input-group-text"><MdSearch /></span>
@@ -422,7 +437,7 @@ export default function SheepGlobalAdminPage() {
             </select>
           </div>
           <div className="col-12 col-lg-auto d-grid">
-            <button type="button" className="eph-btn-secondary" onClick={reinitialiser} disabled={!filtreActif}>
+            <button type="button" className="eph-btn-secondary justify-content-center" onClick={reinitialiser} disabled={!filtreActif}>
               <MdRestartAlt /> Réinitialiser
             </button>
           </div>
@@ -447,26 +462,38 @@ export default function SheepGlobalAdminPage() {
               ) : (
                 visibles.map((b) => (
                   <tr key={b.id}>
-                    <td className="fw-semibold">{b.nom}</td>
-                    <td className="d-none d-md-table-cell">{b.numero}</td>
+                    <td>
+                      <div className="fw-semibold text-break">{b.nom}</div>
+                      <div className="d-md-none small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
+                        <div>{b.numero}</div>
+                        {(b.adresse || nomBerger(b)) && (
+                          <div className="text-break">
+                            {[b.adresse, nomBerger(b)].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="d-none d-md-table-cell text-nowrap">{b.numero}</td>
                     <td className="d-none d-md-table-cell text-break">{b.adresse || '—'}</td>
                     <td className="d-none d-lg-table-cell">{nomBerger(b) || '—'}</td>
                     <td className="text-end">
-                      <a className="eph-action eph-action--appel" href={`tel:${b.numero}`} title="Appeler" aria-label="Appeler">
-                        <MdCall />
-                      </a>
-                      <button type="button" className="eph-action eph-action--appel" title="WhatsApp" aria-label="WhatsApp" onClick={() => ouvrir({ type: 'whatsapp', brebis: b })}>
-                        <MdChat />
-                      </button>
-                      <button type="button" className="eph-action" title="Voir" aria-label="Voir" onClick={() => ouvrir({ type: 'voir', brebis: b })}>
-                        <MdVisibility />
-                      </button>
-                      <button type="button" className="eph-action" title="Modifier" aria-label="Modifier" onClick={() => ouvrir({ type: 'modifier', brebis: b })}>
-                        <MdEdit />
-                      </button>
-                      <button type="button" className="eph-action eph-action--danger" title="Supprimer" aria-label="Supprimer" onClick={() => ouvrir({ type: 'supprimer', brebis: b })}>
-                        <MdDelete />
-                      </button>
+                      <div className="eph-actions-cell">
+                        <a className="eph-action eph-action--appel" href={`tel:${b.numero}`} title="Appeler" aria-label="Appeler">
+                          <MdCall />
+                        </a>
+                        <button type="button" className="eph-action eph-action--appel" title="WhatsApp" aria-label="WhatsApp" onClick={() => ouvrir({ type: 'whatsapp', brebis: b })}>
+                          <MdChat />
+                        </button>
+                        <button type="button" className="eph-action" title="Voir" aria-label="Voir" onClick={() => ouvrir({ type: 'voir', brebis: b })}>
+                          <MdVisibility />
+                        </button>
+                        <button type="button" className="eph-action" title="Modifier" aria-label="Modifier" onClick={() => ouvrir({ type: 'modifier', brebis: b })}>
+                          <MdEdit />
+                        </button>
+                        <button type="button" className="eph-action eph-action--danger" title="Supprimer" aria-label="Supprimer" onClick={() => ouvrir({ type: 'supprimer', brebis: b })}>
+                          <MdDelete />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -475,7 +502,7 @@ export default function SheepGlobalAdminPage() {
           </table>
         </div>
 
-        <div className="d-flex justify-content-between align-items-center mt-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
           <button type="button" className="eph-btn-secondary" disabled={pageActuelle <= 1 || chargement} onClick={() => setPage(pageActuelle - 1)}>
             <MdChevronLeft /> Précédent
           </button>
@@ -501,10 +528,10 @@ export default function SheepGlobalAdminPage() {
 
               {fenetre.type === 'voir' && (
                 <dl className="mb-0">
-                  <dt>Nom</dt><dd>{fenetre.brebis.nom}</dd>
-                  <dt>Numéro</dt><dd>{fenetre.brebis.numero}</dd>
-                  <dt>Adresse</dt><dd>{fenetre.brebis.adresse || '—'}</dd>
-                  <dt>Berger</dt><dd>{nomBerger(fenetre.brebis) || '—'}</dd>
+                  <dt>Nom</dt><dd className="text-break">{fenetre.brebis.nom}</dd>
+                  <dt>Numéro</dt><dd className="text-break">{fenetre.brebis.numero}</dd>
+                  <dt>Adresse</dt><dd className="text-break">{fenetre.brebis.adresse || '—'}</dd>
+                  <dt>Berger</dt><dd className="text-break">{nomBerger(fenetre.brebis) || '—'}</dd>
                   <dt>Ajoutée le</dt>
                   <dd className="mb-0">
                     {fenetre.brebis.created_at
@@ -523,7 +550,7 @@ export default function SheepGlobalAdminPage() {
                     id="wa" rows={4} maxLength={1000} className="form-control mb-3"
                     value={texteWhatsapp} onChange={(e) => setTexteWhatsapp(e.target.value)}
                   />
-                  <button type="button" className="eph-btn-primary w-100" disabled={envoi} onClick={() => ouvrirWhatsapp(fenetre.brebis.id)}>
+                  <button type="button" className="eph-btn-primary w-100 justify-content-center" disabled={envoi} onClick={() => ouvrirWhatsapp(fenetre.brebis.id)}>
                     <MdChat /> Ouvrir WhatsApp
                   </button>
                 </>
@@ -534,7 +561,7 @@ export default function SheepGlobalAdminPage() {
                   <MdWarningAmber size={48} style={{ color: 'var(--eph-or-doux)' }} />
                   <p className="mt-2 mb-1">Supprimer <strong>{fenetre.brebis.nom}</strong> ?</p>
                   <p className="small" style={{ color: 'var(--eph-text-muted)' }}>Cette action est définitive.</p>
-                  <div className="d-flex gap-2 justify-content-center">
+                  <div className="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-3">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button
                       type="button" className="eph-btn-primary" style={{ background: '#B91C1C' }}
@@ -551,7 +578,7 @@ export default function SheepGlobalAdminPage() {
                   {champ('nom', 'Nom')}
                   {champ('numero', 'Numéro (ex. 0612345678 ou +237...)', 'tel')}
                   {champ('adresse', 'Adresse (facultatif)', 'text', false)}
-                  <div className="d-flex gap-2 justify-content-end">
+                  <div className="d-flex flex-column-reverse flex-sm-row gap-2 justify-content-end mt-3">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button type="submit" className="eph-btn-primary" disabled={envoi}>
                       {envoi ? <span className="spinner-border spinner-border-sm" /> : 'Enregistrer'}

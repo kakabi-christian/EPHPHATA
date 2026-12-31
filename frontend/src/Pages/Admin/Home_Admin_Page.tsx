@@ -36,7 +36,6 @@ const ACTIONS = [
 
 /* ---------- Scène 3D ---------- */
 
-/* Arche de vitrail et croix dorée */
 function CroixArche({ position, echelle }: { position: P; echelle: number }) {
   const croix = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
@@ -54,7 +53,6 @@ function CroixArche({ position, echelle }: { position: P; echelle: number }) {
 
   return (
     <group position={position} scale={echelle}>
-      {/* Arche : deux piliers et un demi-cercle */}
       <mesh position={[0, 0.3, -0.5]}>
         <torusGeometry args={[1.9, 0.035, 12, 80, Math.PI]} />
         {or}
@@ -162,7 +160,6 @@ function Colombe({ depart, hauteur, vitesse, largeur }: {
   );
 }
 
-/* Lueurs qui montent */
 function Lueurs({ nombre, largeur, hauteur }: { nombre: number; largeur: number; hauteur: number }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
@@ -195,14 +192,13 @@ function Lueurs({ nombre, largeur, hauteur }: { nombre: number; largeur: number;
   );
 }
 
-/* La scène s'adapte à la taille du bandeau */
 function Scene() {
   const { viewport, size } = useThree();
   const { width: w, height: h } = viewport;
   const large = size.width >= 600;
-  const e = large ? Math.min(1, w / 12) : 0.45;
-  const x = large ? w * 0.29 : w * 0.3;
-  const y = large ? 0 : h * 0.24;
+  const e = large ? Math.min(1, w / 12) : 0.42;
+  const x = large ? w * 0.29 : w * 0.25;
+  const y = large ? 0 : h * 0.22;
 
   return (
     <>
@@ -217,7 +213,7 @@ function Scene() {
 
       <Colombe depart={2} hauteur={h * 0.36} vitesse={0.8} largeur={w} />
       <Colombe depart={9} hauteur={h * 0.26} vitesse={0.55} largeur={w} />
-      <Lueurs nombre={large ? 80 : 35} largeur={w} hauteur={h} />
+      <Lueurs nombre={large ? 80 : 32} largeur={w} hauteur={h} />
     </>
   );
 }
@@ -243,7 +239,11 @@ export default function Home_Admin_Page() {
   const utilisateur = authService.getStoredUser();
   const [prochain, setProchain] = useState<Culte | null | undefined>(undefined);
   const [dernier, setDernier] = useState<ServiceAttendance | null | undefined>(undefined);
-  const animationReduite = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const animationReduite = useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
 
   const maintenant = new Date();
   const salut = maintenant.getHours() >= 18 || maintenant.getHours() < 5 ? 'Bonsoir' : 'Bonjour';
@@ -270,7 +270,6 @@ export default function Home_Admin_Page() {
       setProchain(aVenir[0] ?? null);
     };
 
-    // Si un chargement échoue, le reste de l'accueil reste utilisable
     lireProchainCulte().catch(() => setProchain(null));
     serviceAttendanceService
       .getAll({ sort: 'service_date', direction: 'desc', per_page: 1 })
@@ -287,34 +286,39 @@ export default function Home_Admin_Page() {
         .ha-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
         .ha-grille > * { min-width: 0; }
         @media (min-width: 1200px) { .ha-grille { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); } }
-        .ha-gauche { display: flex; flex-direction: column; gap: 16px; }
+        .ha-gauche { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
-        .ha-hero { position: relative; flex: 1; min-height: 420px; overflow: hidden; color: #fff;
+        .ha-hero { position: relative; flex: 1; min-height: 360px; overflow: hidden; color: #fff;
           border-radius: var(--eph-radius-lg); border-bottom: 4px solid var(--eph-or-doux);
           background: linear-gradient(135deg, var(--eph-bleu-nuit) 35%, var(--eph-violet-royal)); }
+        .ha-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+          background: linear-gradient(to top, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.12) 60%, transparent 100%); }
         .ha-scene { position: absolute; inset: 0; pointer-events: none; }
-        .ha-texte { position: relative; display: flex; flex-direction: column; justify-content: center;
-          align-items: flex-start; min-height: 420px; max-width: 60%; padding: 32px; }
+        .ha-texte { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end;
+          align-items: flex-start; min-height: 360px; max-width: 100%; padding: 20px; }
         .ha-titre { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700; line-height: 1.05;
-          font-size: clamp(2.4rem, 5vw, 3.8rem); overflow-wrap: anywhere; }
+          font-size: clamp(2rem, 6.5vw, 3.8rem); overflow-wrap: anywhere; }
         .ha-titre span { color: var(--eph-or-doux); }
-        .ha-bouton { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font-weight: 700;
+        .ha-bouton { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; font-weight: 700;
           text-decoration: none; border-radius: var(--eph-radius-md, 12px);
           background: var(--eph-or-doux); color: var(--eph-bleu-nuit); transition: transform .2s; }
         .ha-bouton:hover { transform: translateY(-2px); color: var(--eph-bleu-nuit); }
-        @media (max-width: 599px) {
-          .ha-texte { max-width: 100%; min-height: 460px; justify-content: flex-end; padding: 20px; }
+
+        @media (min-width: 600px) {
+          .ha-hero { min-height: 420px; }
+          .ha-hero::after { background: linear-gradient(90deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.1) 70%, transparent 100%); }
+          .ha-texte { justify-content: center; min-height: 420px; max-width: 62%; padding: 32px; }
         }
 
-        .ha-infos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-        .ha-nombre { font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--eph-bleu-nuit); }
+        .ha-infos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+        .ha-nombre { font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 800; line-height: 1; color: var(--eph-bleu-nuit); }
 
-        .ha-action { display: flex; align-items: center; gap: 14px; padding: 13px; margin-top: 10px;
+        .ha-action { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 10px;
           text-decoration: none; border: 1px solid var(--eph-border); border-radius: var(--eph-radius-lg);
           transition: border-color .2s, box-shadow .2s, transform .2s; }
         .ha-action:hover { border-color: var(--eph-or-doux); box-shadow: var(--eph-shadow-md, 0 8px 20px rgba(23,37,84,.12));
           transform: translateX(4px); }
-        .ha-icone { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; font-size: 1.4rem;
+        .ha-icone { width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center; font-size: 1.3rem;
           border-radius: 50%; background: var(--eph-bleu-nuit); color: var(--eph-or-doux); }
         .ha-action:hover .ha-icone { background: var(--eph-violet-royal); color: #fff; }
       `}</style>
@@ -324,8 +328,12 @@ export default function Home_Admin_Page() {
           {/* ACCUEIL */}
           <section className="ha-hero" data-aos="fade-up">
             <div className="ha-scene" aria-hidden="true">
-              <Canvas camera={{ position: [0, 0, 8], fov: 50 }} dpr={[1, 1.5]}
-                      frameloop={animationReduite ? 'demand' : 'always'} style={{ pointerEvents: 'none' }}>
+              <Canvas
+                camera={{ position: [0, 0, 8], fov: 50 }}
+                dpr={[1, 1.5]}
+                frameloop={animationReduite ? 'demand' : 'always'}
+                style={{ pointerEvents: 'none' }}
+              >
                 <Scene />
               </Canvas>
             </div>
@@ -334,7 +342,7 @@ export default function Home_Admin_Page() {
               <h1 className="ha-titre mb-3">
                 {salut}<br /><span>{utilisateur?.prenom ?? 'et bienvenue'}</span>
               </h1>
-              <p className="mb-4">« Éphphatha, c’est-à-dire, ouvre-toi. » <small>(Marc 7:34)</small></p>
+              <p className="mb-4 small">« Éphphatha, c’est-à-dire, ouvre-toi. » <small>(Marc 7:34)</small></p>
               <Link to="/admin/stats" className="ha-bouton"><MdBarChart /> Voir les statistiques</Link>
             </div>
           </section>
@@ -346,16 +354,22 @@ export default function Home_Admin_Page() {
                 <MdEvent color={VIOLET} /> Prochain culte
               </h2>
               {prochain === undefined ? attente : prochain === null ? (
-                <p className="mb-0">
+                <p className="mb-0 small">
                   Aucun culte programmé. <Link to="/admin/sundays">En programmer un</Link>
                 </p>
               ) : (
                 <>
                   <span className="eph-badge-gold">{dansCombien(prochain.service_date)}</span>
                   <p className="fw-bold mt-2 mb-1">{dateLongue(enDate(prochain.service_date))}</p>
-                  <div className="small" style={{ color: 'var(--eph-text-muted)' }}>
-                    {prochain.start_time && <span className="me-3"><MdSchedule /> {prochain.start_time.slice(0, 5)}</span>}
-                    <MdPlace /> {prochain.location}
+                  <div className="small d-flex flex-wrap align-items-center gap-2" style={{ color: 'var(--eph-text-muted)' }}>
+                    {prochain.start_time && (
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <MdSchedule /> {prochain.start_time.slice(0, 5)}
+                      </span>
+                    )}
+                    <span className="d-inline-flex align-items-center gap-1">
+                      <MdPlace /> {prochain.location}
+                    </span>
                   </div>
                 </>
               )}
@@ -366,11 +380,11 @@ export default function Home_Admin_Page() {
                 <MdGroups color={VIOLET} /> Dernier comptage
               </h2>
               {dernier === undefined ? attente : dernier === null ? (
-                <p className="mb-0">
+                <p className="mb-0 small">
                   Aucun comptage pour l’instant. <Link to="/admin/service-attendance">Ajouter</Link>
                 </p>
               ) : (
-                <div className="d-flex align-items-end gap-3">
+                <div className="d-flex flex-wrap align-items-end gap-3">
                   <span className="ha-nombre">{dernier.present_count}</span>
                   <div className="small" style={{ color: 'var(--eph-text-muted)' }}>
                     présents à {dernier.counted_at.slice(0, 5)}<br />
@@ -390,11 +404,11 @@ export default function Home_Admin_Page() {
           {ACTIONS.map(({ to, titre, texte, icone: Icone }) => (
             <Link key={to} to={to} className="ha-action">
               <span className="ha-icone"><Icone /></span>
-              <span className="flex-grow-1">
-                <strong className="d-block" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
-                <small style={{ color: 'var(--eph-text-muted)' }}>{texte}</small>
+              <span className="flex-grow-1" style={{ minWidth: 0 }}>
+                <strong className="d-block text-truncate" style={{ color: 'var(--eph-bleu-nuit)' }}>{titre}</strong>
+                <small className="d-block text-truncate" style={{ color: 'var(--eph-text-muted)' }}>{texte}</small>
               </span>
-              <MdArrowForward color={VIOLET} />
+              <MdArrowForward color={VIOLET} style={{ flexShrink: 0 }} />
             </Link>
           ))}
         </aside>

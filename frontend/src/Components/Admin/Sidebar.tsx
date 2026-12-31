@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   MdLogout,
   MdAccountCircle,
   MdMenu,
+  MdClose,
   MdDashboard,
   MdPeople,
   MdGroupAdd,
@@ -147,14 +148,19 @@ const MENUS: GroupeMenu[] = [
 interface SidebarProps {
   isCollapsed: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   setIsCollapsed,
+  isMobileOpen = false,
+  onCloseMobile,
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const prevPathnameRef = useRef(pathname);
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
@@ -197,6 +203,28 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
   }, [pathname]);
 
+  // Ferme le tiroir mobile uniquement lors d'un vrai changement de route
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      onCloseMobile?.();
+    }
+  }, [pathname, onCloseMobile]);
+
+  // Ferme le tiroir mobile avec Échap
+  useEffect(() => {
+    if (!isMobileOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onCloseMobile?.();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileOpen, onCloseMobile]);
+
   const confirmLogout = async () => {
     try {
       await authService.logout();
@@ -205,6 +233,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
 
     setShowLogoutModal(false);
+    onCloseMobile?.();
     navigate("/");
   };
 
@@ -233,12 +262,15 @@ const Sidebar: React.FC<SidebarProps> = ({
         <NavLink
           to={to}
           end
+          onClick={() => onCloseMobile?.()}
           className={({ isActive }) =>
             `lien-menu ${isActive ? "actif" : ""}`
           }
           title={isCollapsed ? label : undefined}
           aria-label={label}
         >
+          <span className="lien-label">{label}</span>
+
           <span className="sidebar-icon-wrapper">
             <Icone
               size={isCollapsed ? 22 : 19}
@@ -246,8 +278,6 @@ const Sidebar: React.FC<SidebarProps> = ({
             />
             {renderBadge(badge)}
           </span>
-
-          {!isCollapsed && <span>{label}</span>}
         </NavLink>
       </li>
     );
@@ -259,6 +289,88 @@ const Sidebar: React.FC<SidebarProps> = ({
         .sidebar-container,
         .sidebar-container * {
           box-sizing: border-box;
+        }
+
+        .sidebar-backdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.58);
+          backdrop-filter: blur(2px);
+          z-index: 1040;
+        }
+
+        @media (min-width: 992px) {
+          .sidebar-backdrop {
+            display: none;
+          }
+        }
+
+        .sidebar-container {
+          display: flex;
+          flex-direction: column;
+          width: min(280px, 85vw);
+          height: 100dvh;
+          padding: 1rem;
+          background-color: ${BLEU_NUIT};
+          color: #ffffff;
+          border-right: 1px solid ${OR}55;
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 1050;
+          overflow: hidden;
+          transform: translateX(-100%);
+          transition: transform 0.28s ease, width 0.3s ease;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .sidebar-container.mobile-open {
+          transform: translateX(0);
+        }
+
+        @media (min-width: 992px) {
+          .sidebar-container {
+            width: 270px;
+            transform: translateX(0);
+            z-index: 1000;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+          }
+
+          .sidebar-container.collapsed {
+            width: 80px;
+          }
+        }
+
+        .collapse-desktop-btn {
+          display: none;
+        }
+
+        .close-mobile-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: transparent;
+          border: none;
+          padding: 0;
+          font-size: 28px;
+          cursor: pointer;
+        }
+
+        @media (min-width: 992px) {
+          .collapse-desktop-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-size: 28px;
+            cursor: pointer;
+          }
+
+          .close-mobile-btn {
+            display: none;
+          }
         }
 
         /* ZONE DÉFILANTE */
@@ -274,11 +386,10 @@ const Sidebar: React.FC<SidebarProps> = ({
           scrollbar-color: ${OR} rgba(255,255,255,0.08);
         }
 
-        /* BARRE DE DÉFILEMENT EN MODE RÉDUIT */
-        .sidebar-container.collapsed .zone-defilante {
-          scrollbar-width: thin;
-          scrollbar-color: ${OR} rgba(255,255,255,0.08);
-          padding: 0 3px 0 0;
+        @media (min-width: 992px) {
+          .sidebar-container.collapsed .zone-defilante {
+            padding: 0 3px 0 0;
+          }
         }
 
         .zone-defilante::-webkit-scrollbar {
@@ -299,11 +410,12 @@ const Sidebar: React.FC<SidebarProps> = ({
           background: #e7bd70;
         }
 
-        /* TITRES DES MENUS */
+        /* TITRES DES MENUS : nom avant l'icône sur mobile */
         .titre-menu {
           display: flex;
           align-items: center;
-          gap: 12px;
+          justify-content: space-between;
+          gap: 10px;
           width: 100%;
           padding: 11px 12px;
           background: transparent;
@@ -317,8 +429,25 @@ const Sidebar: React.FC<SidebarProps> = ({
           transition: background 0.2s ease;
         }
 
+        .titre-menu-left {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+        }
+
+        .titre-menu .sidebar-icon-wrapper {
+          order: 2;
+        }
+
+        .titre-menu .titre-label {
+          order: 1;
+        }
+
         .titre-menu .fleche {
-          margin-left: auto;
+          order: 3;
+          margin-left: 4px;
+          flex-shrink: 0;
           transition: transform 0.3s ease;
         }
 
@@ -345,15 +474,16 @@ const Sidebar: React.FC<SidebarProps> = ({
           overflow: hidden;
           min-height: 0;
           list-style: none;
-          margin: 0 0 0 21px;
-          padding: 0 0 0 10px;
-          border-left: 1px solid ${OR}66;
+          margin: 0 0 0 12px;
+          padding: 0 10px 0 0;
+          border-right: 1px solid ${OR}66;
         }
 
-        /* LIENS */
+        /* LIENS : nom avant l'icône sur mobile */
         .lien-menu {
           display: flex;
           align-items: center;
+          justify-content: space-between;
           gap: 12px;
           padding: 10px 12px;
           border-radius: 10px;
@@ -364,9 +494,60 @@ const Sidebar: React.FC<SidebarProps> = ({
           transition: background 0.2s ease;
         }
 
-        .sidebar-container.collapsed .lien-menu {
-          justify-content: center;
-          padding: 12px 0;
+        .lien-menu .lien-label {
+          order: 1;
+        }
+
+        .lien-menu .sidebar-icon-wrapper {
+          order: 2;
+        }
+
+        /* Desktop >= 992px : icône avant le nom */
+        @media (min-width: 992px) {
+          .titre-menu {
+            justify-content: flex-start;
+          }
+
+          .titre-menu .sidebar-icon-wrapper {
+            order: 1;
+          }
+
+          .titre-menu .titre-label {
+            order: 2;
+          }
+
+          .titre-menu .fleche {
+            order: 3;
+            margin-left: auto;
+          }
+
+          .sous-menu > ul {
+            margin: 0 0 0 21px;
+            padding: 0 0 0 10px;
+            border-right: none;
+            border-left: 1px solid ${OR}66;
+          }
+
+          .lien-menu {
+            justify-content: flex-start;
+          }
+
+          .lien-menu .sidebar-icon-wrapper {
+            order: 1;
+          }
+
+          .lien-menu .lien-label {
+            order: 2;
+          }
+
+          .sidebar-container.collapsed .lien-menu {
+            justify-content: center;
+            padding: 12px 0;
+          }
+
+          .sidebar-container.collapsed .lien-label {
+            display: none;
+          }
         }
 
         .lien-menu:hover,
@@ -408,25 +589,52 @@ const Sidebar: React.FC<SidebarProps> = ({
           line-height: 1;
           border: 2px solid ${BLEU_NUIT};
         }
+
+        .logout-btn {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          width: 100%;
+          padding: 1rem;
+          border-radius: 12px;
+          background-color: rgba(212, 168, 83, 0.14);
+          border: none;
+          color: ${OR};
+        }
+
+        @media (min-width: 992px) {
+          .logout-btn {
+            justify-content: flex-start;
+          }
+
+          .logout-btn.is-collapsed {
+            justify-content: center;
+          }
+
+          .logout-btn .logout-label {
+            order: 2;
+          }
+
+          .logout-btn .logout-icon {
+            order: 1;
+          }
+        }
       `}</style>
 
-      <div
-        className={`d-flex flex-column p-3 shadow sidebar-container ${
+      {isMobileOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => onCloseMobile?.()}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`sidebar-container ${
           isCollapsed ? "collapsed" : ""
-        }`}
-        style={{
-          width: isCollapsed ? "80px" : "270px",
-          height: "100dvh",
-          backgroundColor: BLEU_NUIT,
-          color: "#ffffff",
-          borderRight: `1px solid ${OR}55`,
-          transition: "width 0.3s ease",
-          position: "fixed",
-          left: 0,
-          top: 0,
-          zIndex: 1000,
-          overflow: "hidden",
-        }}
+        } ${isMobileOpen ? "mobile-open" : ""}`}
+        aria-label="Navigation administration"
       >
         {/* EN-TÊTE */}
         <div
@@ -438,29 +646,32 @@ const Sidebar: React.FC<SidebarProps> = ({
         >
           {!isCollapsed && (
             <div className="d-flex align-items-center">
+              <span className="fs-4 fw-bold text-white me-2">
+                Admin
+              </span>
               <MdDashboard
                 size={32}
                 style={iconStyle}
-                className="me-2"
               />
-
-              <span className="fs-4 fw-bold text-white">
-                Admin
-              </span>
             </div>
           )}
 
           <button
             type="button"
-            className="btn p-0 border-0"
+            className="collapse-desktop-btn"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            style={{
-              fontSize: "28px",
-              background: "transparent",
-            }}
             aria-label="Réduire ou agrandir le menu"
           >
             <MdMenu style={iconStyle} />
+          </button>
+
+          <button
+            type="button"
+            className="close-mobile-btn"
+            onClick={() => onCloseMobile?.()}
+            aria-label="Fermer le menu"
+          >
+            <MdClose style={iconStyle} />
           </button>
         </div>
 
@@ -496,12 +707,12 @@ const Sidebar: React.FC<SidebarProps> = ({
                         }))
                       }
                     >
+                      <span className="titre-label">{titre}</span>
+
                       <span className="sidebar-icon-wrapper">
                         <Icone size={21} style={iconStyle} />
                         {renderBadge(badgeGroupe)}
                       </span>
-
-                      <span>{titre}</span>
 
                       <MdExpandMore
                         size={20}
@@ -528,26 +739,15 @@ const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={() => setShowLogoutModal(true)}
-          className={`btn w-100 d-flex align-items-center gap-2 p-3 ${
-            isCollapsed
-              ? "justify-content-center"
-              : "justify-content-start"
-          }`}
-          style={{
-            borderRadius: "12px",
-            backgroundColor: "rgba(212, 168, 83, 0.14)",
-            border: "none",
-            color: OR,
-          }}
+          className={`btn logout-btn ${isCollapsed ? "is-collapsed" : ""}`}
           aria-label="Déconnexion"
         >
-          <MdLogout size={22} style={iconStyle} />
-
           {!isCollapsed && (
-            <span className="fw-bold">Déconnexion</span>
+            <span className="fw-bold logout-label">Déconnexion</span>
           )}
+          <MdLogout size={22} style={iconStyle} className="logout-icon" />
         </button>
-      </div>
+      </aside>
 
       {/* MODAL DE DÉCONNEXION */}
       {showLogoutModal && (
@@ -557,7 +757,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           style={{
             backgroundColor: "rgba(23, 37, 84, 0.7)",
             backdropFilter: "blur(4px)",
-            zIndex: 1050,
+            zIndex: 1060,
           }}
         >
           <div

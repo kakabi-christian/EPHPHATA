@@ -274,38 +274,48 @@ export default function Department_Member_Admin_Page() {
     `${c.prenom} ${c.nom} ${c.email} ${c.numero}`.toLowerCase().includes(terme));
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       <style>{`
-        .mb-hero { padding: 26px 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+        .mb-hero { padding: 20px 18px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); box-shadow: var(--eph-shadow-md); }
+        @media (min-width: 768px) { .mb-hero { padding: 26px 24px; } }
         .mb-champ { background-color: var(--eph-surface-subtle); border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-sm); }
         .mb-champ:focus { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
-        .mb-table thead th { background: var(--eph-bleu-nuit); color: var(--eph-surface); border: 0; padding: 12px; }
+        .mb-table thead th { background: var(--eph-bleu-nuit); color: var(--eph-surface); border: 0; padding: 12px; white-space: nowrap; }
         .mb-table td { padding: 12px; vertical-align: middle; }
-        .mb-action { display: inline-flex; padding: 8px; margin-left: 4px; border: 0;
+        .mb-action { display: inline-flex; align-items: center; justify-content: center; padding: 8px;
+          margin-left: 4px; border: 0; cursor: pointer; flex-shrink: 0;
           border-radius: var(--eph-radius-sm); background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
+        .mb-toolbar-btns { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: flex-end; }
+        .mb-toolbar-btns .eph-btn-secondary { flex: 1 1 auto; justify-content: center; }
+        @media (min-width: 768px) {
+          .mb-toolbar-btns { width: auto; }
+          .mb-toolbar-btns .eph-btn-secondary { flex: 0 0 auto; }
+        }
         .mb-candidats { max-height: 320px; overflow-y: auto; }
         .mb-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
-        .mb-vague { display: inline-flex; align-items: center; gap: 6px; }
-        .mb-page-btn { min-width: 38px; height: 38px; padding: 0 10px; border-radius: var(--eph-radius-sm);
+        .mb-vague { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+        .mb-page-btn { min-width: 36px; height: 36px; padding: 0 8px; border-radius: var(--eph-radius-sm);
           border: 1px solid var(--eph-border); background: var(--eph-surface); color: var(--eph-bleu-nuit);
           font-weight: 700; cursor: pointer; }
         .mb-page-btn.actif { background: var(--eph-bleu-nuit); border-color: var(--eph-or-doux); color: var(--eph-surface); }
-        .mb-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+        .mb-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px); }
+        @media (min-width: 576px) { .mb-fond { padding: 16px; } }
+        .mb-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
       `}</style>
 
       <div className="mb-hero mb-3" data-aos="fade-down">
         <h1 className="fs-3 fw-bold mb-1"><MdGroups className="me-2" />Membres des départements</h1>
-        <p className="mb-0">{resultat?.total ?? 0} membre(s){filtreActif ? ' pour ces filtres' : ''}</p>
+        <p className="mb-0 small">{resultat?.total ?? 0} membre(s){filtreActif ? ' pour ces filtres' : ''}</p>
       </div>
 
-      {message && <div role="alert" className={`alert alert-${message.type}`}>{message.text}</div>}
+      {message && <div role="alert" className={`alert alert-${message.type} text-break`}>{message.text}</div>}
 
       <div className="row g-3">
-        <div className="col-12 col-xl-4" data-aos="fade-right">
+        <div className="col-12 col-xl-4" style={{ minWidth: 0 }} data-aos="fade-right">
           <div className="eph-card eph-card--gold-accent">
             <div className="d-flex gap-2 mb-3">
               {(['compte', 'externe'] as const).map((m) => (
@@ -328,12 +338,12 @@ export default function Department_Member_Admin_Page() {
                       {candidatsVisibles.length === 0 ? (
                         <p className="small text-center mb-0">Aucun utilisateur disponible.</p>
                       ) : candidatsVisibles.map((c) => (
-                        <div key={c.id} className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
-                          <div className="small">
-                            <strong style={{ color: 'var(--eph-bleu-nuit)' }}>{c.prenom} {c.nom}</strong>
-                            <div style={{ color: 'var(--eph-text-muted)' }}>{c.numero}</div>
+                        <div key={c.id} className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-bottom">
+                          <div className="small" style={{ minWidth: 0 }}>
+                            <strong className="text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{c.prenom} {c.nom}</strong>
+                            <div className="text-break" style={{ color: 'var(--eph-text-muted)' }}>{c.numero}</div>
                           </div>
-                          <button type="button" className="eph-btn-secondary" disabled={envoi}
+                          <button type="button" className="eph-btn-secondary flex-shrink-0" disabled={envoi}
                                   onClick={() => agir(() => departmentMemberService.affecter(Number(cible), c.id), 'Affectation impossible.')}>
                             <MdPersonAdd /> Affecter
                           </button>
@@ -354,7 +364,7 @@ export default function Department_Member_Admin_Page() {
           </div>
         </div>
 
-        <div className="col-12 col-xl-8" data-aos="fade-left">
+        <div className="col-12 col-xl-8" style={{ minWidth: 0 }} data-aos="fade-left">
           <div className="eph-card mb-3">
             <div className="row g-2">
               <div className="col-12">
@@ -379,16 +389,18 @@ export default function Department_Member_Admin_Page() {
                   <option value="externe">Externes</option>
                 </select>
               </div>
-              <div className="col-12 col-md-5 d-flex gap-2 justify-content-end">
-                <button type="button" className="eph-btn-secondary" disabled={!filtreActif}
-                        aria-label="Effacer les filtres"
-                        onClick={() => { setFiltres(FILTRES_VIDES); setPage(1); }}><MdRestartAlt /></button>
-                <button type="button" className="eph-btn-secondary" onClick={() => exporter('excel')}>
-                  <MdFileDownload /> Excel
-                </button>
-                <button type="button" className="eph-btn-secondary" onClick={() => exporter('pdf')}>
-                  <MdPictureAsPdf /> PDF
-                </button>
+              <div className="col-12 col-md-5 d-flex align-items-center">
+                <div className="mb-toolbar-btns">
+                  <button type="button" className="eph-btn-secondary" disabled={!filtreActif}
+                          aria-label="Effacer les filtres"
+                          onClick={() => { setFiltres(FILTRES_VIDES); setPage(1); }}><MdRestartAlt /></button>
+                  <button type="button" className="eph-btn-secondary" onClick={() => exporter('excel')}>
+                    <MdFileDownload /> Excel
+                  </button>
+                  <button type="button" className="eph-btn-secondary" onClick={() => exporter('pdf')}>
+                    <MdPictureAsPdf /> PDF
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -413,15 +425,19 @@ export default function Department_Member_Admin_Page() {
                   ) : membres.map((m) => (
                     <tr key={m.id}>
                       <td>
-                        <strong style={{ color: 'var(--eph-bleu-nuit)' }}>{m.nom}</strong>
+                        <strong className="text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>{m.nom}</strong>
                         <div><span className="eph-badge-gold">{m.utilisateur_id ? 'Utilisateur' : 'Externe'}</span></div>
+                        <div className="d-md-none small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
+                          {m.telephone && <div><a href={`tel:${m.telephone}`}>{m.telephone}</a></div>}
+                          {m.email && <div className="text-break">{m.email}</div>}
+                        </div>
                       </td>
-                      <td>{m.department?.nom ?? '—'}</td>
+                      <td className="text-break">{m.department?.nom ?? '—'}</td>
                       <td className="d-none d-md-table-cell small">
                         {m.telephone ? <a href={`tel:${m.telephone}`}>{m.telephone}</a> : '—'}
                         <div className="text-break">{m.email}</div>
                       </td>
-                      <td className="d-none d-lg-table-cell small">{m.adresse || '—'}</td>
+                      <td className="d-none d-lg-table-cell small text-break">{m.adresse || '—'}</td>
                       <td className="text-end text-nowrap">
                         <button type="button" className="mb-action" title="Modifier" aria-label="Modifier"
                                 onClick={() => ouvrir('modifier', m)}><MdEdit /></button>
@@ -465,7 +481,7 @@ export default function Department_Member_Admin_Page() {
 
       {fenetre && createPortal(
         <div className="mb-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 460 }} onSubmit={valider} noValidate>
+          <form className="eph-card eph-card--gold-accent mb-modal m-auto w-100" style={{ maxWidth: 460 }} onSubmit={valider} noValidate>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                 {fenetre.type === 'modifier' ? 'Modifier le membre' : 'Retirer le membre'}
@@ -487,7 +503,7 @@ export default function Department_Member_Admin_Page() {
                 </div>
               )}
 
-            <div className="d-flex justify-content-end gap-2 mt-3">
+            <div className="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-3">
               <button type="button" className="eph-btn-secondary" disabled={envoi}
                       onClick={() => setFenetre(null)}>Annuler</button>
               <button type="submit" className="eph-btn-primary" disabled={envoi}

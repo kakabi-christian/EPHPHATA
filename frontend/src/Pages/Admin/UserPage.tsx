@@ -108,7 +108,7 @@ export default function UserPage() {
   const terme = normaliser(filtres.recherche);
   const resultats = users.filter((u) => {
     const contenu = normaliser(
-      `${u.prenom} ${u.nom} ${u.prenom} ${u.email} ${u.numero ?? ''}`
+      `${u.prenom} ${u.nom} ${u.email} ${u.numero ?? ''}`
     );
     const statut = u.status === 'actif' ? 'actif' : 'inactif';
     return (
@@ -280,8 +280,8 @@ export default function UserPage() {
         <div className="invalid-feedback d-block">{erreurNumero}</div>
       )}
       {name === 'numero' && !erreurNumero && (focusNumero || alertePrefixe) && (
-        <div className="text-success small d-flex align-items-center gap-1 fw-semibold mt-1">
-          <MdCheckCircleOutline size={16} />
+        <div className="text-success small d-flex align-items-start gap-1 fw-semibold mt-1">
+          <MdCheckCircleOutline size={16} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>
             Ajoutez l’indicatif pays devant le numéro (ex. <strong>+33</strong> pour la France,{' '}
             <strong>+237</strong> pour le Cameroun) afin de faciliter WhatsApp.
@@ -298,36 +298,50 @@ export default function UserPage() {
   const soiMeme = fenetre?.type === 'modifier' && fenetre.user.id === moi?.id;
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       <style>{`
-        .eph-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; }
+        .eph-table thead th { background: var(--eph-bleu-nuit); color: #fff; border: 0; padding: 12px; white-space: nowrap; }
         .eph-table td { padding: 12px; vertical-align: middle; }
+        .eph-actions-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
         .eph-action {
-          display: inline-flex; padding: 7px; margin-left: 4px; cursor: pointer;
+          display: inline-flex; align-items: center; justify-content: center;
+          padding: 7px; cursor: pointer; flex-shrink: 0;
           background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal);
           border: 0; border-radius: var(--eph-radius-sm);
         }
         .eph-action:disabled { opacity: 0.35; cursor: not-allowed; }
         .eph-action--danger { background: #FEF2F2; color: #B91C1C; }
+
+        .eph-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+        @media (min-width: 576px) { .eph-toolbar-actions { width: auto; } }
+        .eph-toolbar-actions .eph-btn-secondary,
+        .eph-toolbar-actions .eph-btn-primary { flex: 1 1 auto; justify-content: center; }
+        @media (min-width: 576px) {
+          .eph-toolbar-actions .eph-btn-secondary,
+          .eph-toolbar-actions .eph-btn-primary { flex: 0 0 auto; }
+        }
+
         .eph-fond {
-          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, 0.65); backdrop-filter: blur(4px);
         }
+        @media (min-width: 576px) { .eph-fond { padding: 16px; } }
         .eph-fenetre { width: 100%; max-width: 600px; margin: auto; animation: eph-zoom 0.25s ease; }
-        @keyframes eph-zoom { from { opacity: 0; transform: scale(0.92); } }
+        .eph-fenetre .eph-card { max-height: calc(100dvh - 24px); overflow-y: auto; }
+        @keyframes eph-zoom { from { opacity: 0; transform: scale(0.94); } }
       `}</style>
 
       {/* En-tête */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4" data-aos="fade-down">
-        <div>
+      <div className="d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-sm-center gap-3 mb-4" data-aos="fade-down">
+        <div style={{ minWidth: 0 }}>
           <h1 className="fs-3 fw-bold mb-1" style={{ color: 'var(--eph-bleu-nuit)' }}>Utilisateurs</h1>
-          <p className="mb-0" style={{ color: 'var(--eph-text-muted)' }}>
+          <p className="mb-0 small" style={{ color: 'var(--eph-text-muted)' }}>
             {filtreActif
               ? `${resultats.length} résultat(s) sur ${users.length} compte(s)`
               : `${users.length} compte(s) enregistré(s)`}
           </p>
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div className="eph-toolbar-actions">
           {([
             ['excel', 'Excel', MdTableView],
             ['pdf', 'PDF', MdPictureAsPdf],
@@ -350,9 +364,11 @@ export default function UserPage() {
       </div>
 
       {message && (
-        <div role="alert" className={`alert alert-${message.type} d-flex align-items-center gap-2`}>
-          {message.type === 'success' ? <MdCheckCircleOutline /> : <MdErrorOutline />}
-          <span>{message.text}</span>
+        <div role="alert" className={`alert alert-${message.type} d-flex align-items-start gap-2`}>
+          {message.type === 'success'
+            ? <MdCheckCircleOutline style={{ flexShrink: 0, marginTop: 2 }} />
+            : <MdErrorOutline style={{ flexShrink: 0, marginTop: 2 }} />}
+          <span className="text-break">{message.text}</span>
         </div>
       )}
 
@@ -419,24 +435,33 @@ export default function UserPage() {
               ) : (
                 visibles.map((u) => (
                   <tr key={u.id}>
-                    <td className="fw-semibold">{u.prenom} {u.nom}</td>
-                    <td className="d-none d-md-table-cell">{u.email}</td>
+                    <td>
+                      <div className="fw-semibold text-break">{u.prenom} {u.nom}</div>
+                      <div className="d-sm-none small mt-1 d-flex flex-wrap align-items-center gap-1" style={{ color: 'var(--eph-text-muted)' }}>
+                        <span>{u.role === 'admin' ? 'Administrateur' : 'Berger'}</span>
+                        <span>·</span>
+                        <span>{u.status}</span>
+                      </div>
+                    </td>
+                    <td className="d-none d-md-table-cell text-break">{u.email}</td>
                     <td className="d-none d-sm-table-cell">{badge(u.role === 'admin' ? 'Administrateur' : 'Berger')}</td>
                     <td className="d-none d-sm-table-cell">{badge(u.status, u.status === 'actif')}</td>
-                    <td className="text-end text-nowrap">
-                      <button type="button" className="eph-action" title="Voir" onClick={() => ouvrir({ type: 'voir', user: u })}>
-                        <MdVisibility />
-                      </button>
-                      <button type="button" className="eph-action" title="Modifier" onClick={() => ouvrir({ type: 'modifier', user: u })}>
-                        <MdEdit />
-                      </button>
-                      <button
-                        type="button" className="eph-action eph-action--danger" title="Supprimer"
-                        disabled={u.id === moi?.id}
-                        onClick={() => ouvrir({ type: 'supprimer', user: u })}
-                      >
-                        <MdDelete />
-                      </button>
+                    <td className="text-end">
+                      <div className="eph-actions-cell">
+                        <button type="button" className="eph-action" title="Voir" onClick={() => ouvrir({ type: 'voir', user: u })}>
+                          <MdVisibility />
+                        </button>
+                        <button type="button" className="eph-action" title="Modifier" onClick={() => ouvrir({ type: 'modifier', user: u })}>
+                          <MdEdit />
+                        </button>
+                        <button
+                          type="button" className="eph-action eph-action--danger" title="Supprimer"
+                          disabled={u.id === moi?.id}
+                          onClick={() => ouvrir({ type: 'supprimer', user: u })}
+                        >
+                          <MdDelete />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -446,7 +471,7 @@ export default function UserPage() {
         </div>
 
         {/* Pagination */}
-        <div className="d-flex justify-content-between align-items-center mt-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
           <button type="button" className="eph-btn-secondary" disabled={pageActuelle <= 1 || chargement} onClick={() => setPage(pageActuelle - 1)}>
             <MdChevronLeft /> Précédent
           </button>
@@ -474,7 +499,7 @@ export default function UserPage() {
               {erreurFenetre && <div role="alert" className="alert alert-danger small">{erreurFenetre}</div>}
 
               {fenetre.type === 'voir' && (
-                <dl className="row mb-0">
+                <dl className="row mb-0 g-2">
                   {[
                     ['Nom', `${fenetre.user.prenom} ${fenetre.user.nom}`],
                     ['E-mail', fenetre.user.email],
@@ -486,8 +511,8 @@ export default function UserPage() {
                       : 'Jamais'],
                   ].map(([titre, valeur]) => (
                     <React.Fragment key={titre}>
-                      <dt className="col-sm-5">{titre}</dt>
-                      <dd className="col-sm-7 text-break">{valeur}</dd>
+                      <dt className="col-sm-5 text-muted small">{titre}</dt>
+                      <dd className="col-sm-7 text-break mb-1">{valeur}</dd>
                     </React.Fragment>
                   ))}
                 </dl>
@@ -502,7 +527,7 @@ export default function UserPage() {
                   <p className="small" style={{ color: 'var(--eph-text-muted)' }}>
                     Cette action est définitive. Pour garder la traçabilité, désactivez plutôt le compte.
                   </p>
-                  <div className="d-flex gap-2 justify-content-center">
+                  <div className="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-3">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button
                       type="button" className="eph-btn-primary" style={{ background: '#B91C1C' }}
@@ -541,7 +566,7 @@ export default function UserPage() {
                     )}
                   </div>
 
-                  <div className="d-flex gap-2 justify-content-end mt-4">
+                  <div className="d-flex flex-column-reverse flex-sm-row gap-2 justify-content-end mt-4">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button type="submit" className="eph-btn-primary" disabled={envoi}>
                       {envoi ? <span className="spinner-border spinner-border-sm" />

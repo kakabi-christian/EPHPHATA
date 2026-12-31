@@ -87,7 +87,6 @@ export default function Service_Attendance_Admin_Page() {
       tous.sort((a, b) => b.service_date.localeCompare(a.service_date));
       setCultes(tous);
 
-      // Présélection : le culte du jour, sinon le dernier passé
       const aujourdhui = jourLocal(new Date());
       const propose = tous.find((c) => c.status !== 'cancelled' && jourLocal(c.service_date) <= aujourdhui);
       if (propose) setSaisie((s) => ({ ...s, sunday_service_id: s.sunday_service_id || String(propose.id) }));
@@ -99,13 +98,12 @@ export default function Service_Attendance_Admin_Page() {
     const numero = ++requete.current;
     setChargement(true);
     try {
-      // On n'envoie que les filtres remplis
       const remplis = Object.fromEntries(Object.entries(filtres).filter(([, v]) => v !== ''));
       const res = await serviceAttendanceService.getAll({
         ...(remplis as ServiceAttendanceFilters),
         sort: tri, direction: sens, page, per_page: parPage,
       });
-      if (numero !== requete.current) return; // une recherche plus récente est partie
+      if (numero !== requete.current) return;
       if (page > res.last_page) {
         setPage(res.last_page);
         return;
@@ -145,7 +143,6 @@ export default function Service_Attendance_Admin_Page() {
     try {
       const res = await serviceAttendanceService.create(versPayload(saisie));
       setMessage({ type: 'success', text: res.message });
-      // Le culte reste choisi pour enchaîner le comptage suivant
       setSaisie((s) => ({ ...s, counted_at: heureActuelle(), present_count: '', notes: '' }));
       await charger();
     } catch (error) {
@@ -190,7 +187,7 @@ export default function Service_Attendance_Admin_Page() {
   const resume = resultat?.resume;
   const lastPage = resultat?.last_page ?? 1;
   const filtreActif = Object.values(filtres).some(Boolean);
-  const groupe = tri === 'service_date'; // lignes regroupées par culte
+  const groupe = tri === 'service_date';
 
   const formulaire = (valeurs: Saisie, changer: (v: Saisie) => void, prefixe: string) => {
     const maj = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -228,7 +225,7 @@ export default function Service_Attendance_Admin_Page() {
     );
   };
 
-  const champFiltre = (nom: keyof Filtres, titre: string, type: string, classe = 'col-6 col-md-3') => (
+  const champFiltre = (nom: keyof Filtres, titre: string, type: string, classe = 'col-6 col-md-4 col-lg-3') => (
     <div className={classe}>
       <label htmlFor={`f-${nom}`} className="form-label att-label">{titre}</label>
       <input id={`f-${nom}`} name={nom} type={type} min={type === 'number' ? 0 : undefined}
@@ -239,19 +236,24 @@ export default function Service_Attendance_Admin_Page() {
   return (
     <div className="att-page">
       <style>{`
-        .att-page { width: 100%; }
+        .att-page { width: 100%; min-width: 0; overflow-x: clip; }
         .att-hero {
-          padding: 26px 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+          padding: 20px 18px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); box-shadow: var(--eph-shadow-md);
         }
-        .att-stat { display: flex; align-items: center; gap: 14px; height: 100%; padding: 16px;
+        @media (min-width: 768px) { .att-hero { padding: 26px 24px; } }
+        .att-stat { display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px; min-width: 0;
           background: var(--eph-surface); border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-lg); box-shadow: var(--eph-shadow-md); }
-        .att-stat-icone { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0;
+        @media (min-width: 768px) { .att-stat { gap: 14px; padding: 16px; } }
+        .att-stat-icone { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0;
           border-radius: var(--eph-radius-sm); background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
-        .att-stat strong { display: block; font-size: 1.6rem; line-height: 1.1; color: var(--eph-bleu-nuit); }
-        .att-stat small { color: var(--eph-text-muted); }
+        @media (min-width: 768px) { .att-stat-icone { width: 48px; height: 48px; } }
+        .att-stat > div { min-width: 0; }
+        .att-stat strong { display: block; font-size: 1.35rem; line-height: 1.1; color: var(--eph-bleu-nuit); }
+        @media (min-width: 768px) { .att-stat strong { font-size: 1.6rem; } }
+        .att-stat small { color: var(--eph-text-muted); font-size: 0.78rem; display: block; line-height: 1.25; }
         .att-titre { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: 700;
           color: var(--eph-bleu-nuit); margin-bottom: 16px; }
         .att-label { font-size: .72rem; font-weight: 700; text-transform: uppercase;
@@ -261,17 +263,20 @@ export default function Service_Attendance_Admin_Page() {
         .att-champ:focus { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
         .att-nombre { font-weight: 700; color: var(--eph-bleu-nuit); }
         .att-table thead th { background: var(--eph-bleu-nuit); color: var(--eph-surface); border: 0;
-          padding: 12px; font-size: .8rem; text-transform: uppercase; }
+          padding: 12px; font-size: .8rem; text-transform: uppercase; white-space: nowrap; }
         .att-table td { padding: 11px 12px; vertical-align: middle; }
         .att-groupe td { background: var(--eph-violet-royal-soft); border-left: 4px solid var(--eph-or-doux); }
         .att-barre { height: 6px; border-radius: 99px; background: var(--eph-surface-subtle); overflow: hidden; }
         .att-barre span { display: block; height: 100%;
           background: linear-gradient(90deg, var(--eph-violet-royal), var(--eph-or-doux)); }
-        .att-action { display: inline-flex; padding: 7px; margin-left: 4px; border: 0; cursor: pointer;
+        .att-action { display: inline-flex; align-items: center; justify-content: center;
+          width: 36px; height: 36px; padding: 0; margin-left: 4px; border: 0; cursor: pointer; flex-shrink: 0;
           border-radius: var(--eph-radius-sm); background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
         .att-action--danger { background: #FEF2F2; color: #B91C1C; }
-        .att-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+        .att-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px); }
+        @media (min-width: 576px) { .att-fond { padding: 16px; } }
+        .att-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
         @media (prefers-reduced-motion: reduce) {
           .att-page [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
         }
@@ -280,31 +285,31 @@ export default function Service_Attendance_Admin_Page() {
       {/* En-tête */}
       <div className="att-hero mb-3" data-aos="fade-down">
         <h1 className="fs-3 fw-bold mb-1"><MdGroups className="me-2" />Effectif des cultes</h1>
-        <p className="mb-0">Notez le nombre de personnes présentes, à différentes heures d’un même culte.</p>
+        <p className="mb-0 small">Notez le nombre de personnes présentes, à différentes heures d’un même culte.</p>
       </div>
 
       {/* Résumé des résultats filtrés */}
-      <div className="row g-3 mb-3">
+      <div className="row g-2 g-md-3 mb-3">
         {[
           { titre: 'Record de présence', valeur: resume?.record, Icone: MdEmojiEvents },
           { titre: 'Pic moyen par culte', valeur: resume?.moyenne_pic, Icone: MdTrendingUp },
           { titre: 'Cultes comptés', valeur: resume?.cultes, Icone: MdEvent },
           { titre: 'Comptages saisis', valeur: resume?.comptages, Icone: MdFactCheck },
         ].map(({ titre, valeur, Icone }, i) => (
-          <div className="col-6 col-xl-3" key={titre} data-aos="zoom-in" data-aos-delay={i * 80}>
+          <div className="col-6 col-xl-3" style={{ minWidth: 0 }} key={titre} data-aos="zoom-in" data-aos-delay={i * 80}>
             <div className="att-stat">
-              <span className="att-stat-icone"><Icone size={26} /></span>
+              <span className="att-stat-icone"><Icone size={24} /></span>
               <div><strong>{valeur ?? '—'}</strong><small>{titre}</small></div>
             </div>
           </div>
         ))}
       </div>
 
-      {message && <div role="alert" className={`alert alert-${message.type}`}>{message.text}</div>}
+      {message && <div role="alert" className={`alert alert-${message.type} text-break`}>{message.text}</div>}
 
       <div className="row g-3">
         {/* Saisie */}
-        <div className="col-12 col-xl-3" data-aos="fade-right">
+        <div className="col-12 col-xl-3" style={{ minWidth: 0 }} data-aos="fade-right">
           <form className="eph-card eph-card--gold-accent" onSubmit={ajouter}>
             <h2 className="att-titre"><MdSchedule size={22} /> Nouveau comptage</h2>
             {formulaire(saisie, setSaisie, 'new')}
@@ -314,7 +319,7 @@ export default function Service_Attendance_Admin_Page() {
           </form>
         </div>
 
-        <div className="col-12 col-xl-9" data-aos="fade-left">
+        <div className="col-12 col-xl-9" style={{ minWidth: 0 }} data-aos="fade-left">
           {/* Filtres */}
           <div className="eph-card mb-3">
             <div className="row g-2 align-items-end">
@@ -326,7 +331,7 @@ export default function Service_Attendance_Admin_Page() {
                          placeholder="Note, lieu ou nom" value={filtres.search} onChange={filtrer} />
                 </div>
               </div>
-              <div className="col-8 col-md-4">
+              <div className="col-12 col-sm-8 col-md-4">
                 <label htmlFor="f-culte" className="form-label att-label">Culte</label>
                 <select id="f-culte" name="sunday_service_id" className="form-select att-champ"
                         value={filtres.sunday_service_id} onChange={filtrer}>
@@ -334,7 +339,7 @@ export default function Service_Attendance_Admin_Page() {
                   {cultes.map((c) => <option key={c.id} value={c.id}>{dateLongue(c.service_date)}</option>)}
                 </select>
               </div>
-              <div className="col-4 col-md-2">
+              <div className="col-12 col-sm-4 col-md-2">
                 <label htmlFor="f-status" className="form-label att-label">Statut</label>
                 <select id="f-status" name="status" className="form-select att-champ"
                         value={filtres.status} onChange={filtrer}>
@@ -347,10 +352,10 @@ export default function Service_Attendance_Admin_Page() {
               {champFiltre('to', 'Au', 'date')}
               {champFiltre('time_from', 'Heure de', 'time')}
               {champFiltre('time_to', 'Heure à', 'time')}
-              {champFiltre('min_count', 'Effectif min.', 'number')}
-              {champFiltre('max_count', 'Effectif max.', 'number')}
+              {champFiltre('min_count', 'Effectif min.', 'number', 'col-6 col-md-3')}
+              {champFiltre('max_count', 'Effectif max.', 'number', 'col-6 col-md-3')}
 
-              <div className="col-8 col-md-4">
+              <div className="col-12 col-sm-8 col-md-4">
                 <label htmlFor="f-tri" className="form-label att-label">Trier par</label>
                 <div className="input-group">
                   <select id="f-tri" className="form-select att-champ" value={tri}
@@ -368,7 +373,7 @@ export default function Service_Attendance_Admin_Page() {
                   </button>
                 </div>
               </div>
-              <div className="col-4 col-md-2 d-grid">
+              <div className="col-12 col-sm-4 col-md-2 d-grid">
                 <button type="button" className="eph-btn-secondary justify-content-center" disabled={!filtreActif}
                         onClick={() => { setFiltres(FILTRES_VIDES); setPage(1); }}>
                   <MdRestartAlt /> Effacer
@@ -384,7 +389,7 @@ export default function Service_Attendance_Admin_Page() {
                 <thead>
                   <tr>
                     <th>{groupe ? 'Heure' : 'Culte et heure'}</th>
-                    <th style={{ minWidth: 140 }}>Présents</th>
+                    <th style={{ minWidth: 120 }}>Présents</th>
                     <th className="d-none d-lg-table-cell">Note</th>
                     <th className="d-none d-md-table-cell">Saisi par</th>
                     <th className="text-end">Actions</th>
@@ -411,11 +416,11 @@ export default function Service_Attendance_Admin_Page() {
                             <tr className="att-groupe">
                               <td colSpan={5}>
                                 <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                  <div>
-                                    <strong className="text-capitalize" style={{ color: 'var(--eph-bleu-nuit)' }}>
+                                  <div style={{ minWidth: 0 }}>
+                                    <strong className="text-capitalize text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>
                                       {dateLongue(culte.service_date)}
                                     </strong>
-                                    <div className="small" style={{ color: 'var(--eph-text-muted)' }}>{culte.location}</div>
+                                    <div className="small text-break" style={{ color: 'var(--eph-text-muted)' }}>{culte.location}</div>
                                   </div>
                                   <span className="eph-badge-gold">
                                     Pic : {pic} · {culte.attendances_count} comptage{culte.attendances_count > 1 ? 's' : ''}
@@ -426,8 +431,16 @@ export default function Service_Attendance_Admin_Page() {
                           )}
                           <tr>
                             <td>
-                              {!groupe && <div className="small text-capitalize">{dateLongue(culte.service_date)}</div>}
-                              <span className="fw-semibold"><MdSchedule className="me-1" />{c.counted_at.slice(0, 5)}</span>
+                              {!groupe && <div className="small text-capitalize text-break">{dateLongue(culte.service_date)}</div>}
+                              <span className="fw-semibold text-nowrap"><MdSchedule className="me-1" />{c.counted_at.slice(0, 5)}</span>
+                              <div className="d-lg-none small mt-1" style={{ color: 'var(--eph-text-muted)' }}>
+                                {c.notes && <div className="text-break">{c.notes}</div>}
+                                {c.auteur && (
+                                  <div className="d-md-none text-break">
+                                    Par {c.auteur.prenom} {c.auteur.nom}
+                                  </div>
+                                )}
+                              </div>
                             </td>
                             <td>
                               <div className="d-flex align-items-center gap-2 mb-1">
@@ -446,9 +459,9 @@ export default function Service_Attendance_Admin_Page() {
                             </td>
                             <td className="text-end text-nowrap">
                               <button type="button" className="att-action" title="Modifier" aria-label="Modifier"
-                                      onClick={() => ouvrir('modifier', c)}><MdEdit /></button>
+                                      onClick={() => ouvrir('modifier', c)}><MdEdit size={18} /></button>
                               <button type="button" className="att-action att-action--danger" title="Supprimer"
-                                      aria-label="Supprimer" onClick={() => ouvrir('supprimer', c)}><MdDelete /></button>
+                                      aria-label="Supprimer" onClick={() => ouvrir('supprimer', c)}><MdDelete size={18} /></button>
                             </td>
                           </tr>
                         </React.Fragment>
@@ -465,7 +478,7 @@ export default function Service_Attendance_Admin_Page() {
                       onClick={() => setPage(page - 1)}>
                 <MdChevronLeft /> Précédent
               </button>
-              <div className="d-flex align-items-center gap-2">
+              <div className="d-flex flex-wrap align-items-center justify-content-center gap-2">
                 <span className="small fw-semibold">Page {page} / {lastPage} · {resultat?.total ?? 0} résultat(s)</span>
                 <select className="form-select form-select-sm w-auto" aria-label="Lignes par page" value={parPage}
                         onChange={(e) => { setParPage(Number(e.target.value)); setPage(1); }}>
@@ -484,16 +497,16 @@ export default function Service_Attendance_Admin_Page() {
       {/* Fenêtre de modification / suppression */}
       {fenetre && createPortal(
         <div className="att-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 460 }} onSubmit={valider}>
+          <form className="eph-card eph-card--gold-accent att-modal m-auto w-100" style={{ maxWidth: 460 }} onSubmit={valider}>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                 {fenetre.type === 'modifier' ? 'Modifier le comptage' : 'Supprimer le comptage'}
               </h2>
               <button type="button" className="att-action" aria-label="Fermer" disabled={envoi}
-                      onClick={() => setFenetre(null)}><MdClose /></button>
+                      onClick={() => setFenetre(null)}><MdClose size={18} /></button>
             </div>
 
-            {erreurFenetre && <div role="alert" className="alert alert-danger small">{erreurFenetre}</div>}
+            {erreurFenetre && <div role="alert" className="alert alert-danger small text-break">{erreurFenetre}</div>}
 
             {fenetre.type === 'modifier' ? formulaire(edition, setEdition, 'edit') : (
               <div className="text-center">
@@ -505,7 +518,7 @@ export default function Service_Attendance_Admin_Page() {
               </div>
             )}
 
-            <div className="d-flex justify-content-end gap-2 mt-3">
+            <div className="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-3">
               <button type="button" className="eph-btn-secondary" disabled={envoi}
                       onClick={() => setFenetre(null)}>Annuler</button>
               <button type="submit" className="eph-btn-primary" disabled={envoi}

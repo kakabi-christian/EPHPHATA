@@ -45,7 +45,6 @@ type Fenetre =
 
 const FILTRES_DEFAUT: Filtres = { search: '', status: '', sort: 'asc' };
 
-/* "2026-12-27" -> date locale, sans décalage de fuseau */
 const lireDate = (valeur: string) => {
   const [a, m, j] = valeur.slice(0, 10).split('-').map(Number);
   return new Date(a, m - 1, j);
@@ -70,8 +69,10 @@ const texteErreur = (error: any, secours: string): string => {
   return String(first || error?.response?.data?.message || secours);
 };
 
+const lireEstAdmin = () => authService.getStoredUser()?.role === 'admin';
+
 export default function SundaysPage() {
-  const estAdmin = authService.getStoredUser()?.role === 'admin';
+  const [estAdmin, setEstAdmin] = useState<boolean>(lireEstAdmin);
 
   const [liste, setListe] = useState<SundayService[]>([]);
   const [prochain, setProchain] = useState<SundayService | null>(null);
@@ -94,7 +95,16 @@ export default function SundaysPage() {
     AOS.init({ duration: 700, once: true });
   }, []);
 
-  /* La recherche part 400 ms après la dernière frappe */
+  useEffect(() => {
+    const syncRole = () => setEstAdmin(lireEstAdmin());
+    window.addEventListener('eph:user-updated', syncRole);
+    window.addEventListener('storage', syncRole);
+    return () => {
+      window.removeEventListener('eph:user-updated', syncRole);
+      window.removeEventListener('storage', syncRole);
+    };
+  }, []);
+
   useEffect(() => {
     const delai = setTimeout(() => {
       setRecherche(filtres.search.trim());
@@ -109,7 +119,7 @@ export default function SundaysPage() {
       const params: SundayServiceFilters = {
         search: recherche || undefined,
         status: filtres.status || undefined,
-        period: 'upcoming', // les jours passés ne sont jamais affichés
+        period: 'upcoming',
         sort: filtres.sort,
         page,
         per_page: 9,
@@ -137,7 +147,6 @@ export default function SundaysPage() {
     charger();
   }, [charger]);
 
-  /* AOS doit détecter les cartes arrivées après le chargement */
   useEffect(() => {
     AOS.refreshHard();
   }, [liste, prochain, chargement]);
@@ -226,69 +235,83 @@ export default function SundaysPage() {
   };
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', minWidth: 0, overflowX: 'clip' }}>
       <style>{`
         .sd-hero {
-          position: relative; overflow: hidden; padding: 28px; color: var(--eph-surface);
+          position: relative; overflow: hidden; padding: 20px 18px; color: var(--eph-surface);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-radius: var(--eph-radius-lg); border-bottom: 4px solid var(--eph-or-doux);
         }
+        @media (min-width: 768px) { .sd-hero { padding: 28px; } }
         .sd-hero::after {
           content: ''; position: absolute; width: 260px; height: 260px; right: -70px; top: -110px;
           border-radius: 50%; border: 36px solid var(--eph-or-doux-soft); pointer-events: none;
         }
-        .sd-hero-titre { font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 800; text-transform: capitalize; }
+        .sd-hero-titre { font-size: clamp(1.35rem, 3vw, 2.2rem); font-weight: 800; text-transform: capitalize; }
         .sd-bouton-or {
-          position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
+          position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
           padding: 11px 18px; border: 0; border-radius: var(--eph-radius-md); cursor: pointer;
-          background: var(--eph-or-doux); color: var(--eph-bleu-nuit); font-weight: 700;
+          background: var(--eph-or-doux); color: var(--eph-bleu-nuit); font-weight: 700; width: 100%;
         }
+        @media (min-width: 576px) { .sd-bouton-or { width: auto; } }
         .sd-carte {
-          display: flex; flex-direction: column; height: 100%; padding: 18px;
+          display: flex; flex-direction: column; height: 100%; padding: 16px; min-width: 0;
           background: var(--eph-surface); border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-lg); transition: transform .2s, box-shadow .2s, border-color .2s;
         }
+        @media (min-width: 768px) { .sd-carte { padding: 18px; } }
         .sd-carte:hover { transform: translateY(-4px); box-shadow: var(--eph-shadow-md); border-color: var(--eph-or-doux); }
         .sd-carte.cancelled { opacity: .7; }
         .sd-date {
-          width: 68px; flex-shrink: 0; text-align: center; padding: 8px 0; color: var(--eph-surface);
+          width: 60px; flex-shrink: 0; text-align: center; padding: 7px 0; color: var(--eph-surface);
           background: var(--eph-bleu-nuit); border-radius: var(--eph-radius-md);
           border-top: 4px solid var(--eph-or-doux); text-transform: uppercase;
         }
-        .sd-date strong { display: block; font-size: 1.6rem; line-height: 1.1; }
-        .sd-statut { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+        @media (min-width: 768px) { .sd-date { width: 68px; padding: 8px 0; } }
+        .sd-date strong { display: block; font-size: 1.45rem; line-height: 1.1; }
+        @media (min-width: 768px) { .sd-date strong { font-size: 1.6rem; } }
+        .sd-statut { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; display: inline-block; }
         .sd-statut.scheduled { background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
         .sd-statut.completed { background: var(--eph-or-doux-soft); color: var(--eph-bleu-nuit); }
         .sd-statut.cancelled { background: #FEF2F2; color: #B91C1C; }
-        .sd-ligne { display: flex; gap: 8px; margin-top: 10px; font-size: .9rem; color: var(--eph-text-muted); }
+        .sd-ligne { display: flex; gap: 8px; margin-top: 10px; font-size: .9rem; color: var(--eph-text-muted); min-width: 0; }
         .sd-ligne svg { flex-shrink: 0; margin-top: 3px; color: var(--eph-or-doux); }
+        .sd-actions {
+          display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+          margin-top: auto; padding-top: 14px; border-top: 1px solid var(--eph-border);
+        }
         .sd-action {
-          display: inline-flex; padding: 8px; border: 0; cursor: pointer; border-radius: var(--eph-radius-sm);
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 38px; height: 38px; padding: 0; border: 0; flex-shrink: 0;
+          cursor: pointer; border-radius: var(--eph-radius-sm);
           background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal);
         }
+        .sd-action:hover { filter: brightness(0.95); }
         .sd-action.danger { background: #FEF2F2; color: #B91C1C; }
         .sd-fond {
-          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+          position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px);
         }
+        @media (min-width: 576px) { .sd-fond { padding: 16px; } }
         .sd-fenetre { width: 100%; max-width: 560px; margin: auto; animation: sd-zoom .25s ease; }
+        .sd-fenetre .eph-card { max-height: calc(100dvh - 24px); overflow-y: auto; }
         @keyframes sd-zoom { from { opacity: 0; transform: scale(.92); } }
       `}</style>
 
       {/* Bannière : prochain culte */}
       <div className="sd-hero mb-3" data-aos="fade-down">
-        <div className="d-flex flex-wrap justify-content-between align-items-end gap-3">
-          <div>
+        <div className="d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-sm-end gap-3">
+          <div style={{ minWidth: 0 }}>
             <div className="fw-bold small mb-2" style={{ color: 'var(--eph-or-doux)' }}>
               <MdEventAvailable className="me-2" size={18} />PROCHAIN CULTE
             </div>
-            <h1 className="sd-hero-titre mb-2">
+            <h1 className="sd-hero-titre mb-2 text-break">
               {prochain ? dateLongue(prochain.service_date) : 'Aucun culte programmé'}
             </h1>
             {prochain && (
               <div className="d-flex flex-wrap gap-3 small">
                 <span><MdSchedule className="me-1" />{heure(prochain.start_time)}</span>
-                <span><MdPlace className="me-1" />{prochain.location}</span>
+                <span className="text-break"><MdPlace className="me-1" />{prochain.location}</span>
               </div>
             )}
           </div>
@@ -300,7 +323,7 @@ export default function SundaysPage() {
         </div>
       </div>
 
-      {message && <div role="alert" className={`alert alert-${message.type}`}>{message.text}</div>}
+      {message && <div role="alert" className={`alert alert-${message.type} text-break`}>{message.text}</div>}
 
       {/* Recherche et filtres */}
       <div className="eph-card mb-3" data-aos="fade-up">
@@ -313,20 +336,20 @@ export default function SundaysPage() {
                      value={filtres.search} onChange={changerFiltre} />
             </div>
           </div>
-          <div className="col-6 col-md-2">
+          <div className="col-6 col-md-auto">
             <select name="status" className="form-select" aria-label="Statut" value={filtres.status} onChange={changerFiltre}>
               <option value="">Tous les statuts</option>
               {Object.entries(STATUTS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </div>
-          <div className="col-6 col-md-2">
+          <div className="col-6 col-md-auto">
             <select name="sort" className="form-select" aria-label="Tri" value={filtres.sort} onChange={changerFiltre}>
               <option value="asc">Date croissante</option>
               <option value="desc">Date décroissante</option>
             </select>
           </div>
           <div className="col-12 col-md-auto d-grid">
-            <button type="button" className="eph-btn-secondary" onClick={reinitialiser}>
+            <button type="button" className="eph-btn-secondary justify-content-center" onClick={reinitialiser}>
               <MdRestartAlt /> Réinitialiser
             </button>
           </div>
@@ -348,7 +371,7 @@ export default function SundaysPage() {
           {liste.map((s, i) => {
             const d = lireDate(s.service_date);
             return (
-              <div className="col-12 col-md-6 col-xl-4" key={s.id} data-aos="fade-up" data-aos-delay={(i % 3) * 100}>
+              <div className="col-12 col-md-6 col-xl-4" style={{ minWidth: 0 }} key={s.id} data-aos="fade-up" data-aos-delay={(i % 3) * 100}>
                 <article className={`sd-carte ${s.status}`}>
                   <div className="d-flex align-items-start gap-3">
                     <div className="sd-date">
@@ -356,23 +379,23 @@ export default function SundaysPage() {
                       <strong>{d.getDate()}</strong>
                       <small>{d.getFullYear()}</small>
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <h2 className="fs-6 fw-bold mb-2" style={{ color: 'var(--eph-bleu-nuit)' }}>Culte</h2>
                       <span className={`sd-statut ${s.status}`}>{STATUTS[s.status]}</span>
                     </div>
                   </div>
-                  <div className="sd-ligne"><MdSchedule />{heure(s.start_time)}</div>
-                  <div className="sd-ligne"><MdPlace />{s.location}</div>
+                  <div className="sd-ligne"><MdSchedule /><span className="text-break">{heure(s.start_time)}</span></div>
+                  <div className="sd-ligne"><MdPlace /><span className="text-break">{s.location}</span></div>
                   {s.notes && <div className="sd-ligne"><MdNotes /><span className="text-break">{s.notes}</span></div>}
                   {estAdmin && (
-                    <div className="d-flex justify-content-end gap-2 mt-auto pt-3">
+                    <div className="sd-actions">
                       <button type="button" className="sd-action" aria-label="Modifier" title="Modifier"
                               onClick={() => ouvrir({ type: 'modifier', service: s })}>
-                        <MdEdit />
+                        <MdEdit size={18} />
                       </button>
                       <button type="button" className="sd-action danger" aria-label="Supprimer" title="Supprimer"
                               onClick={() => ouvrir({ type: 'supprimer', service: s })}>
-                        <MdDelete />
+                        <MdDelete size={18} />
                       </button>
                     </div>
                   )}
@@ -384,7 +407,7 @@ export default function SundaysPage() {
       )}
 
       {/* Pagination */}
-      <div className="d-flex justify-content-between align-items-center mt-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
         <button type="button" className="eph-btn-secondary" disabled={page <= 1 || chargement} onClick={() => setPage(page - 1)}>
           <MdChevronLeft /> Précédent
         </button>
@@ -403,16 +426,16 @@ export default function SundaysPage() {
                 <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
                   {{ creer: 'Nouveau culte', modifier: 'Modifier le culte', supprimer: 'Confirmer la suppression' }[fenetre.type]}
                 </h2>
-                <button type="button" className="sd-action" aria-label="Fermer" onClick={fermer}><MdClose /></button>
+                <button type="button" className="sd-action" aria-label="Fermer" onClick={fermer}><MdClose size={18} /></button>
               </div>
 
-              {erreur && <div role="alert" className="alert alert-danger small">{erreur}</div>}
+              {erreur && <div role="alert" className="alert alert-danger small text-break">{erreur}</div>}
 
               {fenetre.type === 'supprimer' ? (
                 <div className="text-center">
                   <MdWarningAmber size={48} style={{ color: 'var(--eph-or-doux)' }} />
                   <p className="mt-2">Supprimer le culte du <strong>{dateLongue(fenetre.service.service_date)}</strong> ?</p>
-                  <div className="d-flex gap-2 justify-content-center">
+                  <div className="d-flex flex-column flex-sm-row gap-2 justify-content-center">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button type="button" className="eph-btn-primary" style={{ background: '#B91C1C' }}
                             disabled={envoi} onClick={() => supprimer(fenetre.service.id)}>
@@ -452,7 +475,7 @@ export default function SundaysPage() {
                                 value={form.notes} onChange={handleChange} />
                     </div>
                   </div>
-                  <div className="d-flex gap-2 justify-content-end mt-4">
+                  <div className="d-flex flex-column-reverse flex-sm-row gap-2 justify-content-end mt-4">
                     <button type="button" className="eph-btn-secondary" onClick={fermer} disabled={envoi}>Annuler</button>
                     <button type="submit" className="eph-btn-primary" disabled={envoi}>
                       {envoi ? <span className="spinner-border spinner-border-sm" /> : 'Enregistrer'}
