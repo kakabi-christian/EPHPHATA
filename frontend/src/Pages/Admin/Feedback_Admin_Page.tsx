@@ -157,25 +157,37 @@ export default function Feedback_Admin_Page() {
   const filtreActif = Boolean(filtres.search?.trim() || filtres.rating !== undefined);
 
   return (
-    <div className="fba-page" style={{ width: '100%' }}>
+    <div className="fba-page" style={{ width: '100%', minWidth: 0, overflowX: 'clip' }}>
       <style>{`
-        .fba-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-          padding: 24px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
+        .fba-page, .fba-page * { box-sizing: border-box; }
+        .fba-hero { display: flex; flex-direction: column; align-items: stretch; gap: 16px;
+          padding: 20px 18px; color: var(--eph-surface); border-radius: var(--eph-radius-lg);
           background: linear-gradient(120deg, var(--eph-bleu-nuit), var(--eph-violet-royal));
           border-bottom: 4px solid var(--eph-or-doux); box-shadow: var(--eph-shadow-md); }
-        .fba-stat { text-align: center; min-width: 80px; }
-        .fba-stat strong { display: block; font-size: 1.8rem; color: var(--eph-or-doux); line-height: 1.1; }
-        .fba-etoiles { display: flex; justify-content: center; gap: 4px; }
+        @media (min-width: 768px) {
+          .fba-hero { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 24px; }
+        }
+        .fba-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        @media (min-width: 768px) { .fba-stats { display: flex; gap: 18px; } }
+        .fba-stat { text-align: center; min-width: 72px; padding: 6px 8px; border-radius: var(--eph-radius-sm);
+          background: rgba(255, 255, 255, 0.08); font-size: .82rem; }
+        @media (min-width: 768px) { .fba-stat { background: transparent; padding: 0; } }
+        .fba-stat strong { display: block; font-size: 1.45rem; line-height: 1.1; color: var(--eph-or-doux); }
+        @media (min-width: 768px) { .fba-stat strong { font-size: 1.8rem; } }
+
+        .fba-etoiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
         .fba-etoiles button { padding: 4px; background: none; border: 0; color: var(--eph-or-doux);
           cursor: pointer; line-height: 1; transition: transform .15s; }
         .fba-etoiles button:hover { transform: scale(1.15); }
         .fba-mention { display: inline-block; padding: 4px 14px; border-radius: 999px; font-weight: 700;
-          font-size: .85rem; background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); }
+          font-size: .85rem; background: var(--eph-violet-royal-soft); color: var(--eph-violet-royal); max-width: 100%; }
         .fba-champ { background-color: var(--eph-surface-subtle); border: 1px solid var(--eph-border);
           border-radius: var(--eph-radius-sm); }
         .fba-champ:focus { border-color: var(--eph-violet-royal); box-shadow: 0 0 0 3px var(--eph-violet-royal-soft); }
-        .fba-grille { display: grid; gap: 12px;
-          grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 280px), calc(50% - 6px)), 1fr)); }
+
+        .fba-grille { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 640px) { .fba-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
         .fba-carte { display: flex; flex-direction: column; min-width: 0; padding: 16px;
           background: var(--eph-surface); border: 1px solid var(--eph-border);
           border-left: 5px solid var(--eph-or-doux); border-radius: var(--eph-radius-lg); }
@@ -183,39 +195,45 @@ export default function Feedback_Admin_Page() {
         .fba-texte.replie { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
         .fba-voir { padding: 0; margin-bottom: 8px; border: 0; background: none; align-self: flex-start;
           color: var(--eph-violet-royal); font-weight: 600; font-size: .85rem; cursor: pointer; }
-        .fba-action { display: inline-flex; padding: 7px; border: 0; border-radius: var(--eph-radius-sm);
+        .fba-action { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+          padding: 0; border: 0; flex-shrink: 0; border-radius: var(--eph-radius-sm);
           background: #FEF2F2; color: #B91C1C; cursor: pointer; }
-        .fba-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+
+        .fba-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
           gap: 10px; margin-top: 16px; }
-        .fba-vague { display: inline-flex; align-items: center; gap: 6px; }
-        .fba-page-btn { min-width: 38px; height: 38px; padding: 0 10px; border-radius: var(--eph-radius-sm);
+        @media (min-width: 576px) { .fba-pagination { justify-content: space-between; } }
+        .fba-vague { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+        .fba-page-btn { min-width: 36px; height: 36px; padding: 0 9px; border-radius: var(--eph-radius-sm);
           border: 1px solid var(--eph-border); background: var(--eph-surface); color: var(--eph-bleu-nuit);
           font-weight: 700; cursor: pointer; }
         .fba-page-btn.actif { background: var(--eph-bleu-nuit); border-color: var(--eph-or-doux); color: var(--eph-surface); }
-        .fba-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 16px; overflow-y: auto;
+
+        .fba-fond { position: fixed; inset: 0; z-index: 1060; display: flex; padding: 12px; overflow-y: auto;
           background: rgba(23, 37, 84, .65); backdrop-filter: blur(4px); }
+        @media (min-width: 576px) { .fba-fond { padding: 16px; } }
+        .fba-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
         @media (prefers-reduced-motion: reduce) {
           .fba-page [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
         }
       `}</style>
 
       <div className="fba-hero mb-3" data-aos="fade-down">
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h1 className="fs-3 fw-bold mb-1"><MdRateReview className="me-2" />Avis &amp; retours</h1>
-          <p className="mb-0">Partagez votre avis, consultez ceux des bergers et exportez en PDF.</p>
+          <p className="mb-0 small">Partagez votre avis, consultez ceux des bergers et exportez en PDF.</p>
         </div>
-        <div className="d-flex gap-3">
+        <div className="fba-stats">
           <div className="fba-stat"><strong>{total}</strong>Avis</div>
           <div className="fba-stat"><strong>{moyenne}</strong>Moy. page</div>
           <div className="fba-stat"><strong>{avecCommentaire}</strong>Commentés</div>
         </div>
       </div>
 
-      {message && <div role="alert" className={`alert alert-${message.type}`}>{message.text}</div>}
+      {message && <div role="alert" className={`alert alert-${message.type} text-break`}>{message.text}</div>}
 
       <div className="row g-3">
         {/* Laisser son feedback (admin) */}
-        <div className="col-12 col-xl-4" data-aos="fade-right">
+        <div className="col-12 col-xl-4" style={{ minWidth: 0 }} data-aos="fade-right">
           <form className="eph-card eph-card--gold-accent" onSubmit={envoyerAvis}>
             <h2 className="fs-5 fw-bold mb-3" style={{ color: 'var(--eph-bleu-nuit)' }}>Laisser mon avis</h2>
 
@@ -230,11 +248,11 @@ export default function Feedback_Admin_Page() {
                     onMouseEnter={() => setSurvol(n)}
                     onClick={() => { setNote(n); setMessage(null); }}
                   >
-                    {n <= affichee ? <MdStar size={38} /> : <MdStarBorder size={38} />}
+                    {n <= affichee ? <MdStar size={36} /> : <MdStarBorder size={36} />}
                   </button>
                 ))}
               </div>
-              <span className="fba-mention">{RATING_LABELS[affichee] ?? 'Touchez une étoile'}</span>
+              <span className="fba-mention text-break">{RATING_LABELS[affichee] ?? 'Touchez une étoile'}</span>
             </div>
 
             <label htmlFor="admin-commentaire" className="form-label small fw-bold">
@@ -260,7 +278,7 @@ export default function Feedback_Admin_Page() {
         </div>
 
         {/* Liste de tous les avis + filtres + export PDF */}
-        <div className="col-12 col-xl-8" data-aos="fade-left">
+        <div className="col-12 col-xl-8" style={{ minWidth: 0 }} data-aos="fade-left">
           <div className="eph-card mb-3">
             <div className="row g-2 align-items-center">
               <div className="col-12 col-md-6">
@@ -276,7 +294,7 @@ export default function Feedback_Admin_Page() {
                   />
                 </div>
               </div>
-              <div className="col-6 col-md-3">
+              <div className="col-12 col-sm-6 col-md-3">
                 <select
                   className="form-select fba-champ"
                   aria-label="Filtrer par note"
@@ -293,10 +311,10 @@ export default function Feedback_Admin_Page() {
                   ))}
                 </select>
               </div>
-              <div className="col-6 col-md-3 d-flex gap-2 justify-content-end">
+              <div className="col-12 col-sm-6 col-md-3 d-flex gap-2 justify-content-end">
                 <button
                   type="button"
-                  className="eph-btn-secondary"
+                  className="eph-btn-secondary flex-grow-1 flex-sm-grow-0 justify-content-center"
                   disabled={!filtreActif || chargement}
                   aria-label="Réinitialiser les filtres"
                   onClick={() => { setFiltres(FILTRES_VIDES); setPage(1); }}
@@ -305,7 +323,7 @@ export default function Feedback_Admin_Page() {
                 </button>
                 <button
                   type="button"
-                  className="eph-btn-secondary"
+                  className="eph-btn-secondary flex-grow-1 flex-sm-grow-0 justify-content-center"
                   disabled={exporting || chargement}
                   onClick={exporterPdf}
                 >
@@ -334,9 +352,9 @@ export default function Feedback_Admin_Page() {
 
                 return (
                   <article key={item.id} className="fba-carte">
-                    <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                      <div>
-                        <h3 className="fs-6 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>
+                    <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                      <div style={{ minWidth: 0 }}>
+                        <h3 className="fs-6 fw-bold mb-0 text-break" style={{ color: 'var(--eph-bleu-nuit)' }}>
                           {nomComplet}
                         </h3>
                         <span className="small" style={{ color: 'var(--eph-text-muted)' }}>
@@ -346,7 +364,7 @@ export default function Feedback_Admin_Page() {
                           })}
                         </span>
                       </div>
-                      <span className="eph-badge-gold text-nowrap">
+                      <span className="eph-badge-gold flex-shrink-0">
                         {item.rating} / 5 · {RATING_LABELS[item.rating] ?? ''}
                       </span>
                     </div>
@@ -369,7 +387,7 @@ export default function Feedback_Admin_Page() {
                       </button>
                     )}
 
-                    <div className="d-flex justify-content-end mt-auto pt-2">
+                    <div className="d-flex justify-content-end mt-auto pt-2" style={{ borderTop: '1px solid var(--eph-border)' }}>
                       <button
                         type="button"
                         className="fba-action"
@@ -377,7 +395,7 @@ export default function Feedback_Admin_Page() {
                         aria-label="Supprimer l’avis"
                         onClick={() => setASupprimer(item)}
                       >
-                        <MdDelete />
+                        <MdDelete size={18} />
                       </button>
                     </div>
                   </article>
@@ -448,7 +466,7 @@ export default function Feedback_Admin_Page() {
 
       {aSupprimer && createPortal(
         <div className="fba-fond" role="dialog" aria-modal="true">
-          <form className="eph-card eph-card--gold-accent m-auto w-100" style={{ maxWidth: 440 }} onSubmit={confirmerSuppression}>
+          <form className="eph-card eph-card--gold-accent fba-modal m-auto w-100" style={{ maxWidth: 440 }} onSubmit={confirmerSuppression}>
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 className="fs-5 fw-bold mb-0" style={{ color: 'var(--eph-bleu-nuit)' }}>Supprimer l’avis</h2>
               <button
@@ -459,12 +477,12 @@ export default function Feedback_Admin_Page() {
                 disabled={suppressionEnCours}
                 onClick={() => setASupprimer(null)}
               >
-                <MdClose />
+                <MdClose size={18} />
               </button>
             </div>
             <div className="text-center">
               <MdWarningAmber size={48} style={{ color: 'var(--eph-or-doux)' }} />
-              <p className="mt-2 mb-0">
+              <p className="mt-2 mb-0 text-break">
                 Supprimer l’avis de{' '}
                 <strong>
                   {aSupprimer.utilisateur
@@ -474,7 +492,7 @@ export default function Feedback_Admin_Page() {
                 ({aSupprimer.rating}/5) ?
               </p>
             </div>
-            <div className="d-flex justify-content-end gap-2 mt-4">
+            <div className="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-4">
               <button
                 type="button"
                 className="eph-btn-secondary"
@@ -485,7 +503,7 @@ export default function Feedback_Admin_Page() {
               </button>
               <button
                 type="submit"
-                className="eph-btn-primary"
+                className="eph-btn-primary justify-content-center"
                 disabled={suppressionEnCours}
                 style={{ background: '#B91C1C' }}
               >

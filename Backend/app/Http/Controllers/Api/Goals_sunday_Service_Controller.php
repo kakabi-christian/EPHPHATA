@@ -41,22 +41,35 @@ class Goals_sunday_Service_Controller extends Controller
         Goal_sunday_service::with('sundayService')->get()->each->actualiserStatut();
 
         $tri = $filtres['sort'] ?? 'service_date';
-        $sens = $filtres['direction'] ?? 'desc';
+        $sens = $filtres['direction'] ?? 'asc';
+        $aujourdhui = today()->toDateString();
 
-        $page = Goal_sunday_service::query()
+        $dateSubquery = Sunday_service::select('service_date')
+            ->whereColumn('sunday_services.id', 'goals_sundays_service.sunday_service_id');
+
+        $query = Goal_sunday_service::query()
             ->with('sundayService')
             ->when($filtres['sunday_service_id'] ?? null, fn ($q, $v) => $q->where('sunday_service_id', $v))
             ->when($filtres['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filtres['from'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->whereDate('service_date', '>=', $v)))
             ->when($filtres['to'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->whereDate('service_date', '<=', $v)))
-            ->when($filtres['search'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->where('location', 'like', '%'.addcslashes($v, '%_\\').'%')))
-            ->orderBy(
-                $tri === 'service_date'
-                    ? Sunday_service::select('service_date')
-                        ->whereColumn('sunday_services.id', 'goals_sundays_service.sunday_service_id')
-                    : $tri,
+            ->when($filtres['search'] ?? null, fn ($q, $v) => $q->whereHas('sundayService', fn ($s) => $s->where('location', 'like', '%'.addcslashes($v, '%_\\').'%')));
+
+        if ($tri === 'service_date' && $sens === 'asc') {
+            $query
+                ->orderByRaw(
+                    'CASE WHEN ('.$dateSubquery->toSql().') >= ? THEN 0 ELSE 1 END ASC',
+                    [$aujourdhui]
+                )
+                ->orderBy($dateSubquery, 'asc');
+        } else {
+            $query->orderBy(
+                $tri === 'service_date' ? $dateSubquery : $tri,
                 $sens
-            )
+            );
+        }
+
+        $page = $query
             ->orderBy('id')
             ->paginate($filtres['per_page'] ?? 5)
             ->withQueryString();

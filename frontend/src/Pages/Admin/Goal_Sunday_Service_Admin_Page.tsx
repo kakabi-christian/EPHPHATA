@@ -50,7 +50,7 @@ export default function Goal_Sunday_Service_Admin_Page() {
   const [edition, setEdition] = useState<Saisie>(SAISIE_VIDE);
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
   const [tri, setTri] = useState<NonNullable<GoalSundayServiceFilters['sort']>>('service_date');
-  const [sens, setSens] = useState<'asc' | 'desc'>('desc');
+  const [sens, setSens] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(1);
   const [resultat, setResultat] = useState<GoalSundayServicePage | null>(null);
   const [chargement, setChargement] = useState(true);

@@ -269,8 +269,6 @@ const Sidebar: React.FC<SidebarProps> = ({
           title={isCollapsed ? label : undefined}
           aria-label={label}
         >
-          <span className="lien-label">{label}</span>
-
           <span className="sidebar-icon-wrapper">
             <Icone
               size={isCollapsed ? 22 : 19}
@@ -278,6 +276,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             />
             {renderBadge(badge)}
           </span>
+          <span className="lien-label">{label}</span>
         </NavLink>
       </li>
     );
@@ -308,7 +307,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         .sidebar-container {
           display: flex;
           flex-direction: column;
-          width: min(280px, 85vw);
+          width: min(280px, 86vw);
           height: 100dvh;
           padding: 1rem;
           background-color: ${BLEU_NUIT};
@@ -381,15 +380,9 @@ const Sidebar: React.FC<SidebarProps> = ({
           overflow-x: hidden;
           list-style: none;
           margin: 0;
-          padding: 0 6px 0 0;
+          padding: 0 4px 0 0;
           scrollbar-width: thin;
           scrollbar-color: ${OR} rgba(255,255,255,0.08);
-        }
-
-        @media (min-width: 992px) {
-          .sidebar-container.collapsed .zone-defilante {
-            padding: 0 3px 0 0;
-          }
         }
 
         .zone-defilante::-webkit-scrollbar {
@@ -406,15 +399,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           border-radius: 10px;
         }
 
-        .zone-defilante::-webkit-scrollbar-thumb:hover {
-          background: #e7bd70;
-        }
-
-        /* TITRES DES MENUS : nom avant l'icône sur mobile */
+        /* TITRES DES MENUS : même disposition qu'en PC */
         .titre-menu {
           display: flex;
           align-items: center;
-          justify-content: space-between;
+          justify-content: flex-start;
           gap: 10px;
           width: 100%;
           padding: 11px 12px;
@@ -429,40 +418,29 @@ const Sidebar: React.FC<SidebarProps> = ({
           transition: background 0.2s ease;
         }
 
-        .titre-menu-left {
-          display: flex;
-          align-items: center;
-          gap: 10px;
+        .titre-label {
+          flex: 1;
           min-width: 0;
         }
 
-        .titre-menu .sidebar-icon-wrapper {
-          order: 2;
-        }
-
-        .titre-menu .titre-label {
-          order: 1;
-        }
-
-        .titre-menu .fleche {
-          order: 3;
-          margin-left: 4px;
+        .fleche {
+          margin-left: auto;
           flex-shrink: 0;
-          transition: transform 0.3s ease;
+          transition: transform 0.28s ease;
         }
 
         .titre-menu[aria-expanded="true"] .fleche {
           transform: rotate(180deg);
         }
 
-        /* SOUS-MENUS */
+        /* SOUS-MENUS DÉROULANTS : même style qu'en PC */
         .sous-menu {
           display: grid;
           grid-template-rows: 0fr;
           visibility: hidden;
           transition:
-            grid-template-rows 0.3s ease,
-            visibility 0.3s;
+            grid-template-rows 0.28s ease,
+            visibility 0.28s;
         }
 
         .sous-menu.ouvert {
@@ -474,16 +452,16 @@ const Sidebar: React.FC<SidebarProps> = ({
           overflow: hidden;
           min-height: 0;
           list-style: none;
-          margin: 0 0 0 12px;
-          padding: 0 10px 0 0;
-          border-right: 1px solid ${OR}66;
+          margin: 4px 0 6px 21px;
+          padding: 0 0 0 10px;
+          border-left: 1px solid ${OR}66;
         }
 
-        /* LIENS : nom avant l'icône sur mobile */
+        /* LIENS : icône à gauche, texte à droite */
         .lien-menu {
           display: flex;
           align-items: center;
-          justify-content: space-between;
+          justify-content: flex-start;
           gap: 12px;
           padding: 10px 12px;
           border-radius: 10px;
@@ -494,52 +472,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           transition: background 0.2s ease;
         }
 
-        .lien-menu .lien-label {
-          order: 1;
-        }
-
-        .lien-menu .sidebar-icon-wrapper {
-          order: 2;
-        }
-
-        /* Desktop >= 992px : icône avant le nom */
         @media (min-width: 992px) {
-          .titre-menu {
-            justify-content: flex-start;
-          }
-
-          .titre-menu .sidebar-icon-wrapper {
-            order: 1;
-          }
-
-          .titre-menu .titre-label {
-            order: 2;
-          }
-
-          .titre-menu .fleche {
-            order: 3;
-            margin-left: auto;
-          }
-
-          .sous-menu > ul {
-            margin: 0 0 0 21px;
-            padding: 0 0 0 10px;
-            border-right: none;
-            border-left: 1px solid ${OR}66;
-          }
-
-          .lien-menu {
-            justify-content: flex-start;
-          }
-
-          .lien-menu .sidebar-icon-wrapper {
-            order: 1;
-          }
-
-          .lien-menu .lien-label {
-            order: 2;
-          }
-
           .sidebar-container.collapsed .lien-menu {
             justify-content: center;
             padding: 12px 0;
@@ -593,32 +526,18 @@ const Sidebar: React.FC<SidebarProps> = ({
         .logout-btn {
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
+          justify-content: flex-start;
+          gap: 0.75rem;
           width: 100%;
-          padding: 1rem;
+          padding: 0.95rem 1rem;
           border-radius: 12px;
           background-color: rgba(212, 168, 83, 0.14);
           border: none;
           color: ${OR};
         }
 
-        @media (min-width: 992px) {
-          .logout-btn {
-            justify-content: flex-start;
-          }
-
-          .logout-btn.is-collapsed {
-            justify-content: center;
-          }
-
-          .logout-btn .logout-label {
-            order: 2;
-          }
-
-          .logout-btn .logout-icon {
-            order: 1;
-          }
+        .logout-btn.is-collapsed {
+          justify-content: center;
         }
       `}</style>
 
@@ -646,13 +565,14 @@ const Sidebar: React.FC<SidebarProps> = ({
         >
           {!isCollapsed && (
             <div className="d-flex align-items-center">
-              <span className="fs-4 fw-bold text-white me-2">
+              <MdDashboard
+                size={30}
+                style={iconStyle}
+                className="me-2"
+              />
+              <span className="fs-4 fw-bold text-white">
                 Admin
               </span>
-              <MdDashboard
-                size={32}
-                style={iconStyle}
-              />
             </div>
           )}
 
@@ -707,12 +627,12 @@ const Sidebar: React.FC<SidebarProps> = ({
                         }))
                       }
                     >
-                      <span className="titre-label">{titre}</span>
-
                       <span className="sidebar-icon-wrapper">
                         <Icone size={21} style={iconStyle} />
                         {renderBadge(badgeGroupe)}
                       </span>
+
+                      <span className="titre-label">{titre}</span>
 
                       <MdExpandMore
                         size={20}
@@ -742,10 +662,10 @@ const Sidebar: React.FC<SidebarProps> = ({
           className={`btn logout-btn ${isCollapsed ? "is-collapsed" : ""}`}
           aria-label="Déconnexion"
         >
+          <MdLogout size={22} style={iconStyle} className="logout-icon" />
           {!isCollapsed && (
             <span className="fw-bold logout-label">Déconnexion</span>
           )}
-          <MdLogout size={22} style={iconStyle} className="logout-icon" />
         </button>
       </aside>
 
@@ -788,10 +708,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                   Êtes-vous sûr de vouloir quitter votre session ?
                 </p>
 
-                <div className="d-flex gap-2 mt-4">
+                <div className="d-flex flex-column flex-sm-row gap-2 mt-4">
                   <button
                     type="button"
-                    className="btn fw-bold w-50 py-2"
+                    className="btn fw-bold flex-fill py-2"
                     style={{
                       color: BLEU_NUIT,
                       border: `1px solid ${BLEU_NUIT}`,
@@ -804,7 +724,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
                   <button
                     type="button"
-                    className="btn fw-bold w-50 py-2 shadow-sm text-white"
+                    className="btn fw-bold flex-fill py-2 shadow-sm text-white"
                     style={{
                       backgroundColor: ACCENT,
                       borderRadius: "10px",
