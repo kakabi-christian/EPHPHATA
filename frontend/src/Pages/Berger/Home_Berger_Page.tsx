@@ -15,6 +15,7 @@ import { authService } from '../../Services/AuthService';
 import { statsService } from '../../Services/Stats';
 import notificationService from '../../Services/Notification';
 import type { StatsOverview } from '../../Models/Stats';
+import BonneAnnee2027 from '../../Components/share/BonneAnnee2027';
 //@ts-ignore
 import '../../App.css';
 
@@ -466,6 +467,9 @@ export default function Home_Berger_Page() {
           border-radius: 50%; background: var(--eph-bleu-nuit); color: var(--eph-or-doux); }
         .ha-action:hover .ha-icone { background: var(--eph-violet-royal); color: #fff; }
       `}</style>
+
+      {/* BONNE ANNÉE + FEUX D'ARTIFICE */}
+      <BonneAnnee2027 prenom={utilisateur?.prenom} />
 
       <div className="ha-grille">
         <div className="ha-gauche">

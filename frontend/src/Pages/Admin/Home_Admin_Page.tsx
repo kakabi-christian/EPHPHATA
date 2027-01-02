@@ -14,6 +14,7 @@ import api from '../../Services/api';
 import { authService } from '../../Services/AuthService';
 import { serviceAttendanceService } from '../../Services/Service_Attendance';
 import type { ServiceAttendance } from '../../Models/Service_Attendance';
+import BonneAnnee2027 from '../../Components/share/BonneAnnee2027';
 //@ts-ignore
 import '../../App.css';
 
@@ -281,6 +282,7 @@ export default function Home_Admin_Page() {
 
   return (
     <div style={{ width: '100%' }}>
+      <BonneAnnee2027 prenom={utilisateur?.prenom} />
       <style>{`
         @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap");
         .ha-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
